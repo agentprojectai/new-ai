@@ -11,7 +11,7 @@ import torch
 from model.recurbit import CONFIGS, RecurBitConfig, RecurBitLM, pack_ternary
 
 
-def bench_parallel(model, seq_len=256, reps=5):
+def bench_parallel(model, seq_len=256, reps=3):
     model.eval()
     x = torch.randint(0, model.cfg.vocab_size, (1, seq_len))
     # Warmup
@@ -25,7 +25,7 @@ def bench_parallel(model, seq_len=256, reps=5):
     return dt, seq_len / dt  # sec/forward, tokens/sec
 
 
-def bench_recurrent(model, steps=100):
+def bench_recurrent(model, steps=25):
     model.eval()
     states = model.init_states(1)
     tok = torch.tensor([10], dtype=torch.long)
@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--checkpoint", default="")
     ap.add_argument("--out-dir", default="results")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--reps", type=int, default=3, help="Parallel forward timing repetitions")
+    ap.add_argument("--recurrent-steps", type=int, default=25, help="Single-token timing steps")
     args = ap.parse_args()
 
     torch.set_num_threads(args.threads)
@@ -75,9 +77,9 @@ def main():
     log(f"[bench] config={tag} threads={args.threads} torch={torch.__version__}")
     log(f"[bench] params={model.count_params():,} state={model.state_bytes():,} bytes")
 
-    dt_par, tps = bench_parallel(model)
+    dt_par, tps = bench_parallel(model, reps=args.reps)
     log(f"[bench] parallel forward (1x256): {dt_par*1000:.1f} ms, {tps:.1f} tok/s")
-    dt_rec = bench_recurrent(model)
+    dt_rec = bench_recurrent(model, steps=args.recurrent_steps)
     log(f"[bench] recurrent step: {dt_rec*1000:.2f} ms/token, {1/max(dt_rec,1e-9):.1f} tok/s")
 
     # Ternary packing size

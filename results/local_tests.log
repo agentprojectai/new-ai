@@ -6,6 +6,6 @@ test_generation_and_fixed_state (test_recurbit.RecurBitTests.test_generation_and
 test_ternary_values_and_gradients (test_recurbit.RecurBitTests.test_ternary_values_and_gradients) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.475s
+Ran 6 tests in 0.435s
 
 OK

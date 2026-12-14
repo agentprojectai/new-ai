@@ -64,7 +64,7 @@ jobs:
           if [ "$FP32" = "true" ]; then ARGS="$ARGS --no-ternary"; fi
           CK="results/checkpoint_${CONFIG}$( [ "$FP32" = "true" ] && echo '-fp32' ).pt"
           if [ -f "$CK" ]; then ARGS="$ARGS --checkpoint $CK"; fi
-          timeout 120s python -m model.benchmark $ARGS 2>&1 | tee "results/benchmark_action_${{ matrix.name }}.log"
+          timeout 120s python -m model.benchmark $ARGS --reps 2 --recurrent-steps 12 2>&1 | tee "results/benchmark_action_${{ matrix.name }}.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -89,8 +89,10 @@ jobs:
       - name: Keep logs and metrics; discard weights
         run: |
           mkdir -p results
-          find gathered -type f \\( -name '*.log' -o -name '*.json' -o -name '*.csv' -o -name 'sample_*.txt' \\) -print0 | while IFS= read -r -d '' f; do
-            cp "$f" "results/$(basename "$f")"
+          find gathered -type f -print0 | while IFS= read -r -d '' f; do
+            case "$f" in
+              *.log|*.json|*.csv|*/sample_*.txt) cp "$f" "results/$(basename "$f")" ;;
+            esac
           done
           printf 'Collected on %s from workflow run %s\n' "$(date -u +%FT%TZ)" "$GITHUB_RUN_ID" > results/latest-run.txt
           ls -lh results
