@@ -1,42 +1,38 @@
-step     0/1200 loss 5.5849 lr 3.00e-06 tok/s 5582.7 elapsed 0.2s
-step    50/1200 loss 4.1609 lr 1.53e-04 tok/s 5566.7 elapsed 9.4s
-step   100/1200 loss 2.6654 lr 3.00e-04 tok/s 5584.0 elapsed 18.5s
-step   150/1200 loss 2.4259 lr 2.98e-04 tok/s 5602.8 elapsed 27.6s
-step   200/1200 loss 2.2447 lr 2.94e-04 tok/s 5591.4 elapsed 36.8s
-step   250/1200 loss 2.2196 lr 2.86e-04 tok/s 5602.1 elapsed 45.9s
-step   300/1200 loss 2.1816 lr 2.76e-04 tok/s 5603.6 elapsed 55.0s
-step   350/1200 loss 2.1093 lr 2.63e-04 tok/s 5602.9 elapsed 64.1s
-step   400/1200 loss 2.0634 lr 2.48e-04 tok/s 5603.9 elapsed 73.3s
-step   450/1200 loss 2.0448 lr 2.31e-04 tok/s 5606.5 elapsed 82.4s
-step   500/1200 loss 2.0319 lr 2.12e-04 tok/s 5612.0 elapsed 91.4s
-step   550/1200 loss 1.9681 lr 1.92e-04 tok/s 5617.7 elapsed 100.4s
-step   600/1200 loss 1.7900 lr 1.71e-04 tok/s 5616.7 elapsed 109.6s
-step   650/1200 loss 1.9429 lr 1.50e-04 tok/s 5619.4 elapsed 118.6s
-step   700/1200 loss 1.9241 lr 1.29e-04 tok/s 5623.6 elapsed 127.6s
-step   750/1200 loss 1.8983 lr 1.08e-04 tok/s 5625.3 elapsed 136.7s
-step   800/1200 loss 1.8917 lr 8.77e-05 tok/s 5625.8 elapsed 145.8s
-step   850/1200 loss 1.9345 lr 6.89e-05 tok/s 5621.2 elapsed 155.0s
-step   900/1200 loss 1.8891 lr 5.18e-05 tok/s 5618.2 elapsed 164.2s
-step   950/1200 loss 1.7401 lr 3.66e-05 tok/s 5618.3 elapsed 173.3s
-step  1000/1200 loss 2.0094 lr 2.38e-05 tok/s 5620.4 elapsed 182.4s
-step  1050/1200 loss 1.7278 lr 1.36e-05 tok/s 5619.4 elapsed 191.5s
-step  1100/1200 loss 1.8374 lr 6.08e-06 tok/s 5605.8 elapsed 201.1s
-step  1150/1200 loss 1.8601 lr 1.53e-06 tok/s 5607.1 elapsed 210.2s
-step  1199/1200 loss 1.7557 lr 6.12e-10 tok/s 5609.0 elapsed 219.1s
+step     0/1200 loss 5.5962 lr 3.00e-06 tok/s 4042.3 elapsed 0.3s
+step    50/1200 loss 4.1633 lr 1.53e-04 tok/s 4447.8 elapsed 11.7s
+step   100/1200 loss 2.6672 lr 3.00e-04 tok/s 4454.6 elapsed 23.2s
+step   150/1200 loss 2.3993 lr 2.98e-04 tok/s 4439.8 elapsed 34.8s
+step   200/1200 loss 2.3267 lr 2.94e-04 tok/s 4444.3 elapsed 46.3s
+step   250/1200 loss 2.2377 lr 2.86e-04 tok/s 4440.2 elapsed 57.9s
+step   300/1200 loss 2.2193 lr 2.76e-04 tok/s 4435.2 elapsed 69.5s
+step   350/1200 loss 2.1683 lr 2.63e-04 tok/s 4427.7 elapsed 81.2s
+step   400/1200 loss 2.1111 lr 2.48e-04 tok/s 4424.2 elapsed 92.8s
+step   450/1200 loss 2.0928 lr 2.31e-04 tok/s 4401.7 elapsed 104.9s
+step   500/1200 loss 2.2048 lr 2.12e-04 tok/s 4407.8 elapsed 116.4s
+step   550/1200 loss 2.0666 lr 1.92e-04 tok/s 4416.3 elapsed 127.8s
+step   600/1200 loss 2.0518 lr 1.71e-04 tok/s 4418.8 elapsed 139.3s
+step   650/1200 loss 2.0106 lr 1.50e-04 tok/s 4426.5 elapsed 150.6s
+step   700/1200 loss 1.9723 lr 1.29e-04 tok/s 4425.4 elapsed 162.2s
+step   750/1200 loss 2.0152 lr 1.08e-04 tok/s 4427.0 elapsed 173.7s
+step   800/1200 loss 1.9240 lr 8.77e-05 tok/s 4427.3 elapsed 185.3s
+step   850/1200 loss 1.9378 lr 6.89e-05 tok/s 4422.7 elapsed 197.0s
+step   900/1200 loss 1.9484 lr 5.18e-05 tok/s 4418.1 elapsed 208.8s
+step   950/1200 loss 1.9244 lr 3.66e-05 tok/s 4414.0 elapsed 220.6s
+step  1000/1200 loss 1.8275 lr 2.38e-05 tok/s 4408.6 elapsed 232.5s
+step  1050/1200 loss 1.8674 lr 1.36e-05 tok/s 4411.6 elapsed 244.0s
+step  1100/1200 loss 1.8157 lr 6.08e-06 tok/s 4413.8 elapsed 255.4s
+step  1150/1200 loss 1.8896 lr 1.53e-06 tok/s 4414.3 elapsed 267.0s
+step  1199/1200 loss 1.8410 lr 6.12e-10 tok/s 4415.7 elapsed 278.3s
 [train] saved checkpoint -> results/checkpoint_medium.pt (10.78 MB)
 [train] sample -> results/sample_medium.txt
 ---
-To be, or not to be, that is the erim
-Forst scome on this mame able so worl't fiar.
+To be, or not to be, that is the ruefurs as;
+Should I detro fish the wore snay;
+Con anay the imis, I rand have mam tore ade shis bat,
+the hen halt loy ule, and and therely loe.
 
-FRIAR LAURD WIIA:
-When schilter, thire and kind, neast-me all you
-ptiror isined fally, I ell of this car.
-
-CAREMIUS:
-O, say, but his sall you say?
-
-
+The wibe hen did that the will of pay with
+the sell and
 ---
 [train] metrics -> results/metrics_medium.json
 {
@@ -47,10 +43,10 @@ O, say, but his sall you say?
   "steps_done": 1200,
   "steps_requested": 1200,
   "stopped_early_timecap": false,
-  "final_loss": 1.755708932876587,
-  "best_loss": 1.677007794380188,
-  "elapsed_sec": 219.07508516311646,
+  "final_loss": 1.841048240661621,
+  "best_loss": 1.652296543121338,
+  "elapsed_sec": 278.2768511772156,
   "tokens_seen": 1228800,
-  "tokens_per_sec": 5609.035820230648,
+  "tokens_per_sec": 4415.746386383613,
   "data_chars": 1115394
 }

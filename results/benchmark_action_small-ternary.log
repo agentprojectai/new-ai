@@ -1,0 +1,19 @@
+[bench] loaded results/checkpoint_small.pt final_loss=2.1385490894317627
+[bench] config=small threads=4 torch=2.15.0+cu132
+[bench] params=361,736 state=16,384 bytes
+[bench] parallel forward (1x256): 14.6 ms, 17576.0 tok/s
+[bench] recurrent step: 2.70 ms/token, 370.2 tok/s
+[bench] ternary weights=327,680 packed=81,920 bytes (same weights in fp32 would be 1,310,720 bytes, ratio 16.0x)
+[bench] wrote results/benchmark_small.json
+{
+  "config": "small",
+  "params": 361736,
+  "state_bytes": 16384,
+  "parallel_ms_per_256": 14.565348625183105,
+  "parallel_tok_per_sec": 17575.96104204349,
+  "recurrent_ms_per_token": 2.7010440826416016,
+  "recurrent_tok_per_sec": 370.22720451937505,
+  "ternary_weights": 327680,
+  "ternary_packed_bytes": 81920,
+  "threads": 4
+}

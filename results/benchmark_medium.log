@@ -1,18 +1,18 @@
-[bench] config=medium threads=1 torch=2.15.0+cu132
+[bench] config=medium threads=4 torch=2.15.0+cu132
 [bench] params=2,691,104 state=65,536 bytes
-[bench] parallel forward (1x256): 51.9 ms, 4930.7 tok/s
-[bench] recurrent step: 6.57 ms/token, 152.1 tok/s
+[bench] parallel forward (1x256): 40.5 ms, 6319.6 tok/s
+[bench] recurrent step: 6.36 ms/token, 157.2 tok/s
 [bench] ternary weights=2,621,440 packed=655,360 bytes (same weights in fp32 would be 10,485,760 bytes, ratio 16.0x)
 [bench] wrote results/benchmark_medium.json
 {
   "config": "medium",
   "params": 2691104,
   "state_bytes": 65536,
-  "parallel_ms_per_256": 51.91910266876221,
-  "parallel_tok_per_sec": 4930.747775693467,
-  "recurrent_ms_per_token": 6.5726637840271,
-  "recurrent_tok_per_sec": 152.14531472463295,
+  "parallel_ms_per_256": 40.50910472869873,
+  "parallel_tok_per_sec": 6319.566964377676,
+  "recurrent_ms_per_token": 6.3632527987162275,
+  "recurrent_tok_per_sec": 157.15232941896443,
   "ternary_weights": 2621440,
   "ternary_packed_bytes": 655360,
-  "threads": 1
+  "threads": 4
 }

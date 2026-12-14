@@ -6,10 +6,10 @@
   "steps_done": 1200,
   "steps_requested": 1200,
   "stopped_early_timecap": false,
-  "final_loss": 1.755708932876587,
-  "best_loss": 1.677007794380188,
-  "elapsed_sec": 219.07508516311646,
+  "final_loss": 1.841048240661621,
+  "best_loss": 1.652296543121338,
+  "elapsed_sec": 278.2768511772156,
   "tokens_seen": 1228800,
-  "tokens_per_sec": 5609.035820230648,
+  "tokens_per_sec": 4415.746386383613,
   "data_chars": 1115394
 }
