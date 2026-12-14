@@ -1,0 +1,48 @@
+=== TernaWave Experiment: v2_wavemix2_hybrid11 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.52s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.06s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 7.42s
+[model] v2_wavemix2_hybrid11: total=6,184,064 | active=6,184,064 | packed_mobile=2.29 MB | kv_1k=60.0 KB | layers=['wave', 'attn', 'wave', 'attn', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3995 | aux 0.0000 | lr 0.00008 | alpha 1.00 | 641.0 ms/step | elapsed 0.6s
+step   25 | tok   51,200 | loss 4.9883 | aux 0.0000 | lr 0.00208 | alpha 1.00 | 658.3 ms/step | elapsed 16.3s
+step   50 | tok  102,400 | loss 4.1798 | aux 0.0000 | lr 0.00417 | alpha 1.00 | 668.6 ms/step | elapsed 32.7s
+step   75 | tok  153,600 | loss 4.0891 | aux 0.0000 | lr 0.00500 | alpha 1.00 | 644.6 ms/step | elapsed 49.0s
+step  100 | tok  204,800 | loss 3.8766 | aux 0.0000 | lr 0.00499 | alpha 1.00 | 649.0 ms/step | elapsed 65.5s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8279 | val_ppl 45.97 | recall_ppl 269.10
+step  125 | tok  256,000 | loss 3.8562 | aux 0.0000 | lr 0.00498 | alpha 1.00 | 641.0 ms/step | elapsed 85.5s
+step  150 | tok  307,200 | loss 3.3138 | aux 0.0000 | lr 0.00497 | alpha 1.00 | 655.2 ms/step | elapsed 102.0s
+step  175 | tok  358,400 | loss 3.2620 | aux 0.0000 | lr 0.00495 | alpha 1.00 | 663.5 ms/step | elapsed 118.7s
+step  200 | tok  409,600 | loss 3.4448 | aux 0.0000 | lr 0.00493 | alpha 1.00 | 708.9 ms/step | elapsed 135.9s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4323 | val_ppl 30.95 | recall_ppl 156.21
+step  225 | tok  460,800 | loss 3.2469 | aux 0.0000 | lr 0.00490 | alpha 1.00 | 673.0 ms/step | elapsed 156.3s
+  [MILESTONE 500K TOK] val_ppl=28.12 | recall_ppl=138.93
+step  250 | tok  512,000 | loss 3.2440 | aux 0.0000 | lr 0.00487 | alpha 1.00 | 689.9 ms/step | elapsed 177.1s
+step  275 | tok  563,200 | loss 3.3082 | aux 0.0000 | lr 0.00483 | alpha 1.00 | 678.4 ms/step | elapsed 194.2s
+step  300 | tok  614,400 | loss 3.4603 | aux 0.0000 | lr 0.00479 | alpha 1.00 | 669.4 ms/step | elapsed 211.1s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2318 | val_ppl 25.32 | recall_ppl 117.62
+step  325 | tok  665,600 | loss 3.1420 | aux 0.0000 | lr 0.00475 | alpha 1.00 | 664.1 ms/step | elapsed 231.6s
+step  350 | tok  716,800 | loss 2.9368 | aux 0.0000 | lr 0.00470 | alpha 1.00 | 693.6 ms/step | elapsed 248.5s
+step  375 | tok  768,000 | loss 2.8799 | aux 0.0000 | lr 0.00465 | alpha 1.00 | 681.0 ms/step | elapsed 265.4s
+step  400 | tok  819,200 | loss 3.0798 | aux 0.0000 | lr 0.00459 | alpha 1.00 | 670.9 ms/step | elapsed 282.4s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.1025 | val_ppl 22.25 | recall_ppl 88.24
+[train] Reached strict time cap (300.3s >= 300s) at step 421.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to play in the park. One day, Mia found a big red ball with pretty flowers on the swings.
+One day, Tom found a big slide near the house. But it will be a good friend! He can hear his friends get the ball, but it's not too dangerous. They tried to jump
+
+
+[SAMPLE] One sunny morning, Tom found a shiny room. He was very sad and wanted to help them find the big cake. So, he found a blue ball.
+Then, a new friend named Tim came over. He saw his toy red ball about the ball. Tim tried too fast, but he did not catch it. He said, "Don't worry
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little bird showed the toy to the toy car. The big bear went back to the big flower and said, "Yes I have a new friend." The tiny cat was very happy and said, "I can help you find our new things." The cat agreed and they all had fun.
+
+
+
+=== DONE v2_wavemix2_hybrid11 | steps=421 | tok=862,208 | final_ppl=21.60 | recall_ppl=85.96 | act_sparsity=89.3% | mobile_mb=2.29 MB | kv_1k=60.0 KB ===

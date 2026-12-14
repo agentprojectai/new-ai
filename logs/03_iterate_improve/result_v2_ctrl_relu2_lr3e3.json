@@ -1,0 +1,143 @@
+{
+  "run_name": "v2_ctrl_relu2_lr3e3",
+  "preset": "ternawave_sparse_relu2",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "threads": 4,
+  "corpus": "tinystories_v2_valid",
+  "steps_completed": 441,
+  "tokens_seen": 903168,
+  "train_seconds": 300.24,
+  "total_wall_seconds": 325.33,
+  "train_tok_per_sec": 3008.2,
+  "final_eval": {
+    "val_loss": 3.04106,
+    "val_ppl": 20.927,
+    "recall_loss": 4.40389,
+    "recall_ppl": 81.768,
+    "recall_tokens": 7771
+  },
+  "best_val_ppl": 20.927,
+  "best_recall_ppl": 81.768,
+  "ppl_at_500k_tok": 27.452,
+  "ppl_at_1m_tok": null,
+  "arch_stats": {
+    "config": {
+      "name": "v2_ctrl_relu2_lr3e3",
+      "vocab_size": 4096,
+      "max_seq_len": 256,
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "window_size": 128,
+      "mixer_layout": "hybrid_2_1",
+      "conv_kernel": 4,
+      "gate_bottleneck": 0,
+      "ffn_type": "relu2",
+      "d_ff": 1024,
+      "moe_n_experts": 8,
+      "moe_top_k": 2,
+      "moe_d_shared": 256,
+      "moe_d_exp": 192,
+      "moe_aux_coef": 0.01,
+      "quant_mode": "ternary_158",
+      "per_row_scale": true,
+      "use_wht": false,
+      "wht_block_size": 16,
+      "recursive_share": false,
+      "recursive_lora_rank": 8,
+      "tie_embeddings": true
+    },
+    "layer_types": [
+      "wave",
+      "wave",
+      "attn",
+      "wave",
+      "wave",
+      "attn"
+    ],
+    "total_params": 5824384,
+    "active_params": 5824384,
+    "ternary_params": 4751360,
+    "fp_params": 1073024,
+    "ternary_ratio": 0.8158,
+    "packed_mobile_mb": 2.206,
+    "fp16_mb": 11.109,
+    "kv_state_kb_at_1024": 48.0,
+    "mean_act_sparsity": 0.8626,
+    "mean_ternary_weight_zeros": 0.3124
+  },
+  "pytorch_cpu_bench": {
+    "pytorch_cpu_gen_tok_s": 37.83,
+    "pytorch_cpu_ms_per_tok": 26.43
+  },
+  "history": [
+    {
+      "step": 100,
+      "tokens_seen": 204800,
+      "elapsed_s": 67.53,
+      "train_loss": 3.84538,
+      "lr": 0.002997,
+      "quant_alpha": 1.0,
+      "val_loss": 3.80063,
+      "val_ppl": 44.729,
+      "recall_loss": 5.48051,
+      "recall_ppl": 239.968,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 200,
+      "tokens_seen": 409600,
+      "elapsed_s": 134.65,
+      "train_loss": 3.38031,
+      "lr": 0.002958,
+      "quant_alpha": 1.0,
+      "val_loss": 3.41203,
+      "val_ppl": 30.327,
+      "recall_loss": 5.04009,
+      "recall_ppl": 154.484,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 300,
+      "tokens_seen": 614400,
+      "elapsed_s": 205.7,
+      "train_loss": 3.41905,
+      "lr": 0.002876,
+      "quant_alpha": 1.0,
+      "val_loss": 3.21822,
+      "val_ppl": 24.984,
+      "recall_loss": 4.82483,
+      "recall_ppl": 124.565,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 400,
+      "tokens_seen": 819200,
+      "elapsed_s": 274.04,
+      "train_loss": 3.06887,
+      "lr": 0.002755,
+      "quant_alpha": 1.0,
+      "val_loss": 3.0861,
+      "val_ppl": 21.892,
+      "recall_loss": 4.47053,
+      "recall_ppl": 87.403,
+      "recall_tokens": 3877
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little girl named Lily",
+      "generation": "Once upon a time, a little girl named Lily. She liked to dance in the park. Every day she would come to the park to make a nice party.\nOne day, a shy little dog named Tom came to paint. He saw Lily and asked, \"Why can I help you get the button?\" The duck asked, \"Yes, that is a big"
+    },
+    {
+      "prompt": "One sunny morning, Tom found a shiny",
+      "generation": "One sunny morning, Tom found a shiny ball. He was very sad and wanted to help.\nAs they got to the house, they saw a big tree. The ball was just so big. Tom thought it would be fun to help the bird. He looked sad because he could not find out.\nTom and the bird were stuck in the tree."
+    },
+    {
+      "prompt": "The tiny robot wanted to learn how to",
+      "generation": "The tiny robot wanted to learn how to do. He worked hard and higher the air, and it worked hard. The big bear was sad and cried.\nTogether, something unexpected happened. The wind began to change. The people wanted to help the little fish in the sky. They worked together to open the bus, and the fish was very happy.\n"
+    }
+  ]
+}

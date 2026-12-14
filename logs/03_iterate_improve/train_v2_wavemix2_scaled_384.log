@@ -1,0 +1,39 @@
+=== TernaWave Experiment: v2_wavemix2_scaled_384 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.56s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 0.89s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 7.48s
+[model] v2_wavemix2_scaled_384: total=15,064,640 | active=15,064,640 | packed_mobile=4.85 MB | kv_1k=100.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn', 'wave', 'wave']
+step    1 | tok    1,536 | loss 8.4045 | aux 0.0000 | lr 0.00007 | alpha 1.00 | 1058.0 ms/step | elapsed 1.1s
+step   25 | tok   38,400 | loss 4.9256 | aux 0.0000 | lr 0.00167 | alpha 1.00 | 1140.6 ms/step | elapsed 28.3s
+step   50 | tok   76,800 | loss 4.5981 | aux 0.0000 | lr 0.00333 | alpha 1.00 | 1170.1 ms/step | elapsed 56.7s
+step   75 | tok  115,200 | loss 3.7250 | aux 0.0000 | lr 0.00400 | alpha 1.00 | 1123.2 ms/step | elapsed 85.5s
+step  100 | tok  153,600 | loss 3.6988 | aux 0.0000 | lr 0.00400 | alpha 1.00 | 1154.0 ms/step | elapsed 114.3s
+  [EVAL] step  100 | tok  153,600 | val_loss 3.8465 | val_ppl 46.83 | recall_ppl 259.94
+step  125 | tok  192,000 | loss 3.5785 | aux 0.0000 | lr 0.00399 | alpha 1.00 | 1130.4 ms/step | elapsed 149.4s
+step  150 | tok  230,400 | loss 3.4515 | aux 0.0000 | lr 0.00398 | alpha 1.00 | 1127.9 ms/step | elapsed 177.9s
+step  175 | tok  268,800 | loss 3.6214 | aux 0.0000 | lr 0.00396 | alpha 1.00 | 1164.8 ms/step | elapsed 207.0s
+step  200 | tok  307,200 | loss 3.3697 | aux 0.0000 | lr 0.00394 | alpha 1.00 | 1184.8 ms/step | elapsed 236.5s
+  [EVAL] step  200 | tok  307,200 | val_loss 3.5011 | val_ppl 33.15 | recall_ppl 187.43
+step  225 | tok  345,600 | loss 3.3988 | aux 0.0000 | lr 0.00392 | alpha 1.00 | 1162.3 ms/step | elapsed 272.4s
+[train] Reached strict time cap (300.5s >= 300s) at step 249.
+
+[SAMPLE] Once upon a time, a little girl named Lily. Tim loved to dance in the park. They liked to play with the animals. One day, the bird was a big, red ball. Tom wanted to take his house with his friends. One day, she went to the yard with his friends.
+One day, Tim met a bird with a boy. They
+
+
+[SAMPLE] One sunny morning, Tom found a shiny cake. She was very excited that she went to the town to find his toys. He was free and thanked Tim's friends.
+The bird smiled and said, "Please after my ice toy tree, let's play with my toys." The boy did not know how to help. He was a very hard and they
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The sun went away from this cake and tried to go home. It was a funny tree and a big wind. The cloud said, "I can try us. It's mine." Tom said.
+"Hi, we are not for a new game!" Tom said. She was very happy.
+
+
+
+=== DONE v2_wavemix2_scaled_384 | steps=249 | tok=382,464 | final_ppl=30.08 | recall_ppl=144.41 | act_sparsity=83.8% | mobile_mb=4.85 MB | kv_1k=100.0 KB ===

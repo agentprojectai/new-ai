@@ -1,0 +1,130 @@
+{
+  "run_name": "v2_wavemix2_gated_relu2",
+  "preset": "ternawave_gated_relu2",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "threads": 4,
+  "corpus": "tinystories_v2_valid",
+  "steps_completed": 354,
+  "tokens_seen": 724992,
+  "train_seconds": 300.02,
+  "total_wall_seconds": 327.97,
+  "train_tok_per_sec": 2416.5,
+  "final_eval": {
+    "val_loss": 3.12552,
+    "val_ppl": 22.772,
+    "recall_loss": 4.42257,
+    "recall_ppl": 83.31,
+    "recall_tokens": 7771
+  },
+  "best_val_ppl": 22.772,
+  "best_recall_ppl": 83.31,
+  "ppl_at_500k_tok": 27.062,
+  "ppl_at_1m_tok": null,
+  "arch_stats": {
+    "config": {
+      "name": "v2_wavemix2_gated_relu2",
+      "vocab_size": 4096,
+      "max_seq_len": 256,
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "window_size": 128,
+      "mixer_layout": "hybrid_2_1",
+      "conv_kernel": 4,
+      "gate_bottleneck": 64,
+      "ffn_type": "gated_relu2",
+      "d_ff": 832,
+      "moe_n_experts": 8,
+      "moe_top_k": 2,
+      "moe_d_shared": 256,
+      "moe_d_exp": 192,
+      "moe_aux_coef": 0.01,
+      "quant_mode": "ternary_158",
+      "per_row_scale": true,
+      "use_wht": false,
+      "wht_block_size": 16,
+      "recursive_share": false,
+      "recursive_lora_rank": 8,
+      "tie_embeddings": true
+    },
+    "layer_types": [
+      "wave",
+      "wave",
+      "attn",
+      "wave",
+      "wave",
+      "attn"
+    ],
+    "total_params": 6184448,
+    "active_params": 6184448,
+    "ternary_params": 5111808,
+    "fp_params": 1072640,
+    "ternary_ratio": 0.8266,
+    "packed_mobile_mb": 2.299,
+    "fp16_mb": 11.796,
+    "kv_state_kb_at_1024": 48.0,
+    "mean_act_sparsity": 0.6964,
+    "mean_ternary_weight_zeros": 0.3115
+  },
+  "pytorch_cpu_bench": {
+    "pytorch_cpu_gen_tok_s": 29.44,
+    "pytorch_cpu_ms_per_tok": 33.97
+  },
+  "history": [
+    {
+      "step": 100,
+      "tokens_seen": 204800,
+      "elapsed_s": 83.18,
+      "train_loss": 3.88457,
+      "lr": 0.004994,
+      "quant_alpha": 1.0,
+      "val_loss": 3.79963,
+      "val_ppl": 44.685,
+      "recall_loss": 5.54905,
+      "recall_ppl": 256.994,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 200,
+      "tokens_seen": 409600,
+      "elapsed_s": 166.6,
+      "train_loss": 3.39744,
+      "lr": 0.00493,
+      "quant_alpha": 1.0,
+      "val_loss": 3.41926,
+      "val_ppl": 30.547,
+      "recall_loss": 4.98798,
+      "recall_ppl": 146.64,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 300,
+      "tokens_seen": 614400,
+      "elapsed_s": 256.34,
+      "train_loss": 3.40962,
+      "lr": 0.004794,
+      "quant_alpha": 1.0,
+      "val_loss": 3.20934,
+      "val_ppl": 24.763,
+      "recall_loss": 4.68616,
+      "recall_ppl": 108.436,
+      "recall_tokens": 3877
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little girl named Lily",
+      "generation": "Once upon a time, a little girl named Lily loved to play in the park. Mia's mom to play with her friends and played with Amy. Lucy wore a big dog, and they both played in the park.\nOne day, Lily saw a big tree near her house. The bird said, \"I had a big red ball. It is a doll,\""
+    },
+    {
+      "prompt": "One sunny morning, Tom found a shiny",
+      "generation": "One sunny morning, Tom found a shiny cake. It was a toy that day. Max and Max were best friends. The toy was a big blue thing. They wanted to play and play and play with the toy.\nTom went to the store with her mom. She went to Max and said, \"Let's play together, Sue,\" Tom and they"
+    },
+    {
+      "prompt": "The tiny robot wanted to learn how to",
+      "generation": "The tiny robot wanted to learn how to do.\nThe little girl showed the bug to the butterfly to make the bug. It was in the big tree and he felt happy to say the little girl, so he used the bug to help and go to the story together.\n\nOnce upon a time, there was a little girl named Ben. Lily"
+    }
+  ]
+}

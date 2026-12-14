@@ -1,0 +1,143 @@
+{
+  "run_name": "v2_relu2_bitnet_lr5e3",
+  "preset": "ternawave_sparse_relu2",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "threads": 4,
+  "corpus": "tinystories_v2_valid",
+  "steps_completed": 435,
+  "tokens_seen": 890880,
+  "train_seconds": 300.61,
+  "total_wall_seconds": 326.74,
+  "train_tok_per_sec": 2963.6,
+  "final_eval": {
+    "val_loss": 3.05054,
+    "val_ppl": 21.127,
+    "recall_loss": 4.41566,
+    "recall_ppl": 82.736,
+    "recall_tokens": 7771
+  },
+  "best_val_ppl": 21.127,
+  "best_recall_ppl": 82.736,
+  "ppl_at_500k_tok": 28.146,
+  "ppl_at_1m_tok": null,
+  "arch_stats": {
+    "config": {
+      "name": "v2_relu2_bitnet_lr5e3",
+      "vocab_size": 4096,
+      "max_seq_len": 256,
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "window_size": 128,
+      "mixer_layout": "hybrid_2_1",
+      "conv_kernel": 4,
+      "gate_bottleneck": 0,
+      "ffn_type": "relu2",
+      "d_ff": 1024,
+      "moe_n_experts": 8,
+      "moe_top_k": 2,
+      "moe_d_shared": 256,
+      "moe_d_exp": 192,
+      "moe_aux_coef": 0.01,
+      "quant_mode": "ternary_158",
+      "per_row_scale": true,
+      "use_wht": false,
+      "wht_block_size": 16,
+      "recursive_share": false,
+      "recursive_lora_rank": 8,
+      "tie_embeddings": true
+    },
+    "layer_types": [
+      "wave",
+      "wave",
+      "attn",
+      "wave",
+      "wave",
+      "attn"
+    ],
+    "total_params": 5824384,
+    "active_params": 5824384,
+    "ternary_params": 4751360,
+    "fp_params": 1073024,
+    "ternary_ratio": 0.8158,
+    "packed_mobile_mb": 2.206,
+    "fp16_mb": 11.109,
+    "kv_state_kb_at_1024": 48.0,
+    "mean_act_sparsity": 0.8962,
+    "mean_ternary_weight_zeros": 0.3138
+  },
+  "pytorch_cpu_bench": {
+    "pytorch_cpu_gen_tok_s": 35.94,
+    "pytorch_cpu_ms_per_tok": 27.83
+  },
+  "history": [
+    {
+      "step": 100,
+      "tokens_seen": 204800,
+      "elapsed_s": 69.09,
+      "train_loss": 3.84825,
+      "lr": 0.004994,
+      "quant_alpha": 1.0,
+      "val_loss": 3.81544,
+      "val_ppl": 45.397,
+      "recall_loss": 5.55275,
+      "recall_ppl": 257.946,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 200,
+      "tokens_seen": 409600,
+      "elapsed_s": 136.59,
+      "train_loss": 3.42461,
+      "lr": 0.00493,
+      "quant_alpha": 1.0,
+      "val_loss": 3.4363,
+      "val_ppl": 31.072,
+      "recall_loss": 5.08325,
+      "recall_ppl": 161.297,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 300,
+      "tokens_seen": 614400,
+      "elapsed_s": 209.71,
+      "train_loss": 3.45134,
+      "lr": 0.004794,
+      "quant_alpha": 1.0,
+      "val_loss": 3.23744,
+      "val_ppl": 25.468,
+      "recall_loss": 4.85896,
+      "recall_ppl": 128.89,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 400,
+      "tokens_seen": 819200,
+      "elapsed_s": 277.85,
+      "train_loss": 3.06743,
+      "lr": 0.004592,
+      "quant_alpha": 1.0,
+      "val_loss": 3.10274,
+      "val_ppl": 22.259,
+      "recall_loss": 4.52366,
+      "recall_ppl": 92.172,
+      "recall_tokens": 3877
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little girl named Lily",
+      "generation": "Once upon a time, a little girl named Lily was three years old. She liked to play with her toy sword. They all played with her toys and had lots of fun.\nOne day, Lily saw a big tree. The tree was shining and dark. Mia thought the wind was shiny. The sun was shining and the sky was bright. The sky was big"
+    },
+    {
+      "prompt": "One sunny morning, Tom found a shiny",
+      "generation": "One sunny morning, Tom found a shiny cake. The car was very nice. The kids liked the toys and wanted to touch it.\nTom and Sue looked up to the park. They saw a big cat. The dog had a red ball! They played games and had a wonderful day. The cat laughed and said, \"I will do you want to"
+    },
+    {
+      "prompt": "The tiny robot wanted to learn how to",
+      "generation": "The tiny robot wanted to learn how to do.\nThe little girl showed the smooth things for her friends. She opened her eyes and opened the kitchen. When the little mouse stopped as the little girl was so happy. She ran after the little girl's hair and followed her mom for help. When it was done, she saw the old man.\nThe"
+    }
+  ]
+}

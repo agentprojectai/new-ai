@@ -1,0 +1,46 @@
+=== TernaWave Experiment: v2_wavemix2_gated_relu2 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.76s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.10s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 9.07s
+[model] v2_wavemix2_gated_relu2: total=6,184,448 | active=6,184,448 | packed_mobile=2.30 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3679 | aux 0.0000 | lr 0.00008 | alpha 1.00 | 710.4 ms/step | elapsed 0.7s
+step   25 | tok   51,200 | loss 4.9897 | aux 0.0000 | lr 0.00208 | alpha 1.00 | 787.0 ms/step | elapsed 19.4s
+step   50 | tok  102,400 | loss 4.2713 | aux 0.0000 | lr 0.00417 | alpha 1.00 | 793.6 ms/step | elapsed 39.0s
+step   75 | tok  153,600 | loss 4.0749 | aux 0.0000 | lr 0.00500 | alpha 1.00 | 813.8 ms/step | elapsed 59.0s
+step  100 | tok  204,800 | loss 3.8846 | aux 0.0000 | lr 0.00499 | alpha 1.00 | 807.1 ms/step | elapsed 79.2s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.7996 | val_ppl 44.69 | recall_ppl 256.99
+step  125 | tok  256,000 | loss 3.8065 | aux 0.0000 | lr 0.00498 | alpha 1.00 | 801.0 ms/step | elapsed 103.2s
+step  150 | tok  307,200 | loss 3.2997 | aux 0.0000 | lr 0.00497 | alpha 1.00 | 808.9 ms/step | elapsed 123.2s
+step  175 | tok  358,400 | loss 3.2399 | aux 0.0000 | lr 0.00495 | alpha 1.00 | 785.1 ms/step | elapsed 143.0s
+step  200 | tok  409,600 | loss 3.3974 | aux 0.0000 | lr 0.00493 | alpha 1.00 | 801.0 ms/step | elapsed 162.8s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4193 | val_ppl 30.55 | recall_ppl 146.64
+step  225 | tok  460,800 | loss 3.1889 | aux 0.0000 | lr 0.00490 | alpha 1.00 | 909.3 ms/step | elapsed 187.2s
+  [MILESTONE 500K TOK] val_ppl=27.06 | recall_ppl=127.16
+step  250 | tok  512,000 | loss 3.2034 | aux 0.0000 | lr 0.00487 | alpha 1.00 | 802.9 ms/step | elapsed 212.0s
+step  275 | tok  563,200 | loss 3.2763 | aux 0.0000 | lr 0.00483 | alpha 1.00 | 820.4 ms/step | elapsed 232.3s
+step  300 | tok  614,400 | loss 3.4096 | aux 0.0000 | lr 0.00479 | alpha 1.00 | 819.1 ms/step | elapsed 252.4s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2093 | val_ppl 24.76 | recall_ppl 108.44
+step  325 | tok  665,600 | loss 3.1068 | aux 0.0000 | lr 0.00475 | alpha 1.00 | 816.0 ms/step | elapsed 276.6s
+step  350 | tok  716,800 | loss 2.8953 | aux 0.0000 | lr 0.00470 | alpha 1.00 | 783.7 ms/step | elapsed 296.8s
+[train] Reached strict time cap (300.0s >= 300s) at step 354.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to play in the park. Mia's mom to play with her friends and played with Amy. Lucy wore a big dog, and they both played in the park.
+One day, Lily saw a big tree near her house. The bird said, "I had a big red ball. It is a doll,"
+
+
+[SAMPLE] One sunny morning, Tom found a shiny cake. It was a toy that day. Max and Max were best friends. The toy was a big blue thing. They wanted to play and play and play with the toy.
+Tom went to the store with her mom. She went to Max and said, "Let's play together, Sue," Tom and they
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little girl showed the bug to the butterfly to make the bug. It was in the big tree and he felt happy to say the little girl, so he used the bug to help and go to the story together.
+
+Once upon a time, there was a little girl named Ben. Lily
+
+
+=== DONE v2_wavemix2_gated_relu2 | steps=354 | tok=724,992 | final_ppl=22.77 | recall_ppl=83.31 | act_sparsity=69.6% | mobile_mb=2.30 MB | kv_1k=48.0 KB ===

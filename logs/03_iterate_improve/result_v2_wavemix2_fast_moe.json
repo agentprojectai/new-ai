@@ -1,0 +1,130 @@
+{
+  "run_name": "v2_wavemix2_fast_moe",
+  "preset": "ternawave_cache_moe",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "threads": 4,
+  "corpus": "tinystories_v2_valid",
+  "steps_completed": 378,
+  "tokens_seen": 774144,
+  "train_seconds": 300.59,
+  "total_wall_seconds": 331.42,
+  "train_tok_per_sec": 2575.4,
+  "final_eval": {
+    "val_loss": 3.13063,
+    "val_ppl": 22.888,
+    "recall_loss": 4.50885,
+    "recall_ppl": 90.818,
+    "recall_tokens": 7771
+  },
+  "best_val_ppl": 22.888,
+  "best_recall_ppl": 90.818,
+  "ppl_at_500k_tok": 28.237,
+  "ppl_at_1m_tok": null,
+  "arch_stats": {
+    "config": {
+      "name": "v2_wavemix2_fast_moe",
+      "vocab_size": 4096,
+      "max_seq_len": 256,
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "window_size": 128,
+      "mixer_layout": "hybrid_2_1",
+      "conv_kernel": 4,
+      "gate_bottleneck": 64,
+      "ffn_type": "micro_moe",
+      "d_ff": 688,
+      "moe_n_experts": 4,
+      "moe_top_k": 1,
+      "moe_d_shared": 256,
+      "moe_d_exp": 384,
+      "moe_aux_coef": 0.01,
+      "quant_mode": "ternary_158",
+      "per_row_scale": true,
+      "use_wht": false,
+      "wht_block_size": 16,
+      "recursive_share": false,
+      "recursive_lora_rank": 8,
+      "tie_embeddings": true
+    },
+    "layer_types": [
+      "wave",
+      "wave",
+      "attn",
+      "wave",
+      "wave",
+      "attn"
+    ],
+    "total_params": 7872128,
+    "active_params": 4321664,
+    "ternary_params": 6782976,
+    "fp_params": 1089152,
+    "ternary_ratio": 0.8616,
+    "packed_mobile_mb": 2.742,
+    "fp16_mb": 15.015,
+    "kv_state_kb_at_1024": 48.0,
+    "mean_act_sparsity": 0.8625,
+    "mean_ternary_weight_zeros": 0.3154
+  },
+  "pytorch_cpu_bench": {
+    "pytorch_cpu_gen_tok_s": 18.13,
+    "pytorch_cpu_ms_per_tok": 55.15
+  },
+  "history": [
+    {
+      "step": 100,
+      "tokens_seen": 204800,
+      "elapsed_s": 78.21,
+      "train_loss": 3.96352,
+      "lr": 0.004994,
+      "quant_alpha": 1.0,
+      "val_loss": 3.82571,
+      "val_ppl": 45.865,
+      "recall_loss": 5.54804,
+      "recall_ppl": 256.734,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 200,
+      "tokens_seen": 409600,
+      "elapsed_s": 157.59,
+      "train_loss": 3.48286,
+      "lr": 0.00493,
+      "quant_alpha": 1.0,
+      "val_loss": 3.44366,
+      "val_ppl": 31.301,
+      "recall_loss": 5.0367,
+      "recall_ppl": 153.961,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 300,
+      "tokens_seen": 614400,
+      "elapsed_s": 241.72,
+      "train_loss": 3.52864,
+      "lr": 0.004794,
+      "quant_alpha": 1.0,
+      "val_loss": 3.24668,
+      "val_ppl": 25.705,
+      "recall_loss": 4.84734,
+      "recall_ppl": 127.401,
+      "recall_tokens": 3877
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little girl named Lily",
+      "generation": "Once upon a time, a little girl named Lily went to the park to go home.\nAs Mia was walking up her yard, Mia saw a big, red ball! Lucy wanted to play on the slide too. She was very excited to play and play with her friends. From then on, Lily and the ball were very happy.\nWhile they were playing,"
+    },
+    {
+      "prompt": "One sunny morning, Tom found a shiny",
+      "generation": "One sunny morning, Tom found a shiny box. The sky was a big piece of kids. Tim was sad and wanted to eat it.\nTim decided to take the stick inside and play all day. But then, something unexpected happened. The box started to move! Luna went around the park and saw that was inside. Tim was sad and surprised. He"
+    },
+    {
+      "prompt": "The tiny robot wanted to learn how to",
+      "generation": "The tiny robot wanted to learn how to do.\nThe little girl was very hungry. She tried to show the little girl the little girl who loved to play with. She put the milk and made pictures colors back. The girl put the cake in her hair and gave her a big box for her new friend. \"Look, Mia, what is it?\""
+    }
+  ]
+}

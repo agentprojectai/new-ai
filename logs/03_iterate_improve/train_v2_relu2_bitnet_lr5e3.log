@@ -1,0 +1,49 @@
+=== TernaWave Experiment: v2_relu2_bitnet_lr5e3 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.94s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.10s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 9.39s
+[model] v2_relu2_bitnet_lr5e3: total=5,824,384 | active=5,824,384 | packed_mobile=2.21 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3864 | aux 0.0000 | lr 0.00008 | alpha 1.00 | 639.8 ms/step | elapsed 0.6s
+step   25 | tok   51,200 | loss 4.9593 | aux 0.0000 | lr 0.00208 | alpha 1.00 | 645.5 ms/step | elapsed 16.2s
+step   50 | tok  102,400 | loss 4.2434 | aux 0.0000 | lr 0.00417 | alpha 1.00 | 650.9 ms/step | elapsed 33.2s
+step   75 | tok  153,600 | loss 4.0570 | aux 0.0000 | lr 0.00500 | alpha 1.00 | 666.9 ms/step | elapsed 49.4s
+step  100 | tok  204,800 | loss 3.8482 | aux 0.0000 | lr 0.00499 | alpha 1.00 | 655.9 ms/step | elapsed 65.5s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8154 | val_ppl 45.40 | recall_ppl 257.95
+step  125 | tok  256,000 | loss 3.8141 | aux 0.0000 | lr 0.00498 | alpha 1.00 | 618.1 ms/step | elapsed 85.2s
+step  150 | tok  307,200 | loss 3.2997 | aux 0.0000 | lr 0.00497 | alpha 1.00 | 645.6 ms/step | elapsed 101.1s
+step  175 | tok  358,400 | loss 3.2655 | aux 0.0000 | lr 0.00495 | alpha 1.00 | 632.6 ms/step | elapsed 117.1s
+step  200 | tok  409,600 | loss 3.4246 | aux 0.0000 | lr 0.00493 | alpha 1.00 | 633.1 ms/step | elapsed 133.0s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4363 | val_ppl 31.07 | recall_ppl 161.30
+step  225 | tok  460,800 | loss 3.2303 | aux 0.0000 | lr 0.00490 | alpha 1.00 | 645.4 ms/step | elapsed 152.6s
+  [MILESTONE 500K TOK] val_ppl=28.15 | recall_ppl=145.48
+step  250 | tok  512,000 | loss 3.2326 | aux 0.0000 | lr 0.00487 | alpha 1.00 | 662.3 ms/step | elapsed 172.8s
+step  275 | tok  563,200 | loss 3.3499 | aux 0.0000 | lr 0.00483 | alpha 1.00 | 664.9 ms/step | elapsed 189.4s
+step  300 | tok  614,400 | loss 3.4513 | aux 0.0000 | lr 0.00479 | alpha 1.00 | 650.2 ms/step | elapsed 206.0s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2374 | val_ppl 25.47 | recall_ppl 128.89
+step  325 | tok  665,600 | loss 3.1727 | aux 0.0000 | lr 0.00475 | alpha 1.00 | 640.8 ms/step | elapsed 225.9s
+step  350 | tok  716,800 | loss 2.9363 | aux 0.0000 | lr 0.00470 | alpha 1.00 | 647.4 ms/step | elapsed 242.0s
+step  375 | tok  768,000 | loss 2.8574 | aux 0.0000 | lr 0.00465 | alpha 1.00 | 634.7 ms/step | elapsed 258.2s
+step  400 | tok  819,200 | loss 3.0674 | aux 0.0000 | lr 0.00459 | alpha 1.00 | 658.7 ms/step | elapsed 274.2s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.1027 | val_ppl 22.26 | recall_ppl 92.17
+step  425 | tok  870,400 | loss 3.0186 | aux 0.0000 | lr 0.00453 | alpha 1.00 | 638.3 ms/step | elapsed 294.2s
+[train] Reached strict time cap (300.6s >= 300s) at step 435.
+
+[SAMPLE] Once upon a time, a little girl named Lily was three years old. She liked to play with her toy sword. They all played with her toys and had lots of fun.
+One day, Lily saw a big tree. The tree was shining and dark. Mia thought the wind was shiny. The sun was shining and the sky was bright. The sky was big
+
+
+[SAMPLE] One sunny morning, Tom found a shiny cake. The car was very nice. The kids liked the toys and wanted to touch it.
+Tom and Sue looked up to the park. They saw a big cat. The dog had a red ball! They played games and had a wonderful day. The cat laughed and said, "I will do you want to
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little girl showed the smooth things for her friends. She opened her eyes and opened the kitchen. When the little mouse stopped as the little girl was so happy. She ran after the little girl's hair and followed her mom for help. When it was done, she saw the old man.
+The
+
+
+=== DONE v2_relu2_bitnet_lr5e3 | steps=435 | tok=890,880 | final_ppl=21.13 | recall_ppl=82.74 | act_sparsity=89.6% | mobile_mb=2.21 MB | kv_1k=48.0 KB ===

@@ -1,0 +1,50 @@
+=== TernaWave Experiment: v2_ctrl_relu2_lr3e3 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.75s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.08s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 8.89s
+[model] v2_ctrl_relu2_lr3e3: total=5,824,384 | active=5,824,384 | packed_mobile=2.21 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3864 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 632.1 ms/step | elapsed 0.6s
+step   25 | tok   51,200 | loss 5.2916 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 687.2 ms/step | elapsed 16.1s
+step   50 | tok  102,400 | loss 4.2364 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 650.0 ms/step | elapsed 32.1s
+step   75 | tok  153,600 | loss 4.0686 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 660.2 ms/step | elapsed 48.0s
+step  100 | tok  204,800 | loss 3.8454 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 644.2 ms/step | elapsed 63.9s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8006 | val_ppl 44.73 | recall_ppl 239.97
+step  125 | tok  256,000 | loss 3.7927 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 620.5 ms/step | elapsed 83.4s
+step  150 | tok  307,200 | loss 3.2757 | aux 0.0000 | lr 0.00298 | alpha 1.00 | 639.8 ms/step | elapsed 99.3s
+step  175 | tok  358,400 | loss 3.2295 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 644.0 ms/step | elapsed 115.2s
+step  200 | tok  409,600 | loss 3.3803 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 633.0 ms/step | elapsed 131.1s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4120 | val_ppl 30.33 | recall_ppl 154.48
+step  225 | tok  460,800 | loss 3.1903 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 640.2 ms/step | elapsed 150.7s
+  [MILESTONE 500K TOK] val_ppl=27.45 | recall_ppl=133.61
+step  250 | tok  512,000 | loss 3.2098 | aux 0.0000 | lr 0.00292 | alpha 1.00 | 628.2 ms/step | elapsed 170.3s
+step  275 | tok  563,200 | loss 3.3224 | aux 0.0000 | lr 0.00290 | alpha 1.00 | 644.3 ms/step | elapsed 186.3s
+step  300 | tok  614,400 | loss 3.4191 | aux 0.0000 | lr 0.00288 | alpha 1.00 | 646.1 ms/step | elapsed 202.2s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2182 | val_ppl 24.98 | recall_ppl 124.56
+step  325 | tok  665,600 | loss 3.1352 | aux 0.0000 | lr 0.00285 | alpha 1.00 | 657.8 ms/step | elapsed 222.5s
+step  350 | tok  716,800 | loss 2.9302 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 635.6 ms/step | elapsed 238.5s
+step  375 | tok  768,000 | loss 2.8590 | aux 0.0000 | lr 0.00279 | alpha 1.00 | 639.1 ms/step | elapsed 254.5s
+step  400 | tok  819,200 | loss 3.0689 | aux 0.0000 | lr 0.00275 | alpha 1.00 | 625.4 ms/step | elapsed 270.4s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.0861 | val_ppl 21.89 | recall_ppl 87.40
+step  425 | tok  870,400 | loss 3.0274 | aux 0.0000 | lr 0.00272 | alpha 1.00 | 623.8 ms/step | elapsed 290.0s
+[train] Reached strict time cap (300.2s >= 300s) at step 441.
+
+[SAMPLE] Once upon a time, a little girl named Lily. She liked to dance in the park. Every day she would come to the park to make a nice party.
+One day, a shy little dog named Tom came to paint. He saw Lily and asked, "Why can I help you get the button?" The duck asked, "Yes, that is a big
+
+
+[SAMPLE] One sunny morning, Tom found a shiny ball. He was very sad and wanted to help.
+As they got to the house, they saw a big tree. The ball was just so big. Tom thought it would be fun to help the bird. He looked sad because he could not find out.
+Tom and the bird were stuck in the tree.
+
+
+[SAMPLE] The tiny robot wanted to learn how to do. He worked hard and higher the air, and it worked hard. The big bear was sad and cried.
+Together, something unexpected happened. The wind began to change. The people wanted to help the little fish in the sky. They worked together to open the bus, and the fish was very happy.
+
+
+
+=== DONE v2_ctrl_relu2_lr3e3 | steps=441 | tok=903,168 | final_ppl=20.93 | recall_ppl=81.77 | act_sparsity=86.3% | mobile_mb=2.21 MB | kv_1k=48.0 KB ===

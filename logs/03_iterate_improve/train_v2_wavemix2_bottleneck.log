@@ -1,0 +1,47 @@
+=== TernaWave Experiment: v2_wavemix2_bottleneck | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.74s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.07s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 8.79s
+[model] v2_wavemix2_bottleneck: total=6,283,904 | active=6,283,904 | packed_mobile=2.32 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3680 | aux 0.0000 | lr 0.00008 | alpha 1.00 | 674.7 ms/step | elapsed 0.7s
+step   25 | tok   51,200 | loss 4.9554 | aux 0.0000 | lr 0.00208 | alpha 1.00 | 674.2 ms/step | elapsed 16.8s
+step   50 | tok  102,400 | loss 4.2839 | aux 0.0000 | lr 0.00417 | alpha 1.00 | 671.9 ms/step | elapsed 33.6s
+step   75 | tok  153,600 | loss 4.0440 | aux 0.0000 | lr 0.00500 | alpha 1.00 | 672.8 ms/step | elapsed 50.4s
+step  100 | tok  204,800 | loss 3.8838 | aux 0.0000 | lr 0.00499 | alpha 1.00 | 655.5 ms/step | elapsed 67.0s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8143 | val_ppl 45.34 | recall_ppl 256.07
+step  125 | tok  256,000 | loss 3.8130 | aux 0.0000 | lr 0.00498 | alpha 1.00 | 671.0 ms/step | elapsed 87.6s
+step  150 | tok  307,200 | loss 3.3275 | aux 0.0000 | lr 0.00497 | alpha 1.00 | 665.0 ms/step | elapsed 104.5s
+step  175 | tok  358,400 | loss 3.2645 | aux 0.0000 | lr 0.00495 | alpha 1.00 | 668.0 ms/step | elapsed 121.3s
+step  200 | tok  409,600 | loss 3.4244 | aux 0.0000 | lr 0.00493 | alpha 1.00 | 695.9 ms/step | elapsed 138.2s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4301 | val_ppl 30.88 | recall_ppl 157.94
+step  225 | tok  460,800 | loss 3.2343 | aux 0.0000 | lr 0.00490 | alpha 1.00 | 677.6 ms/step | elapsed 159.0s
+  [MILESTONE 500K TOK] val_ppl=27.88 | recall_ppl=135.72
+step  250 | tok  512,000 | loss 3.2477 | aux 0.0000 | lr 0.00487 | alpha 1.00 | 676.6 ms/step | elapsed 179.8s
+step  275 | tok  563,200 | loss 3.3525 | aux 0.0000 | lr 0.00483 | alpha 1.00 | 662.9 ms/step | elapsed 196.8s
+step  300 | tok  614,400 | loss 3.4606 | aux 0.0000 | lr 0.00479 | alpha 1.00 | 695.2 ms/step | elapsed 214.6s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2358 | val_ppl 25.43 | recall_ppl 122.36
+step  325 | tok  665,600 | loss 3.1489 | aux 0.0000 | lr 0.00475 | alpha 1.00 | 690.7 ms/step | elapsed 235.8s
+step  350 | tok  716,800 | loss 2.9337 | aux 0.0000 | lr 0.00470 | alpha 1.00 | 687.9 ms/step | elapsed 253.1s
+step  375 | tok  768,000 | loss 2.8733 | aux 0.0000 | lr 0.00465 | alpha 1.00 | 695.6 ms/step | elapsed 270.2s
+step  400 | tok  819,200 | loss 3.0816 | aux 0.0000 | lr 0.00459 | alpha 1.00 | 687.7 ms/step | elapsed 287.3s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.0952 | val_ppl 22.09 | recall_ppl 94.02
+[train] Reached strict time cap (300.0s >= 300s) at step 413.
+
+[SAMPLE] Once upon a time, a little girl named Lily went to her mom's mother. Mia wanted to help she said, "I can't touch my toys. I can't make your friends in a big forest!"
+Lily was very excited to see her and she felt very surprised. She thought she had been the truth and gave her friends. From that day on,
+
+
+[SAMPLE] One sunny morning, Tom found a shiny room. The big wind flew up and picked it up. Max was very happy and played all day long. The bird was so happy that they all had fun.
+After a few time, Max played with the toy all day. Spot and Max played together all day. In the morning, Max played with the toy
+
+
+[SAMPLE] The tiny robot wanted to learn how to do. He worked hard and sat down to play. His friends liked the food. Spot wanted to play with the ball, but he could not find it.
+When Max was done, he saw a big box in the garden. He was stuck in a soft box. "Look, Tim! The boat is stuck
+
+
+=== DONE v2_wavemix2_bottleneck | steps=413 | tok=845,824 | final_ppl=21.88 | recall_ppl=91.29 | act_sparsity=90.0% | mobile_mb=2.32 MB | kv_1k=48.0 KB ===

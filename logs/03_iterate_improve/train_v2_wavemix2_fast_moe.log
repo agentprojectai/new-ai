@@ -1,0 +1,46 @@
+=== TernaWave Experiment: v2_wavemix2_fast_moe | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.43s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.09s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 8.65s
+[model] v2_wavemix2_fast_moe: total=7,872,128 | active=4,321,664 | packed_mobile=2.74 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.4104 | aux 0.0611 | lr 0.00008 | alpha 1.00 | 678.0 ms/step | elapsed 0.7s
+step   25 | tok   51,200 | loss 5.1218 | aux 0.0607 | lr 0.00208 | alpha 1.00 | 753.3 ms/step | elapsed 18.4s
+step   50 | tok  102,400 | loss 4.3452 | aux 0.0606 | lr 0.00417 | alpha 1.00 | 729.3 ms/step | elapsed 37.1s
+step   75 | tok  153,600 | loss 4.1284 | aux 0.0607 | lr 0.00500 | alpha 1.00 | 761.4 ms/step | elapsed 55.8s
+step  100 | tok  204,800 | loss 3.9635 | aux 0.0602 | lr 0.00499 | alpha 1.00 | 735.6 ms/step | elapsed 74.6s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8257 | val_ppl 45.87 | recall_ppl 256.73
+step  125 | tok  256,000 | loss 3.8917 | aux 0.0603 | lr 0.00498 | alpha 1.00 | 749.9 ms/step | elapsed 97.1s
+step  150 | tok  307,200 | loss 3.3890 | aux 0.0603 | lr 0.00497 | alpha 1.00 | 736.9 ms/step | elapsed 115.9s
+step  175 | tok  358,400 | loss 3.3323 | aux 0.0605 | lr 0.00495 | alpha 1.00 | 757.7 ms/step | elapsed 134.8s
+step  200 | tok  409,600 | loss 3.4829 | aux 0.0607 | lr 0.00493 | alpha 1.00 | 766.4 ms/step | elapsed 154.0s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4437 | val_ppl 31.30 | recall_ppl 153.96
+step  225 | tok  460,800 | loss 3.2709 | aux 0.0603 | lr 0.00490 | alpha 1.00 | 745.7 ms/step | elapsed 176.5s
+  [MILESTONE 500K TOK] val_ppl=28.24 | recall_ppl=141.62
+step  250 | tok  512,000 | loss 3.3129 | aux 0.0605 | lr 0.00487 | alpha 1.00 | 748.4 ms/step | elapsed 199.1s
+step  275 | tok  563,200 | loss 3.3779 | aux 0.0605 | lr 0.00483 | alpha 1.00 | 872.4 ms/step | elapsed 218.8s
+step  300 | tok  614,400 | loss 3.5286 | aux 0.0605 | lr 0.00479 | alpha 1.00 | 745.2 ms/step | elapsed 237.9s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2467 | val_ppl 25.70 | recall_ppl 127.40
+step  325 | tok  665,600 | loss 3.2120 | aux 0.0604 | lr 0.00475 | alpha 1.00 | 749.7 ms/step | elapsed 260.6s
+step  350 | tok  716,800 | loss 2.9788 | aux 0.0603 | lr 0.00470 | alpha 1.00 | 754.6 ms/step | elapsed 279.5s
+step  375 | tok  768,000 | loss 2.9235 | aux 0.0603 | lr 0.00465 | alpha 1.00 | 757.3 ms/step | elapsed 298.3s
+[train] Reached strict time cap (300.6s >= 300s) at step 378.
+
+[SAMPLE] Once upon a time, a little girl named Lily went to the park to go home.
+As Mia was walking up her yard, Mia saw a big, red ball! Lucy wanted to play on the slide too. She was very excited to play and play with her friends. From then on, Lily and the ball were very happy.
+While they were playing,
+
+
+[SAMPLE] One sunny morning, Tom found a shiny box. The sky was a big piece of kids. Tim was sad and wanted to eat it.
+Tim decided to take the stick inside and play all day. But then, something unexpected happened. The box started to move! Luna went around the park and saw that was inside. Tim was sad and surprised. He
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little girl was very hungry. She tried to show the little girl the little girl who loved to play with. She put the milk and made pictures colors back. The girl put the cake in her hair and gave her a big box for her new friend. "Look, Mia, what is it?"
+
+
+=== DONE v2_wavemix2_fast_moe | steps=378 | tok=774,144 | final_ppl=22.89 | recall_ppl=90.82 | act_sparsity=86.2% | mobile_mb=2.74 MB | kv_1k=48.0 KB ===
