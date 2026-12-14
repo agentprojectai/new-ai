@@ -1,0 +1,78 @@
+=== TernaWave ARM64 NEON Kernel Benchmark Suite ===
+HAS_ARM_NEON=1 | HAS_ARM_DOTPROD=1 | hw_threads=4
+
+fp32_neon          |  256x256  | 1T |     6.10 us |  21.48 GOPS |  42.97 GB/s |   256.0 KB | err=3.34e-06 |  1.00x
+q8_dotprod         |  256x256  | 1T |     1.64 us |  80.04 GOPS |  40.02 GB/s |    64.0 KB | err=0.00e+00 |  3.73x
+t2_dotprod         |  256x256  | 1T |     2.68 us |  48.84 GOPS |   6.30 GB/s |    16.5 KB | err=0.00e+00 |  2.27x
+t2_vtbl_lut        |  256x256  | 1T |     1.79 us |  73.27 GOPS |   9.44 GB/s |    16.5 KB | err=0.00e+00 |  3.41x
+t16_base3_5pB      |  256x256  | 1T |    25.00 us |   5.24 GOPS |   0.55 GB/s |    13.5 KB | err=0.00e+00 |  0.24x
+fp32_neon          |  256x256  | 4T |     2.65 us |  49.38 GOPS |  98.76 GB/s |   256.0 KB | err=3.34e-06 |  1.00x
+q8_dotprod         |  256x256  | 4T |     1.58 us |  82.82 GOPS |  41.41 GB/s |    64.0 KB | err=0.00e+00 |  1.68x
+t2_dotprod         |  256x256  | 4T |     1.82 us |  72.15 GOPS |   9.30 GB/s |    16.5 KB | err=0.00e+00 |  1.46x
+t2_vtbl_lut        |  256x256  | 4T |     2.50 us |  52.46 GOPS |   6.76 GB/s |    16.5 KB | err=0.00e+00 |  1.06x
+t16_base3_5pB      |  256x256  | 4T |     7.41 us |  17.68 GOPS |   1.86 GB/s |    13.5 KB | err=0.00e+00 |  0.36x
+
+fp32_neon          | 1024x256  | 1T |    30.11 us |  17.41 GOPS |  34.83 GB/s |  1024.0 KB | err=3.34e-06 |  1.00x
+q8_dotprod         | 1024x256  | 1T |     6.70 us |  78.25 GOPS |  39.13 GB/s |   256.0 KB | err=0.00e+00 |  4.49x
+t2_dotprod         | 1024x256  | 1T |    10.66 us |  49.17 GOPS |   6.34 GB/s |    66.0 KB | err=0.00e+00 |  2.82x
+t2_vtbl_lut        | 1024x256  | 1T |     6.18 us |  84.80 GOPS |  10.93 GB/s |    66.0 KB | err=0.00e+00 |  4.87x
+t16_base3_5pB      | 1024x256  | 1T |    99.76 us |   5.26 GOPS |   0.55 GB/s |    54.0 KB | err=0.00e+00 |  0.30x
+fp32_neon          | 1024x256  | 4T |     7.40 us |  70.84 GOPS | 141.69 GB/s |  1024.0 KB | err=3.34e-06 |  1.00x
+q8_dotprod         | 1024x256  | 4T |     2.85 us | 183.98 GOPS |  91.99 GB/s |   256.0 KB | err=0.00e+00 |  2.60x
+t2_dotprod         | 1024x256  | 4T |     3.87 us | 135.65 GOPS |  17.49 GB/s |    66.0 KB | err=0.00e+00 |  1.91x
+t2_vtbl_lut        | 1024x256  | 4T |     3.59 us | 146.20 GOPS |  18.85 GB/s |    66.0 KB | err=0.00e+00 |  2.06x
+t16_base3_5pB      | 1024x256  | 4T |    26.36 us |  19.89 GOPS |   2.10 GB/s |    54.0 KB | err=0.00e+00 |  0.28x
+
+fp32_neon          |  512x512  | 1T |    30.33 us |  17.28 GOPS |  34.57 GB/s |  1024.0 KB | err=3.34e-06 |  1.00x
+q8_dotprod         |  512x512  | 1T |     6.41 us |  81.74 GOPS |  40.87 GB/s |   256.0 KB | err=0.00e+00 |  4.73x
+t2_dotprod         |  512x512  | 1T |    10.17 us |  51.54 GOPS |   6.54 GB/s |    65.0 KB | err=0.00e+00 |  2.98x
+t2_vtbl_lut        |  512x512  | 1T |     6.00 us |  87.43 GOPS |  11.10 GB/s |    65.0 KB | err=0.00e+00 |  5.06x
+t16_base3_5pB      |  512x512  | 1T |    99.10 us |   5.29 GOPS |   0.54 GB/s |    52.5 KB | err=0.00e+00 |  0.31x
+fp32_neon          |  512x512  | 4T |     7.07 us |  74.15 GOPS | 148.30 GB/s |  1024.0 KB | err=3.34e-06 |  1.00x
+q8_dotprod         |  512x512  | 4T |     2.69 us | 195.13 GOPS |  97.57 GB/s |   256.0 KB | err=0.00e+00 |  2.63x
+t2_dotprod         |  512x512  | 4T |     3.75 us | 139.90 GOPS |  17.76 GB/s |    65.0 KB | err=0.00e+00 |  1.89x
+t2_vtbl_lut        |  512x512  | 4T |     4.44 us | 117.97 GOPS |  14.98 GB/s |    65.0 KB | err=0.00e+00 |  1.59x
+t16_base3_5pB      |  512x512  | 4T |    26.09 us |  20.09 GOPS |   2.06 GB/s |    52.5 KB | err=0.00e+00 |  0.27x
+
+fp32_neon          | 1536x512  | 1T |    72.46 us |  21.71 GOPS |  43.41 GB/s |  3072.0 KB | err=5.72e-06 |  1.00x
+q8_dotprod         | 1536x512  | 1T |    21.38 us |  73.55 GOPS |  36.78 GB/s |   768.0 KB | err=0.00e+00 |  3.39x
+t2_dotprod         | 1536x512  | 1T |    30.63 us |  51.34 GOPS |   6.52 GB/s |   195.0 KB | err=0.00e+00 |  2.37x
+t2_vtbl_lut        | 1536x512  | 1T |    16.72 us |  94.04 GOPS |  11.94 GB/s |   195.0 KB | err=0.00e+00 |  4.33x
+t16_base3_5pB      | 1536x512  | 1T |   297.70 us |   5.28 GOPS |   0.54 GB/s |   157.5 KB | err=0.00e+00 |  0.24x
+fp32_neon          | 1536x512  | 4T |    21.95 us |  71.65 GOPS | 143.30 GB/s |  3072.0 KB | err=5.72e-06 |  1.00x
+q8_dotprod         | 1536x512  | 4T |    13.97 us | 112.61 GOPS |  56.31 GB/s |   768.0 KB | err=0.00e+00 |  1.57x
+t2_dotprod         | 1536x512  | 4T |    10.18 us | 154.57 GOPS |  19.62 GB/s |   195.0 KB | err=0.00e+00 |  2.16x
+t2_vtbl_lut        | 1536x512  | 4T |    18.62 us |  84.45 GOPS |  10.72 GB/s |   195.0 KB | err=0.00e+00 |  1.18x
+t16_base3_5pB      | 1536x512  | 4T |   146.71 us |  10.72 GOPS |   1.10 GB/s |   157.5 KB | err=0.00e+00 |  0.15x
+
+fp32_neon          | 2048x768  | 1T |   145.85 us |  21.57 GOPS |  43.14 GB/s |  6144.0 KB | err=7.63e-06 |  1.00x
+q8_dotprod         | 2048x768  | 1T |    46.78 us |  67.25 GOPS |  33.62 GB/s |  1536.0 KB | err=0.00e+00 |  3.12x
+t2_dotprod         | 2048x768  | 1T |    60.84 us |  51.71 GOPS |   6.53 GB/s |   388.0 KB | err=0.00e+00 |  2.40x
+t2_vtbl_lut        | 2048x768  | 1T |    32.36 us |  97.22 GOPS |  12.28 GB/s |   388.0 KB | err=0.00e+00 |  4.51x
+t16_base3_5pB      | 2048x768  | 1T |   593.67 us |   5.30 GOPS |   0.54 GB/s |   312.0 KB | err=0.00e+00 |  0.25x
+fp32_neon          | 2048x768  | 4T |    38.49 us |  81.72 GOPS | 163.44 GB/s |  6144.0 KB | err=7.63e-06 |  1.00x
+q8_dotprod         | 2048x768  | 4T |    12.64 us | 248.97 GOPS | 124.48 GB/s |  1536.0 KB | err=0.00e+00 |  3.05x
+t2_dotprod         | 2048x768  | 4T |    17.01 us | 184.90 GOPS |  23.35 GB/s |   388.0 KB | err=0.00e+00 |  2.26x
+t2_vtbl_lut        | 2048x768  | 4T |    11.26 us | 279.30 GOPS |  35.28 GB/s |   388.0 KB | err=0.00e+00 |  3.42x
+t16_base3_5pB      | 2048x768  | 4T |   150.06 us |  20.96 GOPS |   2.13 GB/s |   312.0 KB | err=0.00e+00 |  0.26x
+
+fp32_neon          | 4096x1024 | 1T |   373.05 us |  22.49 GOPS |  44.97 GB/s | 16384.0 KB | err=1.53e-05 |  1.00x
+q8_dotprod         | 4096x1024 | 1T |    97.39 us |  86.14 GOPS |  43.07 GB/s |  4096.0 KB | err=0.00e+00 |  3.83x
+t2_dotprod         | 4096x1024 | 1T |   161.84 us |  51.83 GOPS |   6.53 GB/s |  1032.0 KB | err=0.00e+00 |  2.31x
+t2_vtbl_lut        | 4096x1024 | 1T |    85.29 us |  98.35 GOPS |  12.39 GB/s |  1032.0 KB | err=0.00e+00 |  4.37x
+t16_base3_5pB      | 4096x1024 | 1T |  1582.42 us |   5.30 GOPS |   0.54 GB/s |   828.0 KB | err=0.00e+00 |  0.24x
+fp32_neon          | 4096x1024 | 4T |   110.52 us |  75.90 GOPS | 151.80 GB/s | 16384.0 KB | err=1.53e-05 |  1.00x
+q8_dotprod         | 4096x1024 | 4T |    32.90 us | 254.98 GOPS | 127.49 GB/s |  4096.0 KB | err=0.00e+00 |  3.36x
+t2_dotprod         | 4096x1024 | 4T |    41.82 us | 200.58 GOPS |  25.27 GB/s |  1032.0 KB | err=0.00e+00 |  2.64x
+t2_vtbl_lut        | 4096x1024 | 4T |    31.61 us | 265.42 GOPS |  33.44 GB/s |  1032.0 KB | err=0.00e+00 |  3.50x
+t16_base3_5pB      | 4096x1024 | 4T |   398.63 us |  21.04 GOPS |   2.13 GB/s |   828.0 KB | err=0.00e+00 |  0.28x
+
+=== Activation-Sparse Zero-Skip Ternary Kernel (ReLU^2 FFN W_down: 512 x 2048, 1T) ===
+Dense t2_dotprod (0% sparse)  |    39.26 us | 1.00x baseline
+ZeroSkip 0   % sparse (nz=2036) |   135.31 us |  0.29x vs dense t2_dotprod | err=0.00e+00
+ZeroSkip 50  % sparse (nz=1028) |    68.30 us |  0.57x vs dense t2_dotprod | err=0.00e+00
+ZeroSkip 75  % sparse (nz= 480) |    32.10 us |  1.22x vs dense t2_dotprod | err=0.00e+00
+ZeroSkip 85  % sparse (nz= 345) |    23.24 us |  1.69x vs dense t2_dotprod | err=0.00e+00
+ZeroSkip 90  % sparse (nz= 203) |    13.97 us |  2.81x vs dense t2_dotprod | err=0.00e+00
+
+Fast WHT-16 NEON (d=512): 0.355 us per token (<0.2% of a matvec!)
