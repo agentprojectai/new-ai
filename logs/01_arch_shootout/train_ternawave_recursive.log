@@ -1,0 +1,47 @@
+=== TernaWave Experiment: ternawave_recursive | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.40s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.08s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 9.09s
+[model] ternawave_recursive: total=3,500,880 | active=3,500,880 | packed_mobile=1.71 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3846 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 717.2 ms/step | elapsed 0.7s
+step   25 | tok   51,200 | loss 5.3390 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 759.6 ms/step | elapsed 19.2s
+step   50 | tok  102,400 | loss 4.3139 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 770.2 ms/step | elapsed 38.4s
+step   75 | tok  153,600 | loss 4.1630 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 770.9 ms/step | elapsed 57.9s
+step  100 | tok  204,800 | loss 3.9266 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 764.3 ms/step | elapsed 77.4s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8687 | val_ppl 47.88 | recall_ppl 268.77
+step  125 | tok  256,000 | loss 3.8648 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 848.9 ms/step | elapsed 101.0s
+step  150 | tok  307,200 | loss 3.3677 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 776.2 ms/step | elapsed 120.5s
+step  175 | tok  358,400 | loss 3.2755 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 818.0 ms/step | elapsed 140.3s
+step  200 | tok  409,600 | loss 3.4411 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 781.8 ms/step | elapsed 160.3s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4427 | val_ppl 31.27 | recall_ppl 150.98
+step  225 | tok  460,800 | loss 3.2597 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 809.3 ms/step | elapsed 184.2s
+  [MILESTONE 500K TOK] val_ppl=28.19 | recall_ppl=135.38
+step  250 | tok  512,000 | loss 3.2590 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 773.5 ms/step | elapsed 207.8s
+step  275 | tok  563,200 | loss 3.3665 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 760.9 ms/step | elapsed 227.4s
+step  300 | tok  614,400 | loss 3.4504 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 759.3 ms/step | elapsed 246.7s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2513 | val_ppl 25.82 | recall_ppl 123.77
+step  325 | tok  665,600 | loss 3.1661 | aux 0.0000 | lr 0.00278 | alpha 1.00 | 782.6 ms/step | elapsed 269.9s
+step  350 | tok  716,800 | loss 2.9569 | aux 0.0000 | lr 0.00274 | alpha 1.00 | 783.3 ms/step | elapsed 289.4s
+[train] Reached strict time cap (300.2s >= 300s) at step 364.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to explore a long day. She went to the park with her mom and dad, and they took a big tree. Lucy wanted to play with it, so she asked her mom.
+Lily and Mia played together every day. They played together every day, and they had fun too. And that is the best
+
+
+[SAMPLE] One sunny morning, Tom found a shiny hoop. The tree was not like other animals, so he wanted to go home. He was very excited. The bird said, "Thank you for my. I will be gentle. We can always laugh about the other things.
+
+One day, a little girl named Tom went to the park with her mom
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The sun began to fall on the tree and the bear drove down. Spot was sad but he did not listen. He said, "Thank you for being careful. You're very strong."
+
+Once upon a time, there was a big forest with a big tree. The dog was very excited
+
+
+=== DONE ternawave_recursive | steps=364 | tok=745,472 | final_ppl=23.10 | recall_ppl=98.78 | act_sparsity=0.0% | mobile_mb=1.71 MB | kv_1k=48.0 KB ===

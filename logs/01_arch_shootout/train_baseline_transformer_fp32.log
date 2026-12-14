@@ -1,0 +1,56 @@
+=== TernaWave Experiment: baseline_transformer_fp32 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.67s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.08s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 8.78s
+[model] baseline_transformer_fp32: total=5,205,632 | active=5,205,632 | packed_mobile=19.86 MB | kv_1k=1536.0 KB | layers=['attn', 'attn', 'attn', 'attn', 'attn', 'attn']
+step    1 | tok    2,048 | loss 8.3660 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 508.0 ms/step | elapsed 0.5s
+step   25 | tok   51,200 | loss 5.9144 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 488.3 ms/step | elapsed 12.5s
+step   50 | tok  102,400 | loss 5.2615 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 489.2 ms/step | elapsed 24.9s
+step   75 | tok  153,600 | loss 4.7979 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 505.7 ms/step | elapsed 37.4s
+step  100 | tok  204,800 | loss 4.4142 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 492.9 ms/step | elapsed 49.8s
+  [EVAL] step  100 | tok  204,800 | val_loss 4.3671 | val_ppl 78.82 | recall_ppl 451.04
+step  125 | tok  256,000 | loss 4.2596 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 499.3 ms/step | elapsed 64.9s
+step  150 | tok  307,200 | loss 3.7556 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 491.8 ms/step | elapsed 77.3s
+step  175 | tok  358,400 | loss 3.6161 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 499.9 ms/step | elapsed 90.2s
+step  200 | tok  409,600 | loss 3.7458 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 509.0 ms/step | elapsed 102.6s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.7548 | val_ppl 42.73 | recall_ppl 225.63
+step  225 | tok  460,800 | loss 3.5491 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 490.3 ms/step | elapsed 117.8s
+  [MILESTONE 500K TOK] val_ppl=37.70 | recall_ppl=195.77
+step  250 | tok  512,000 | loss 3.5482 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 487.3 ms/step | elapsed 132.8s
+step  275 | tok  563,200 | loss 3.6138 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 491.7 ms/step | elapsed 145.2s
+step  300 | tok  614,400 | loss 3.7362 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 517.5 ms/step | elapsed 157.6s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.5096 | val_ppl 33.44 | recall_ppl 164.37
+step  325 | tok  665,600 | loss 3.4715 | aux 0.0000 | lr 0.00278 | alpha 1.00 | 496.3 ms/step | elapsed 172.9s
+step  350 | tok  716,800 | loss 3.1786 | aux 0.0000 | lr 0.00274 | alpha 1.00 | 496.1 ms/step | elapsed 185.3s
+step  375 | tok  768,000 | loss 3.1210 | aux 0.0000 | lr 0.00270 | alpha 1.00 | 488.6 ms/step | elapsed 197.7s
+step  400 | tok  819,200 | loss 3.2873 | aux 0.0000 | lr 0.00265 | alpha 1.00 | 505.9 ms/step | elapsed 210.2s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.3302 | val_ppl 27.94 | recall_ppl 131.71
+step  425 | tok  870,400 | loss 3.2527 | aux 0.0000 | lr 0.00260 | alpha 1.00 | 515.0 ms/step | elapsed 225.4s
+step  450 | tok  921,600 | loss 3.2787 | aux 0.0000 | lr 0.00254 | alpha 1.00 | 496.0 ms/step | elapsed 237.9s
+step  475 | tok  972,800 | loss 3.0257 | aux 0.0000 | lr 0.00249 | alpha 1.00 | 496.5 ms/step | elapsed 250.4s
+  [MILESTONE 1.0M TOK] val_ppl=24.58 | recall_ppl=110.19
+step  500 | tok 1,024,000 | loss 3.2467 | aux 0.0000 | lr 0.00243 | alpha 1.00 | 494.0 ms/step | elapsed 265.6s
+  [EVAL] step  500 | tok 1,024,000 | val_loss 3.1901 | val_ppl 24.29 | recall_ppl 107.92
+step  525 | tok 1,075,200 | loss 3.1298 | aux 0.0000 | lr 0.00237 | alpha 1.00 | 492.7 ms/step | elapsed 280.8s
+step  550 | tok 1,126,400 | loss 2.9355 | aux 0.0000 | lr 0.00230 | alpha 1.00 | 505.1 ms/step | elapsed 293.4s
+[train] Reached strict time cap (300.4s >= 300s) at step 564.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to play in the park. One day, Mia saw a big bird. He was scared of the bird. He was very happy. He thought it would do fun to keep the bird feel nice and dark.
+One day, Max and Max went to the park to the park. They saw a big dog named
+
+
+[SAMPLE] One sunny morning, Tom found a shiny cake. He was very sad and excited. He ran up to the end of the day. He looked everywhere with his paws and felt happy. He felt uncomfortable.
+They heard a big, red ball! They were very sad. Tom and Max did not want to do it. They were very happy and happy.
+
+
+[SAMPLE] The tiny robot wanted to learn how to do. So, they felt bad for each other and always played together.
+
+Once upon a time, in a big town, there lived a girl named Mia. Lucy loved to play in the park. One day, Amy was walking up his room with her mom. She wanted to go to the park,
+
+
+=== DONE baseline_transformer_fp32 | steps=564 | tok=1,155,072 | final_ppl=22.89 | recall_ppl=94.28 | act_sparsity=0.0% | mobile_mb=19.86 MB | kv_1k=1536.0 KB ===

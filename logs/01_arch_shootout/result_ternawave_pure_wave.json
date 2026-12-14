@@ -1,0 +1,142 @@
+{
+  "run_name": "ternawave_pure_wave",
+  "preset": "ternawave_hybrid",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "threads": 4,
+  "corpus": "tinystories_v2_valid",
+  "steps_completed": 419,
+  "tokens_seen": 858112,
+  "train_seconds": 300.33,
+  "total_wall_seconds": 325.51,
+  "train_tok_per_sec": 2857.2,
+  "final_eval": {
+    "val_loss": 3.0443,
+    "val_ppl": 20.995,
+    "recall_loss": 4.5132,
+    "recall_ppl": 91.214,
+    "recall_tokens": 7771
+  },
+  "best_val_ppl": 20.995,
+  "best_recall_ppl": 91.214,
+  "ppl_at_500k_tok": 26.901,
+  "ppl_at_1m_tok": null,
+  "arch_stats": {
+    "config": {
+      "name": "ternawave_pure_wave",
+      "vocab_size": 4096,
+      "max_seq_len": 256,
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "window_size": 128,
+      "mixer_layout": "pure_wave",
+      "conv_kernel": 4,
+      "ffn_type": "swiglu",
+      "d_ff": 688,
+      "moe_n_experts": 8,
+      "moe_top_k": 2,
+      "moe_d_shared": 256,
+      "moe_d_exp": 192,
+      "moe_aux_coef": 0.01,
+      "quant_mode": "ternary_158",
+      "per_row_scale": true,
+      "use_wht": false,
+      "wht_block_size": 16,
+      "recursive_share": false,
+      "recursive_lora_rank": 8,
+      "tie_embeddings": true
+    },
+    "layer_types": [
+      "wave",
+      "wave",
+      "wave",
+      "wave",
+      "wave",
+      "wave"
+    ],
+    "total_params": 6212384,
+    "active_params": 6212384,
+    "ternary_params": 5136384,
+    "fp_params": 1076000,
+    "ternary_ratio": 0.8268,
+    "packed_mobile_mb": 2.31,
+    "fp16_mb": 11.849,
+    "kv_state_kb_at_1024": 24.0,
+    "mean_act_sparsity": 0.0,
+    "mean_ternary_weight_zeros": 0.3108
+  },
+  "pytorch_cpu_bench": {
+    "pytorch_cpu_gen_tok_s": 34.72,
+    "pytorch_cpu_ms_per_tok": 28.8
+  },
+  "history": [
+    {
+      "step": 100,
+      "tokens_seen": 204800,
+      "elapsed_s": 71.6,
+      "train_loss": 3.90718,
+      "lr": 0.002995,
+      "quant_alpha": 1.0,
+      "val_loss": 3.82274,
+      "val_ppl": 45.729,
+      "recall_loss": 5.53342,
+      "recall_ppl": 253.009,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 200,
+      "tokens_seen": 409600,
+      "elapsed_s": 142.18,
+      "train_loss": 3.38349,
+      "lr": 0.002938,
+      "quant_alpha": 1.0,
+      "val_loss": 3.3949,
+      "val_ppl": 29.812,
+      "recall_loss": 5.02047,
+      "recall_ppl": 151.482,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 300,
+      "tokens_seen": 614400,
+      "elapsed_s": 216.66,
+      "train_loss": 3.40478,
+      "lr": 0.002821,
+      "quant_alpha": 1.0,
+      "val_loss": 3.19935,
+      "val_ppl": 24.517,
+      "recall_loss": 4.81834,
+      "recall_ppl": 123.759,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 400,
+      "tokens_seen": 819200,
+      "elapsed_s": 287.47,
+      "train_loss": 3.0243,
+      "lr": 0.002647,
+      "quant_alpha": 1.0,
+      "val_loss": 3.06404,
+      "val_ppl": 21.414,
+      "recall_loss": 4.59025,
+      "recall_ppl": 98.519,
+      "recall_tokens": 3877
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little girl named Lily",
+      "generation": "Once upon a time, a little girl named Lily found her toy toy toy in her mom's mom. She was not miserable and wanted to touch the toys. She showed the spaghetti to the garden and asked, \"What are you doing here?\" Lily asked and she felt proud about the medicine.\nThe moral of the story about the day together, they always listened to"
+    },
+    {
+      "prompt": "One sunny morning, Tom found a shiny",
+      "generation": "One sunny morning, Tom found a shiny box. She was very sad and wanted to see the music, but she stepped away.\nAs she returned, she saw a loud noise. It flew off the pot and heard a funny voice. The guard was curious and sad. Lily looked at the egg and said, \"That's wrong, Lily. We need"
+    },
+    {
+      "prompt": "The tiny robot wanted to learn how to",
+      "generation": "The tiny robot wanted to learn how to do.\nThe little bird was happy to play with his friends. They would play with the new toy and the big fish. They were very careful and grateful for lunch together. They were very happy and always found a big, black bear. The big bird was happy they had a new friend. The unexpected rock had"
+    }
+  ]
+}

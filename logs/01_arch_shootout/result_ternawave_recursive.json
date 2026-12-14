@@ -1,0 +1,129 @@
+{
+  "run_name": "ternawave_recursive",
+  "preset": "ternawave_recursive",
+  "machine": "aarch64",
+  "cpu_count": 4,
+  "threads": 4,
+  "corpus": "tinystories_v2_valid",
+  "steps_completed": 364,
+  "tokens_seen": 745472,
+  "train_seconds": 300.24,
+  "total_wall_seconds": 327.22,
+  "train_tok_per_sec": 2482.9,
+  "final_eval": {
+    "val_loss": 3.13998,
+    "val_ppl": 23.104,
+    "recall_loss": 4.5929,
+    "recall_ppl": 98.781,
+    "recall_tokens": 7771
+  },
+  "best_val_ppl": 23.104,
+  "best_recall_ppl": 98.781,
+  "ppl_at_500k_tok": 28.194,
+  "ppl_at_1m_tok": null,
+  "arch_stats": {
+    "config": {
+      "name": "ternawave_recursive",
+      "vocab_size": 4096,
+      "max_seq_len": 256,
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "window_size": 128,
+      "mixer_layout": "hybrid_2_1",
+      "conv_kernel": 4,
+      "ffn_type": "swiglu",
+      "d_ff": 688,
+      "moe_n_experts": 8,
+      "moe_top_k": 2,
+      "moe_d_shared": 256,
+      "moe_d_exp": 192,
+      "moe_aux_coef": 0.01,
+      "quant_mode": "ternary_158",
+      "per_row_scale": true,
+      "use_wht": false,
+      "wht_block_size": 16,
+      "recursive_share": true,
+      "recursive_lora_rank": 8,
+      "tie_embeddings": true
+    },
+    "layer_types": [
+      "wave",
+      "wave",
+      "attn",
+      "wave",
+      "wave",
+      "attn"
+    ],
+    "total_params": 3500880,
+    "active_params": 3500880,
+    "ternary_params": 2387968,
+    "fp_params": 1112912,
+    "ternary_ratio": 0.6821,
+    "packed_mobile_mb": 1.707,
+    "fp16_mb": 6.677,
+    "kv_state_kb_at_1024": 48.0,
+    "mean_act_sparsity": 0.0,
+    "mean_ternary_weight_zeros": 0.309
+  },
+  "pytorch_cpu_bench": {
+    "pytorch_cpu_gen_tok_s": 29.38,
+    "pytorch_cpu_ms_per_tok": 34.03
+  },
+  "history": [
+    {
+      "step": 100,
+      "tokens_seen": 204800,
+      "elapsed_s": 81.26,
+      "train_loss": 3.92658,
+      "lr": 0.002995,
+      "quant_alpha": 1.0,
+      "val_loss": 3.86874,
+      "val_ppl": 47.882,
+      "recall_loss": 5.59385,
+      "recall_ppl": 268.77,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 200,
+      "tokens_seen": 409600,
+      "elapsed_s": 164.21,
+      "train_loss": 3.44113,
+      "lr": 0.002938,
+      "quant_alpha": 1.0,
+      "val_loss": 3.44267,
+      "val_ppl": 31.27,
+      "recall_loss": 5.01716,
+      "recall_ppl": 150.982,
+      "recall_tokens": 3877
+    },
+    {
+      "step": 300,
+      "tokens_seen": 614400,
+      "elapsed_s": 250.52,
+      "train_loss": 3.45041,
+      "lr": 0.002821,
+      "quant_alpha": 1.0,
+      "val_loss": 3.25126,
+      "val_ppl": 25.823,
+      "recall_loss": 4.81838,
+      "recall_ppl": 123.765,
+      "recall_tokens": 3877
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "Once upon a time, a little girl named Lily",
+      "generation": "Once upon a time, a little girl named Lily loved to explore a long day. She went to the park with her mom and dad, and they took a big tree. Lucy wanted to play with it, so she asked her mom.\nLily and Mia played together every day. They played together every day, and they had fun too. And that is the best"
+    },
+    {
+      "prompt": "One sunny morning, Tom found a shiny",
+      "generation": "One sunny morning, Tom found a shiny hoop. The tree was not like other animals, so he wanted to go home. He was very excited. The bird said, \"Thank you for my. I will be gentle. We can always laugh about the other things.\n\nOne day, a little girl named Tom went to the park with her mom"
+    },
+    {
+      "prompt": "The tiny robot wanted to learn how to",
+      "generation": "The tiny robot wanted to learn how to do.\nThe sun began to fall on the tree and the bear drove down. Spot was sad but he did not listen. He said, \"Thank you for being careful. You're very strong.\"\n\nOnce upon a time, there was a big forest with a big tree. The dog was very excited"
+    }
+  ]
+}

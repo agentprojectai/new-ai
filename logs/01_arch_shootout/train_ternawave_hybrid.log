@@ -1,0 +1,50 @@
+=== TernaWave Experiment: ternawave_hybrid | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.56s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.10s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 9.13s
+[model] ternawave_hybrid: total=5,848,480 | active=5,848,480 | packed_mobile=2.21 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3782 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 659.2 ms/step | elapsed 0.7s
+step   25 | tok   51,200 | loss 5.2816 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 639.3 ms/step | elapsed 16.4s
+step   50 | tok  102,400 | loss 4.2588 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 656.4 ms/step | elapsed 33.0s
+step   75 | tok  153,600 | loss 4.1071 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 673.6 ms/step | elapsed 49.3s
+step  100 | tok  204,800 | loss 3.8568 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 665.9 ms/step | elapsed 65.7s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8228 | val_ppl 45.73 | recall_ppl 247.92
+step  125 | tok  256,000 | loss 3.8214 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 657.1 ms/step | elapsed 85.6s
+step  150 | tok  307,200 | loss 3.3010 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 656.3 ms/step | elapsed 101.9s
+step  175 | tok  358,400 | loss 3.2353 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 648.8 ms/step | elapsed 118.2s
+step  200 | tok  409,600 | loss 3.3905 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 686.4 ms/step | elapsed 134.8s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4224 | val_ppl 30.64 | recall_ppl 148.50
+step  225 | tok  460,800 | loss 3.1775 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 662.3 ms/step | elapsed 155.2s
+  [MILESTONE 500K TOK] val_ppl=27.48 | recall_ppl=131.37
+step  250 | tok  512,000 | loss 3.2116 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 649.1 ms/step | elapsed 175.3s
+step  275 | tok  563,200 | loss 3.3100 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 642.2 ms/step | elapsed 191.7s
+step  300 | tok  614,400 | loss 3.3998 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 655.5 ms/step | elapsed 208.0s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.1976 | val_ppl 24.48 | recall_ppl 110.08
+step  325 | tok  665,600 | loss 3.1485 | aux 0.0000 | lr 0.00278 | alpha 1.00 | 651.6 ms/step | elapsed 228.2s
+step  350 | tok  716,800 | loss 2.9106 | aux 0.0000 | lr 0.00274 | alpha 1.00 | 663.4 ms/step | elapsed 244.7s
+step  375 | tok  768,000 | loss 2.8345 | aux 0.0000 | lr 0.00270 | alpha 1.00 | 656.7 ms/step | elapsed 261.3s
+step  400 | tok  819,200 | loss 3.0333 | aux 0.0000 | lr 0.00265 | alpha 1.00 | 682.1 ms/step | elapsed 278.1s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.0634 | val_ppl 21.40 | recall_ppl 81.51
+step  425 | tok  870,400 | loss 3.0019 | aux 0.0000 | lr 0.00260 | alpha 1.00 | 671.9 ms/step | elapsed 298.2s
+[train] Reached strict time cap (300.2s >= 300s) at step 428.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to explore a long game. She went to her toy box and saw a little girl named Sue. Sue was a bit sad.
+Lily said, "Here I will paint my toy," she said. Her toy car was soft. She did not want to make the toy for her. She used her doll to
+
+
+[SAMPLE] One sunny morning, Tom found a shiny room. He was very sad and wanted to come there.
+Tim went to the kitchen and saw a blue bird. The bird was angry and wanted to find it. Tom picked it up, and saw the bird and wanted to help too. Max did not want to play with the ball. Max and Spot were very
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little boy was happy to be more than to do. He felt happy and sad. He learned that even if he and I am going away, so he never let the race. He learned that it is important to come home and try to be a good day.
+
+Once upon a time
+
+
+=== DONE ternawave_hybrid | steps=428 | tok=876,544 | final_ppl=20.71 | recall_ppl=76.90 | act_sparsity=0.0% | mobile_mb=2.21 MB | kv_1k=48.0 KB ===

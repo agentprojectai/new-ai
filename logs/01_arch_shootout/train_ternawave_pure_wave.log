@@ -1,0 +1,47 @@
+=== TernaWave Experiment: ternawave_pure_wave | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.79s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.09s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 8.36s
+[model] ternawave_pure_wave: total=6,212,384 | active=6,212,384 | packed_mobile=2.31 MB | kv_1k=24.0 KB | layers=['wave', 'wave', 'wave', 'wave', 'wave', 'wave']
+step    1 | tok    2,048 | loss 8.3810 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 673.2 ms/step | elapsed 0.7s
+step   25 | tok   51,200 | loss 5.3308 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 752.0 ms/step | elapsed 17.4s
+step   50 | tok  102,400 | loss 4.2444 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 666.7 ms/step | elapsed 34.4s
+step   75 | tok  153,600 | loss 4.1238 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 671.6 ms/step | elapsed 51.2s
+step  100 | tok  204,800 | loss 3.9072 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 667.2 ms/step | elapsed 68.0s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8227 | val_ppl 45.73 | recall_ppl 253.01
+step  125 | tok  256,000 | loss 3.7958 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 665.0 ms/step | elapsed 88.5s
+step  150 | tok  307,200 | loss 3.2731 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 684.1 ms/step | elapsed 105.2s
+step  175 | tok  358,400 | loss 3.2080 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 672.9 ms/step | elapsed 121.9s
+step  200 | tok  409,600 | loss 3.3835 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 681.0 ms/step | elapsed 138.7s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.3949 | val_ppl 29.81 | recall_ppl 151.48
+step  225 | tok  460,800 | loss 3.1850 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 666.2 ms/step | elapsed 159.0s
+  [MILESTONE 500K TOK] val_ppl=26.90 | recall_ppl=137.38
+step  250 | tok  512,000 | loss 3.1783 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 658.8 ms/step | elapsed 179.5s
+step  275 | tok  563,200 | loss 3.2899 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 677.0 ms/step | elapsed 196.3s
+step  300 | tok  614,400 | loss 3.4048 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 676.9 ms/step | elapsed 213.1s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.1993 | val_ppl 24.52 | recall_ppl 123.76
+step  325 | tok  665,600 | loss 3.1384 | aux 0.0000 | lr 0.00278 | alpha 1.00 | 671.3 ms/step | elapsed 233.5s
+step  350 | tok  716,800 | loss 2.8989 | aux 0.0000 | lr 0.00274 | alpha 1.00 | 676.1 ms/step | elapsed 250.4s
+step  375 | tok  768,000 | loss 2.8495 | aux 0.0000 | lr 0.00270 | alpha 1.00 | 683.0 ms/step | elapsed 267.1s
+step  400 | tok  819,200 | loss 3.0243 | aux 0.0000 | lr 0.00265 | alpha 1.00 | 681.0 ms/step | elapsed 283.9s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.0640 | val_ppl 21.41 | recall_ppl 98.52
+[train] Reached strict time cap (300.3s >= 300s) at step 419.
+
+[SAMPLE] Once upon a time, a little girl named Lily found her toy toy toy in her mom's mom. She was not miserable and wanted to touch the toys. She showed the spaghetti to the garden and asked, "What are you doing here?" Lily asked and she felt proud about the medicine.
+The moral of the story about the day together, they always listened to
+
+
+[SAMPLE] One sunny morning, Tom found a shiny box. She was very sad and wanted to see the music, but she stepped away.
+As she returned, she saw a loud noise. It flew off the pot and heard a funny voice. The guard was curious and sad. Lily looked at the egg and said, "That's wrong, Lily. We need
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little bird was happy to play with his friends. They would play with the new toy and the big fish. They were very careful and grateful for lunch together. They were very happy and always found a big, black bear. The big bird was happy they had a new friend. The unexpected rock had
+
+
+=== DONE ternawave_pure_wave | steps=419 | tok=858,112 | final_ppl=21.00 | recall_ppl=91.21 | act_sparsity=0.0% | mobile_mb=2.31 MB | kv_1k=24.0 KB ===

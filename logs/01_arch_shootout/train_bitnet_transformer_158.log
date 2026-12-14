@@ -1,0 +1,55 @@
+=== TernaWave Experiment: bitnet_transformer_158 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.60s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.08s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 9.61s
+[model] bitnet_transformer_158: total=5,218,976 | active=5,218,976 | packed_mobile=2.05 MB | kv_1k=1536.0 KB | layers=['attn', 'attn', 'attn', 'attn', 'attn', 'attn']
+step    1 | tok    2,048 | loss 8.3508 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 593.6 ms/step | elapsed 0.6s
+step   25 | tok   51,200 | loss 5.7990 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 589.6 ms/step | elapsed 14.9s
+step   50 | tok  102,400 | loss 5.0727 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 606.1 ms/step | elapsed 30.1s
+step   75 | tok  153,600 | loss 4.7194 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 603.6 ms/step | elapsed 45.4s
+step  100 | tok  204,800 | loss 4.3567 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 604.1 ms/step | elapsed 60.6s
+  [EVAL] step  100 | tok  204,800 | val_loss 4.3233 | val_ppl 75.44 | recall_ppl 426.57
+step  125 | tok  256,000 | loss 4.2324 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 589.9 ms/step | elapsed 79.1s
+step  150 | tok  307,200 | loss 3.6731 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 604.5 ms/step | elapsed 94.6s
+step  175 | tok  358,400 | loss 3.5459 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 614.3 ms/step | elapsed 109.9s
+step  200 | tok  409,600 | loss 3.6977 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 581.5 ms/step | elapsed 124.7s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.7060 | val_ppl 40.69 | recall_ppl 206.89
+step  225 | tok  460,800 | loss 3.5103 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 622.5 ms/step | elapsed 142.8s
+  [MILESTONE 500K TOK] val_ppl=36.25 | recall_ppl=182.96
+step  250 | tok  512,000 | loss 3.4828 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 609.1 ms/step | elapsed 161.5s
+step  275 | tok  563,200 | loss 3.6124 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 594.7 ms/step | elapsed 176.5s
+step  300 | tok  614,400 | loss 3.7336 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 587.6 ms/step | elapsed 191.4s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.4884 | val_ppl 32.73 | recall_ppl 161.67
+step  325 | tok  665,600 | loss 3.4624 | aux 0.0000 | lr 0.00278 | alpha 1.00 | 575.9 ms/step | elapsed 209.3s
+step  350 | tok  716,800 | loss 3.1671 | aux 0.0000 | lr 0.00274 | alpha 1.00 | 590.6 ms/step | elapsed 223.9s
+step  375 | tok  768,000 | loss 3.0788 | aux 0.0000 | lr 0.00270 | alpha 1.00 | 583.9 ms/step | elapsed 238.6s
+step  400 | tok  819,200 | loss 3.3483 | aux 0.0000 | lr 0.00265 | alpha 1.00 | 583.7 ms/step | elapsed 253.3s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.3222 | val_ppl 27.72 | recall_ppl 128.60
+step  425 | tok  870,400 | loss 3.2514 | aux 0.0000 | lr 0.00260 | alpha 1.00 | 577.9 ms/step | elapsed 271.1s
+step  450 | tok  921,600 | loss 3.3183 | aux 0.0000 | lr 0.00254 | alpha 1.00 | 565.2 ms/step | elapsed 285.6s
+step  475 | tok  972,800 | loss 3.0365 | aux 0.0000 | lr 0.00249 | alpha 1.00 | 578.3 ms/step | elapsed 300.0s
+[train] Reached strict time cap (300.0s >= 300s) at step 475.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to explore a long, but she went to help her mom. They saw a pretty dress that was very cold because they were.
+One day, while she got to the park, she saw a big tree! He was always his friends because it was the best of friends.
+Lucy decided to hop the box
+
+
+[SAMPLE] One sunny morning, Tom found a shiny cake. The big house was full of toys, and the toys was very happy.
+Tim smiled and said, "You must play in the park and buy new friends. It will teach you to buy you warm and share my friends." Tim and Sue played all day long and played together every day.
+
+
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little girl showed the people to the people to do. The big ball was sad and strong. The cat was happy and said, "I will try back to our cars." The cat agreed and said, "You can be friends for helping each other!"
+
+One day, a little bird
+
+
+=== DONE bitnet_transformer_158 | steps=475 | tok=972,800 | final_ppl=25.11 | recall_ppl=113.05 | act_sparsity=0.0% | mobile_mb=2.05 MB | kv_1k=1536.0 KB ===

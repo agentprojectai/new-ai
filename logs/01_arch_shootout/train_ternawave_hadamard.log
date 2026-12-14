@@ -1,0 +1,44 @@
+=== TernaWave Experiment: ternawave_hadamard | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.78s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 1.09s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 9.41s
+[model] ternawave_hadamard: total=5,848,480 | active=5,848,480 | packed_mobile=2.21 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3685 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 894.2 ms/step | elapsed 0.9s
+step   25 | tok   51,200 | loss 5.2684 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 928.9 ms/step | elapsed 23.1s
+step   50 | tok  102,400 | loss 4.2869 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 927.8 ms/step | elapsed 46.4s
+step   75 | tok  153,600 | loss 4.1501 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 1020.3 ms/step | elapsed 70.2s
+step  100 | tok  204,800 | loss 3.8904 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 930.8 ms/step | elapsed 94.2s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.8472 | val_ppl 46.86 | recall_ppl 259.57
+step  125 | tok  256,000 | loss 3.8537 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 961.5 ms/step | elapsed 123.1s
+step  150 | tok  307,200 | loss 3.3387 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 941.3 ms/step | elapsed 146.9s
+step  175 | tok  358,400 | loss 3.2385 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 940.7 ms/step | elapsed 170.7s
+step  200 | tok  409,600 | loss 3.4363 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 937.5 ms/step | elapsed 194.1s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4392 | val_ppl 31.16 | recall_ppl 155.13
+step  225 | tok  460,800 | loss 3.2178 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 920.5 ms/step | elapsed 222.6s
+  [MILESTONE 500K TOK] val_ppl=27.91 | recall_ppl=135.98
+step  250 | tok  512,000 | loss 3.2330 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 902.7 ms/step | elapsed 251.2s
+step  275 | tok  563,200 | loss 3.3252 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 926.5 ms/step | elapsed 274.5s
+step  300 | tok  614,400 | loss 3.4574 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 940.3 ms/step | elapsed 297.8s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2303 | val_ppl 25.29 | recall_ppl 123.87
+[train] Reached strict time cap (302.5s >= 300s) at step 300.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to play in the park. One day, Mia saw a little bird. The bird asked, "Hi, can you make a moment?" Mia asked.
+"Yes, but it will not have a tree!" Lily said.
+"It's okay, I want to help you. It is so scary,"
+
+
+[SAMPLE] One sunny morning, Tom found a shiny cake. He was very excited and excited. He ran by the sand and saw a blue picture.
+Then, a girl named Sue saw a long stick. "Hi, can I have fun!" he said.
+Tom smiled. Spot looked, "Hello, I am my name!" Sam said, "Yes,
+
+
+[SAMPLE] The tiny robot wanted to learn how to do. He gave the elderlyly the crab and said, "Can you do me?" They opened the big bunny and the little mouse grabbed the flower and took a loud sound. The magic mouse was so happy to break the mess and the mouse back. He was now a little girl and the girl played together.
+
+
+
+=== DONE ternawave_hadamard | steps=300 | tok=614,400 | final_ppl=25.38 | recall_ppl=121.10 | act_sparsity=0.0% | mobile_mb=2.21 MB | kv_1k=48.0 KB ===

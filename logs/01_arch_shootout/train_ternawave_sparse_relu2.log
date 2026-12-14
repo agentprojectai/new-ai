@@ -1,0 +1,55 @@
+=== TernaWave Experiment: ternawave_sparse_relu2 | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.40s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 0.87s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 7.19s
+[model] ternawave_sparse_relu2: total=5,824,384 | active=5,824,384 | packed_mobile=2.21 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.3864 | aux 0.0000 | lr 0.00005 | alpha 1.00 | 552.7 ms/step | elapsed 0.6s
+step   25 | tok   51,200 | loss 5.2916 | aux 0.0000 | lr 0.00125 | alpha 1.00 | 554.7 ms/step | elapsed 13.8s
+step   50 | tok  102,400 | loss 4.2364 | aux 0.0000 | lr 0.00250 | alpha 1.00 | 556.7 ms/step | elapsed 27.6s
+step   75 | tok  153,600 | loss 4.0695 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 542.7 ms/step | elapsed 41.4s
+step  100 | tok  204,800 | loss 3.8450 | aux 0.0000 | lr 0.00300 | alpha 1.00 | 558.5 ms/step | elapsed 55.3s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.7928 | val_ppl 44.38 | recall_ppl 240.80
+step  125 | tok  256,000 | loss 3.7847 | aux 0.0000 | lr 0.00299 | alpha 1.00 | 553.1 ms/step | elapsed 72.0s
+step  150 | tok  307,200 | loss 3.2890 | aux 0.0000 | lr 0.00297 | alpha 1.00 | 546.5 ms/step | elapsed 85.8s
+step  175 | tok  358,400 | loss 3.2323 | aux 0.0000 | lr 0.00296 | alpha 1.00 | 552.9 ms/step | elapsed 99.6s
+step  200 | tok  409,600 | loss 3.3864 | aux 0.0000 | lr 0.00294 | alpha 1.00 | 552.3 ms/step | elapsed 113.4s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.4084 | val_ppl 30.22 | recall_ppl 155.26
+step  225 | tok  460,800 | loss 3.1896 | aux 0.0000 | lr 0.00291 | alpha 1.00 | 553.4 ms/step | elapsed 130.3s
+  [MILESTONE 500K TOK] val_ppl=27.39 | recall_ppl=136.70
+step  250 | tok  512,000 | loss 3.2120 | aux 0.0000 | lr 0.00289 | alpha 1.00 | 552.5 ms/step | elapsed 147.2s
+step  275 | tok  563,200 | loss 3.3337 | aux 0.0000 | lr 0.00286 | alpha 1.00 | 566.9 ms/step | elapsed 161.4s
+step  300 | tok  614,400 | loss 3.4076 | aux 0.0000 | lr 0.00282 | alpha 1.00 | 552.1 ms/step | elapsed 175.5s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.2136 | val_ppl 24.87 | recall_ppl 125.98
+step  325 | tok  665,600 | loss 3.1417 | aux 0.0000 | lr 0.00278 | alpha 1.00 | 575.8 ms/step | elapsed 192.5s
+step  350 | tok  716,800 | loss 2.9301 | aux 0.0000 | lr 0.00274 | alpha 1.00 | 574.6 ms/step | elapsed 207.1s
+step  375 | tok  768,000 | loss 2.8664 | aux 0.0000 | lr 0.00270 | alpha 1.00 | 565.9 ms/step | elapsed 221.2s
+step  400 | tok  819,200 | loss 3.0490 | aux 0.0000 | lr 0.00265 | alpha 1.00 | 570.6 ms/step | elapsed 235.4s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.0794 | val_ppl 21.75 | recall_ppl 87.01
+step  425 | tok  870,400 | loss 3.0386 | aux 0.0000 | lr 0.00260 | alpha 1.00 | 552.7 ms/step | elapsed 252.5s
+step  450 | tok  921,600 | loss 3.0542 | aux 0.0000 | lr 0.00254 | alpha 1.00 | 552.5 ms/step | elapsed 266.6s
+step  475 | tok  972,800 | loss 2.7742 | aux 0.0000 | lr 0.00249 | alpha 1.00 | 552.7 ms/step | elapsed 280.7s
+  [MILESTONE 1.0M TOK] val_ppl=19.47 | recall_ppl=76.12
+step  500 | tok 1,024,000 | loss 3.0091 | aux 0.0000 | lr 0.00243 | alpha 1.00 | 555.7 ms/step | elapsed 297.9s
+  [EVAL] step  500 | tok 1,024,000 | val_loss 2.9669 | val_ppl 19.43 | recall_ppl 75.07
+[train] Reached strict time cap (300.9s >= 300s) at step 500.
+
+[SAMPLE] Once upon a time, a little girl named Lily loved to play in the park. One day, Mia's mom told her he needed to make a nice toy.
+Mia went to the park with her mom and dad. She played with her toy car and she felt proud of her new toy. The sun was so happy, but Lily felt very busy.
+
+
+
+[SAMPLE] One sunny morning, Tom found a shiny ball. He was very sad.
+As Max walked, he saw a big box. The tree was blue and a blue ball. He wanted it and started to walk fast after the birds. They played with the ball and had many fun. Max did not like being scared of the ball because he could not fly.
+
+
+[SAMPLE] The tiny robot wanted to learn how to do. He worked and jumped, the blue flowers, and the birds. The big bird flew in the sky and played there. The big bird was so happy, he felt proud of his new friend.
+
+Once upon a time, there was a new friend named Max. Max loved to run and play.
+
+
+=== DONE ternawave_sparse_relu2 | steps=500 | tok=1,024,000 | final_ppl=19.50 | recall_ppl=71.91 | act_sparsity=87.2% | mobile_mb=2.21 MB | kv_1k=48.0 KB ===

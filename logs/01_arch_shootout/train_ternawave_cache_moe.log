@@ -1,0 +1,48 @@
+=== TernaWave Experiment: ternawave_cache_moe | arch=aarch64 | threads=4 | time_cap=300s ===
+[data] Downloading tinystories_v2_valid from https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt ...
+[data] Downloaded tinystories_v2_valid: 16.00 MB in 0.42s
+[data] Training ByteLevel BPE tokenizer (vocab=4096)...
+
+
+
+[data] Trained BPE tokenizer in 0.88s -> data_cache/tokenizer_bpe_4096.json
+[data] Tokenized 4,204,279 tokens (train=3,994,066, val=210,213) in 7.84s
+[model] ternawave_cache_moe: total=8,212,864 | active=4,657,792 | packed_mobile=2.86 MB | kv_1k=48.0 KB | layers=['wave', 'wave', 'attn', 'wave', 'wave', 'attn']
+step    1 | tok    2,048 | loss 8.4285 | aux 0.0660 | lr 0.00005 | alpha 1.00 | 596.0 ms/step | elapsed 0.6s
+step   25 | tok   51,200 | loss 5.3822 | aux 0.0610 | lr 0.00125 | alpha 1.00 | 695.2 ms/step | elapsed 16.4s
+step   50 | tok  102,400 | loss 4.3007 | aux 0.0613 | lr 0.00250 | alpha 1.00 | 646.9 ms/step | elapsed 33.0s
+step   75 | tok  153,600 | loss 4.0978 | aux 0.0611 | lr 0.00300 | alpha 1.00 | 675.6 ms/step | elapsed 50.1s
+step  100 | tok  204,800 | loss 3.8814 | aux 0.0619 | lr 0.00300 | alpha 1.00 | 661.2 ms/step | elapsed 66.7s
+  [EVAL] step  100 | tok  204,800 | val_loss 3.7571 | val_ppl 42.82 | recall_ppl 244.55
+step  125 | tok  256,000 | loss 3.8015 | aux 0.0611 | lr 0.00299 | alpha 1.00 | 688.6 ms/step | elapsed 86.6s
+step  150 | tok  307,200 | loss 3.3179 | aux 0.0609 | lr 0.00297 | alpha 1.00 | 666.6 ms/step | elapsed 103.4s
+step  175 | tok  358,400 | loss 3.2411 | aux 0.0612 | lr 0.00296 | alpha 1.00 | 656.9 ms/step | elapsed 120.2s
+step  200 | tok  409,600 | loss 3.4139 | aux 0.0613 | lr 0.00294 | alpha 1.00 | 678.7 ms/step | elapsed 137.0s
+  [EVAL] step  200 | tok  409,600 | val_loss 3.3719 | val_ppl 29.13 | recall_ppl 145.93
+step  225 | tok  460,800 | loss 3.1988 | aux 0.0609 | lr 0.00291 | alpha 1.00 | 652.5 ms/step | elapsed 156.7s
+  [MILESTONE 500K TOK] val_ppl=26.20 | recall_ppl=126.12
+step  250 | tok  512,000 | loss 3.2445 | aux 0.0611 | lr 0.00289 | alpha 1.00 | 683.7 ms/step | elapsed 176.6s
+step  275 | tok  563,200 | loss 3.3328 | aux 0.0605 | lr 0.00286 | alpha 1.00 | 662.9 ms/step | elapsed 193.4s
+step  300 | tok  614,400 | loss 3.4436 | aux 0.0615 | lr 0.00282 | alpha 1.00 | 663.3 ms/step | elapsed 210.3s
+  [EVAL] step  300 | tok  614,400 | val_loss 3.1651 | val_ppl 23.69 | recall_ppl 110.79
+step  325 | tok  665,600 | loss 3.1406 | aux 0.0611 | lr 0.00278 | alpha 1.00 | 682.9 ms/step | elapsed 230.3s
+step  350 | tok  716,800 | loss 2.9386 | aux 0.0606 | lr 0.00274 | alpha 1.00 | 671.1 ms/step | elapsed 247.1s
+step  375 | tok  768,000 | loss 2.8725 | aux 0.0605 | lr 0.00270 | alpha 1.00 | 685.2 ms/step | elapsed 264.0s
+step  400 | tok  819,200 | loss 3.0885 | aux 0.0606 | lr 0.00265 | alpha 1.00 | 672.7 ms/step | elapsed 280.9s
+  [EVAL] step  400 | tok  819,200 | val_loss 3.0355 | val_ppl 20.81 | recall_ppl 81.53
+[train] Reached strict time cap (300.2s >= 300s) at step 424.
+
+[SAMPLE] Once upon a time, a little girl named Lily found a big, long box. She wanted to pick it high up and sing. But Amy was very sad.
+One day, a bird came over and saw the top near its beak. The tree was scared! "Aach is shiny!" she said, "Yes, but I can see that is inside."
+
+
+[SAMPLE] One sunny morning, Tom found a shiny box. He was very sad. He ran to the attic and said, "I will pick you all for Tim. I will make a new friend and you can play together."
+The cat hugged Tim about the toy. He put the box back from the box and gave it to Tim. Sue and Spot were very
+
+
+[SAMPLE] The tiny robot wanted to learn how to do.
+The little girl showed the blue flowers to her friends. She said, "I want to share the ball to make a big box. Let's help you!" Lucy was very excited. They tried to pick the toy ball, but it was too small.
+Suddenly, a little girl saw a big,
+
+
+=== DONE ternawave_cache_moe | steps=424 | tok=868,352 | final_ppl=20.36 | recall_ppl=78.05 | act_sparsity=78.8% | mobile_mb=2.86 MB | kv_1k=48.0 KB ===
