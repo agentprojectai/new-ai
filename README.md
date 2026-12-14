@@ -39,7 +39,7 @@ python -m pocketlm evaluate --model /tmp/pocketlm.json.gz
 python -m pocketlm sample --model /tmp/pocketlm.json.gz --prompt "phones can" --tokens 24 --seed 7
 ```
 
-The GitHub Actions workflow runs the same bounded smoke test in parallel on Ubuntu 24.04 ARM, Ubuntu 22.04 ARM, Windows 11 ARM, and Apple Silicon macOS. Each matrix job has a **hard 10-minute timeout**. Runner identity, test/benchmark output, and JSON metrics are uploaded as a per-platform artifact on every run; normal Actions logs are also retained in the repository's Actions run page. See `ci-logs/README.md` for retrieval instructions.
+The GitHub Actions workflow runs the same bounded smoke test in parallel on Ubuntu 24.04 ARM, Ubuntu 22.04 ARM, and Windows 11 ARM. Each matrix job has a **hard 10-minute timeout**. Runner identity, test/benchmark output, and JSON metrics are uploaded as a per-platform artifact on every run; normal Actions logs are also retained in the repository's Actions run page. See `ci-logs/README.md` for retrieval instructions. Apple Silicon macOS was initially attempted but its runner remained queued for 15 minutes without a host, so it is excluded rather than making CI wait on an unavailable runner.
 
 ## Limits and responsible use
 
