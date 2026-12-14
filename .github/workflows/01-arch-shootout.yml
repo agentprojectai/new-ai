@@ -1,0 +1,104 @@
+name: "01 - Iteration 1: 9-Way Parallel ARM64 Architecture Shootout"
+
+on:
+  push:
+    branches:
+      - arena/b5e88203-new-ai
+    paths:
+      - '.github/workflows/01-arch-shootout.yml'
+      - 'experiments/run_01.trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  shootout:
+    name: "ARM64 Shootout: ${{ matrix.exp.name }}"
+    runs-on: ${{ matrix.exp.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        exp:
+          - { name: "baseline_transformer_fp32", preset: "baseline_transformer_fp32", extra: "", runner: "ubuntu-24.04-arm" }
+          - { name: "bitnet_transformer_158", preset: "bitnet_transformer_158", extra: "", runner: "ubuntu-24.04-arm" }
+          - { name: "ternawave_pure_wave", preset: "ternawave_hybrid", extra: "--mixer_layout pure_wave", runner: "ubuntu-24.04-arm" }
+          - { name: "ternawave_hybrid", preset: "ternawave_hybrid", extra: "", runner: "ubuntu-24.04-arm" }
+          - { name: "ternawave_sparse_relu2", preset: "ternawave_sparse_relu2", extra: "", runner: "ubuntu-24.04-arm" }
+          - { name: "ternawave_gated_relu2", preset: "ternawave_gated_relu2", extra: "", runner: "ubuntu-24.04-arm" }
+          - { name: "ternawave_cache_moe", preset: "ternawave_cache_moe", extra: "", runner: "ubuntu-22.04-arm" }
+          - { name: "ternawave_hadamard", preset: "ternawave_hadamard", extra: "", runner: "ubuntu-22.04-arm" }
+          - { name: "ternawave_recursive", preset: "ternawave_recursive", extra: "", runner: "ubuntu-22.04-arm" }
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python dependencies (ARM64 CPU PyTorch + tokenizers)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip --quiet
+          .venv/bin/pip install --no-cache-dir --quiet torch numpy tokenizers
+
+      - name: Run time-capped training & evaluation (5 min train cap)
+        run: |
+          mkdir -p out_logs
+          PYTHONPATH=src .venv/bin/python -u -m ternawave.train \
+            --preset "${{ matrix.exp.preset }}" \
+            --run_name "${{ matrix.exp.name }}" \
+            --out_dir out_logs \
+            --d_model 256 \
+            --n_layers 6 \
+            --n_heads 8 \
+            --seq_len 128 \
+            --batch_size 16 \
+            --max_steps 1500 \
+            --max_train_seconds 300 \
+            --eval_every 100 \
+            --lr 3e-3 \
+            --min_lr 3e-4 \
+            --warmup_steps 60 \
+            ${{ matrix.exp.extra }} \
+            2>&1 | tee "out_logs/train_${{ matrix.exp.name }}.log"
+
+      - name: Upload logs and metrics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shootout-${{ matrix.exp.name }}
+          path: out_logs/
+
+  collect-logs:
+    name: "Aggregate & Save Shootout Logs to Repo"
+    needs: [shootout]
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download all shootout artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_artifacts
+
+      - name: Summarize and commit logs to repo
+        run: |
+          mkdir -p logs/01_arch_shootout
+          find downloaded_artifacts -type f \( -name "*.json" -o -name "*.log" \) -exec cp {} logs/01_arch_shootout/ \;
+          python3 scripts/summarize_runs.py logs/01_arch_shootout || true
+          ls -la logs/01_arch_shootout/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add logs/01_arch_shootout
+          if ! git diff --cached --quiet; then
+            git commit -m "logs(01-shootout): save 9-way parallel ARM64 architecture shootout results [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No new logs to commit."
+          fi
