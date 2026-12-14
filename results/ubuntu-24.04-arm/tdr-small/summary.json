@@ -1,0 +1,30 @@
+{
+  "config": {
+    "model": "tdr",
+    "size": "small",
+    "vocab_size": 256,
+    "d_model": 256,
+    "n_layers": 6,
+    "d_ffn": 512,
+    "conv_kernel": 4
+  },
+  "n_params": 3613952,
+  "ternary_estimate_bytes": 1233920,
+  "fp32_bytes": 14455808,
+  "data_bytes": 1115394,
+  "train_bytes": 1003855,
+  "val_bytes": 111539,
+  "steps_completed": 247,
+  "stopped_reason": "time_cap",
+  "total_time_s": 481.65,
+  "tokens_seen": 1011712,
+  "train_tokens_per_sec": 2100.5,
+  "final_train_loss": 1.5108,
+  "final_val_loss": 1.6753,
+  "final_val_bpc": 2.4169,
+  "final_val_ppl": 5.34,
+  "best_val_loss": 1.737,
+  "torch_threads": 2,
+  "device": "cpu",
+  "sample_preview": "ROMEO:\nWhy, with he arm'd at a purser go more,\nHow! I was to all fain of a thoughtst thou well.\n\nROMEO:\nThey not as his any bind your are arm of his\nlooks, then he are necestiment to provise of the st"
+}

@@ -1,0 +1,15 @@
+Loading model: results/ubuntu-24.04-arm/tdr-tiny/model.td01
+Config: vocab=256 d_model=128 layers=4 d_ffn=256 kernel=4
+Tensors: 62  RSS: 2164 kB
+
+--- BENCH ---
+prompt_bytes: 16
+prefill_ms: 30.25
+prefill_tok_per_s: 528.91
+generated_tokens: 256
+decode_ms: 482.32
+decode_tok_per_s: 530.77
+ms_per_tok: 1.884
+rss_kb: 2292
+temperature: 0.00  top_k: 0  seed: 42
+JSON:{"prompt_bytes":16,"prefill_ms":30.25,"prefill_tok_per_s":528.91,"generated_tokens":256,"decode_ms":482.32,"decode_tok_per_s":530.77,"ms_per_tok":1.884,"rss_kb":2292}

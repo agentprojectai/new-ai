@@ -1,0 +1,201 @@
+{
+  "config": {
+    "model": "tdr",
+    "size": "small",
+    "vocab_size": 256,
+    "d_model": 256,
+    "n_layers": 6,
+    "d_ffn": 512,
+    "conv_kernel": 4
+  },
+  "args": {
+    "model": "tdr",
+    "size": "small",
+    "data": "data/tinyshakespeare.txt",
+    "out": "results/ubuntu-24.04-arm/tdr-small",
+    "max_minutes": 8.0,
+    "max_steps": 600,
+    "batch_size": 16,
+    "seq_len": 256,
+    "lr": 0.003,
+    "min_lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_interval": 100,
+    "eval_iters": 20,
+    "log_interval": 20,
+    "sample_tokens": 300,
+    "seed": 42,
+    "device": "cpu",
+    "threads": 2
+  },
+  "n_params": 3613952,
+  "ternary_estimate_bytes": 1233920,
+  "fp32_bytes": 14455808,
+  "data_bytes": 1115394,
+  "train_bytes": 1003855,
+  "val_bytes": 111539,
+  "steps_completed": 247,
+  "stopped_reason": "time_cap",
+  "total_time_s": 481.65,
+  "tokens_seen": 1011712,
+  "train_tokens_per_sec": 2100.5,
+  "final_train_loss": 1.5108,
+  "final_val_loss": 1.6753,
+  "final_val_bpc": 2.4169,
+  "final_val_ppl": 5.34,
+  "best_val_loss": 1.737,
+  "history": [
+    {
+      "step": 1,
+      "train_loss": 5.5669,
+      "train_bpc": 8.0313,
+      "lr": 5e-05,
+      "grad_norm": 3.9534,
+      "toks_per_sec": 2271.7,
+      "elapsed_s": 1.8
+    },
+    {
+      "step": 20,
+      "train_loss": 2.7232,
+      "train_bpc": 3.9288,
+      "lr": 0.001,
+      "grad_norm": 2.1961,
+      "toks_per_sec": 2225.5,
+      "elapsed_s": 36.8
+    },
+    {
+      "step": 40,
+      "train_loss": 2.2364,
+      "train_bpc": 3.2264,
+      "lr": 0.002,
+      "grad_norm": 1.3459,
+      "toks_per_sec": 2220.4,
+      "elapsed_s": 73.8
+    },
+    {
+      "step": 60,
+      "train_loss": 2.0421,
+      "train_bpc": 2.9461,
+      "lr": 0.003,
+      "grad_norm": 0.993,
+      "toks_per_sec": 2204.0,
+      "elapsed_s": 111.5
+    },
+    {
+      "step": 80,
+      "train_loss": 1.8986,
+      "train_bpc": 2.739,
+      "lr": 0.002992,
+      "grad_norm": 0.8444,
+      "toks_per_sec": 2201.1,
+      "elapsed_s": 148.9
+    },
+    {
+      "step": 100,
+      "train_loss": 1.7833,
+      "train_bpc": 2.5727,
+      "lr": 0.002965,
+      "grad_norm": 0.7584,
+      "toks_per_sec": 2200.2,
+      "elapsed_s": 186.2
+    },
+    {
+      "step": 100,
+      "eval_train_loss": 1.7971,
+      "eval_val_loss": 1.932,
+      "eval_val_bpc": 2.7873,
+      "eval_val_ppl": 6.9,
+      "best": true,
+      "elapsed_s": 196.6
+    },
+    {
+      "step": 120,
+      "train_loss": 1.7357,
+      "train_bpc": 2.5041,
+      "lr": 0.002921,
+      "grad_norm": 0.7861,
+      "toks_per_sec": 2102.6,
+      "elapsed_s": 233.8
+    },
+    {
+      "step": 140,
+      "train_loss": 1.7277,
+      "train_bpc": 2.4925,
+      "lr": 0.00286,
+      "grad_norm": 0.7458,
+      "toks_per_sec": 2115.8,
+      "elapsed_s": 271.0
+    },
+    {
+      "step": 160,
+      "train_loss": 1.5991,
+      "train_bpc": 2.307,
+      "lr": 0.002782,
+      "grad_norm": 0.7345,
+      "toks_per_sec": 2126.7,
+      "elapsed_s": 308.2
+    },
+    {
+      "step": 180,
+      "train_loss": 1.6496,
+      "train_bpc": 2.3798,
+      "lr": 0.002689,
+      "grad_norm": 0.7431,
+      "toks_per_sec": 2135.8,
+      "elapsed_s": 345.2
+    },
+    {
+      "step": 200,
+      "train_loss": 1.58,
+      "train_bpc": 2.2794,
+      "lr": 0.002582,
+      "grad_norm": 0.6463,
+      "toks_per_sec": 2142.5,
+      "elapsed_s": 382.4
+    },
+    {
+      "step": 200,
+      "eval_train_loss": 1.5547,
+      "eval_val_loss": 1.737,
+      "eval_val_bpc": 2.5059,
+      "eval_val_ppl": 5.68,
+      "best": true,
+      "elapsed_s": 393.0
+    },
+    {
+      "step": 220,
+      "train_loss": 1.5669,
+      "train_bpc": 2.2606,
+      "lr": 0.002462,
+      "grad_norm": 0.6512,
+      "toks_per_sec": 2092.9,
+      "elapsed_s": 430.6
+    },
+    {
+      "step": 240,
+      "train_loss": 1.5472,
+      "train_bpc": 2.2322,
+      "lr": 0.002332,
+      "grad_norm": 0.5803,
+      "toks_per_sec": 2099.2,
+      "elapsed_s": 468.3
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "ROMEO:\n",
+      "text": "ROMEO:\nWhy, with he arm'd at a purser go more,\nHow! I was to all fain of a thoughtst thou well.\n\nROMEO:\nThey not as his any bind your are arm of his\nlooks, then he are necestiment to provise of the stand.\n\nCORIOF YORK:\nTo were, this not armence, but would\ndoubs us with all oural nighting, to sake not he ar"
+    },
+    {
+      "prompt": "Once upon a time, ",
+      "text": "Once upon a time, they bends:\nTurn the daughter, the morely annots:\nCan the comes, most the king, but\nWith myself our walls by me are bear.\n\nTORIZCENTIO:\nAy, and could will range to the fly at part his\nwars-ready with your fortune; friended and face,\nAnd the manian man should to do me.\n\nLORD STERUSS:\n\nPresence.\n\nBRUT"
+    },
+    {
+      "prompt": "The king said, ",
+      "text": "The king said, I surplain,\nThis retreal of best of his life:\nO prisable sunge of a bound, for hold.\n\nCATESBY:\nBut me assure you prevent not of good honestitor our of\nmy boar of all it?' Can a lies\nTherefore come stance of the more girs:\nFair the gylour'd with else a deeds:\nBe read rain great new for the lorenous p"
+    }
+  ],
+  "torch_threads": 2,
+  "device": "cpu"
+}

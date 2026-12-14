@@ -1,0 +1,309 @@
+{
+  "config": {
+    "model": "tdr",
+    "size": "tiny",
+    "vocab_size": 256,
+    "d_model": 128,
+    "n_layers": 4,
+    "d_ffn": 256,
+    "conv_kernel": 4
+  },
+  "args": {
+    "model": "tdr",
+    "size": "tiny",
+    "data": "data/tinyshakespeare.txt",
+    "out": "results/ubuntu-24.04/tdr-tiny",
+    "max_minutes": 8.0,
+    "max_steps": 1200,
+    "batch_size": 32,
+    "seq_len": 256,
+    "lr": 0.003,
+    "min_lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_interval": 200,
+    "eval_iters": 20,
+    "log_interval": 20,
+    "sample_tokens": 300,
+    "seed": 42,
+    "device": "cpu",
+    "threads": 2
+  },
+  "n_params": 625792,
+  "ternary_estimate_bytes": 307712,
+  "fp32_bytes": 2503168,
+  "data_bytes": 1115394,
+  "train_bytes": 1003855,
+  "val_bytes": 111539,
+  "steps_completed": 495,
+  "stopped_reason": "time_cap",
+  "total_time_s": 480.24,
+  "tokens_seen": 4055040,
+  "train_tokens_per_sec": 8443.7,
+  "final_train_loss": 1.455,
+  "final_val_loss": 1.657,
+  "final_val_bpc": 2.3905,
+  "final_val_ppl": 5.24,
+  "best_val_loss": 1.7038,
+  "history": [
+    {
+      "step": 1,
+      "train_loss": 5.54,
+      "train_bpc": 7.9925,
+      "lr": 3e-05,
+      "grad_norm": 1.7923,
+      "toks_per_sec": 8084.0,
+      "elapsed_s": 1.0
+    },
+    {
+      "step": 20,
+      "train_loss": 4.2184,
+      "train_bpc": 6.0859,
+      "lr": 0.0006,
+      "grad_norm": 1.9507,
+      "toks_per_sec": 8533.2,
+      "elapsed_s": 19.2
+    },
+    {
+      "step": 40,
+      "train_loss": 2.8723,
+      "train_bpc": 4.1439,
+      "lr": 0.0012,
+      "grad_norm": 1.1762,
+      "toks_per_sec": 8569.8,
+      "elapsed_s": 38.2
+    },
+    {
+      "step": 60,
+      "train_loss": 2.3879,
+      "train_bpc": 3.445,
+      "lr": 0.0018,
+      "grad_norm": 1.3083,
+      "toks_per_sec": 8590.9,
+      "elapsed_s": 57.2
+    },
+    {
+      "step": 80,
+      "train_loss": 2.1971,
+      "train_bpc": 3.1697,
+      "lr": 0.0024,
+      "grad_norm": 1.2924,
+      "toks_per_sec": 8599.9,
+      "elapsed_s": 76.2
+    },
+    {
+      "step": 100,
+      "train_loss": 2.0331,
+      "train_bpc": 2.9332,
+      "lr": 0.003,
+      "grad_norm": 0.9684,
+      "toks_per_sec": 8602.8,
+      "elapsed_s": 95.2
+    },
+    {
+      "step": 120,
+      "train_loss": 1.9047,
+      "train_bpc": 2.748,
+      "lr": 0.002998,
+      "grad_norm": 0.971,
+      "toks_per_sec": 8612.7,
+      "elapsed_s": 114.1
+    },
+    {
+      "step": 140,
+      "train_loss": 1.8576,
+      "train_bpc": 2.68,
+      "lr": 0.002992,
+      "grad_norm": 0.9101,
+      "toks_per_sec": 8612.2,
+      "elapsed_s": 133.2
+    },
+    {
+      "step": 160,
+      "train_loss": 1.7888,
+      "train_bpc": 2.5807,
+      "lr": 0.002981,
+      "grad_norm": 0.8653,
+      "toks_per_sec": 8612.1,
+      "elapsed_s": 152.2
+    },
+    {
+      "step": 180,
+      "train_loss": 1.6962,
+      "train_bpc": 2.4471,
+      "lr": 0.002966,
+      "grad_norm": 0.8479,
+      "toks_per_sec": 8612.9,
+      "elapsed_s": 171.2
+    },
+    {
+      "step": 200,
+      "train_loss": 1.6364,
+      "train_bpc": 2.3609,
+      "lr": 0.002946,
+      "grad_norm": 0.6861,
+      "toks_per_sec": 8598.8,
+      "elapsed_s": 190.5
+    },
+    {
+      "step": 200,
+      "eval_train_loss": 1.6516,
+      "eval_val_loss": 1.8288,
+      "eval_val_bpc": 2.6385,
+      "eval_val_ppl": 6.23,
+      "best": true,
+      "elapsed_s": 193.4
+    },
+    {
+      "step": 220,
+      "train_loss": 1.6537,
+      "train_bpc": 2.3858,
+      "lr": 0.002923,
+      "grad_norm": 0.7069,
+      "toks_per_sec": 8475.8,
+      "elapsed_s": 212.6
+    },
+    {
+      "step": 240,
+      "train_loss": 1.629,
+      "train_bpc": 2.3502,
+      "lr": 0.002895,
+      "grad_norm": 0.7157,
+      "toks_per_sec": 8479.9,
+      "elapsed_s": 231.9
+    },
+    {
+      "step": 260,
+      "train_loss": 1.568,
+      "train_bpc": 2.2621,
+      "lr": 0.002863,
+      "grad_norm": 0.6168,
+      "toks_per_sec": 8485.3,
+      "elapsed_s": 251.0
+    },
+    {
+      "step": 280,
+      "train_loss": 1.5626,
+      "train_bpc": 2.2543,
+      "lr": 0.002827,
+      "grad_norm": 0.6709,
+      "toks_per_sec": 8483.1,
+      "elapsed_s": 270.4
+    },
+    {
+      "step": 300,
+      "train_loss": 1.5441,
+      "train_bpc": 2.2276,
+      "lr": 0.002788,
+      "grad_norm": 0.5793,
+      "toks_per_sec": 8486.2,
+      "elapsed_s": 289.6
+    },
+    {
+      "step": 320,
+      "train_loss": 1.509,
+      "train_bpc": 2.1771,
+      "lr": 0.002744,
+      "grad_norm": 0.5675,
+      "toks_per_sec": 8489.0,
+      "elapsed_s": 308.8
+    },
+    {
+      "step": 340,
+      "train_loss": 1.5435,
+      "train_bpc": 2.2268,
+      "lr": 0.002698,
+      "grad_norm": 0.6408,
+      "toks_per_sec": 8487.8,
+      "elapsed_s": 328.2
+    },
+    {
+      "step": 360,
+      "train_loss": 1.4697,
+      "train_bpc": 2.1203,
+      "lr": 0.002647,
+      "grad_norm": 0.5255,
+      "toks_per_sec": 8491.3,
+      "elapsed_s": 347.3
+    },
+    {
+      "step": 380,
+      "train_loss": 1.4969,
+      "train_bpc": 2.1596,
+      "lr": 0.002594,
+      "grad_norm": 0.5168,
+      "toks_per_sec": 8493.5,
+      "elapsed_s": 366.5
+    },
+    {
+      "step": 400,
+      "train_loss": 1.5208,
+      "train_bpc": 2.194,
+      "lr": 0.002537,
+      "grad_norm": 0.5338,
+      "toks_per_sec": 8493.4,
+      "elapsed_s": 385.8
+    },
+    {
+      "step": 400,
+      "eval_train_loss": 1.4989,
+      "eval_val_loss": 1.7038,
+      "eval_val_bpc": 2.4581,
+      "eval_val_ppl": 5.5,
+      "best": true,
+      "elapsed_s": 388.8
+    },
+    {
+      "step": 420,
+      "train_loss": 1.467,
+      "train_bpc": 2.1164,
+      "lr": 0.002477,
+      "grad_norm": 0.6098,
+      "toks_per_sec": 8431.3,
+      "elapsed_s": 408.1
+    },
+    {
+      "step": 440,
+      "train_loss": 1.4792,
+      "train_bpc": 2.134,
+      "lr": 0.002415,
+      "grad_norm": 0.5758,
+      "toks_per_sec": 8434.1,
+      "elapsed_s": 427.4
+    },
+    {
+      "step": 460,
+      "train_loss": 1.4707,
+      "train_bpc": 2.1217,
+      "lr": 0.00235,
+      "grad_norm": 0.511,
+      "toks_per_sec": 8437.0,
+      "elapsed_s": 446.6
+    },
+    {
+      "step": 480,
+      "train_loss": 1.4653,
+      "train_bpc": 2.1139,
+      "lr": 0.002283,
+      "grad_norm": 0.465,
+      "toks_per_sec": 8441.3,
+      "elapsed_s": 465.8
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "ROMEO:\n",
+      "text": "ROMEO:\nO lew us as the cares in were they pleasure,\nThis double hath deceiveries you it on throws;\nI have saze and enought to I say time:\nO rember they can to the worse upon hese base law'd,\nLook, prove them; the boy, how determinity,\nAnd I have owell, my alliged of your boar\nThou day that that; how to me,"
+    },
+    {
+      "prompt": "Once upon a time, ",
+      "text": "Once upon a time, I am a down,\nSo, when that is Edward, my joint happy each doth him would:\nIt pray the look'd of hanger and luck earth,\nThese John our will the destoph with the fell have\nTo heard his myself and to be hath the king of the people.\n\nBUCKINGHAM:\nAy, were with the cup word:\nThat say in the castry discont"
+    },
+    {
+      "prompt": "The king said, ",
+      "text": "The king said, 'tis brother cert\nSome I poor spot and theree.\n\nMENENIUS:\nWhat is he that for the left the counced\nI thy wealth them conferest that in\nFor this not ender your end is the stibers, day that proud.\n\nFLORIZEL:\nO, and, no you that sir.\n\nSAMPSON:\nAnd for my lord, sir, my lord:\nWe shall stratch of my knows"
+    }
+  ],
+  "torch_threads": 2,
+  "device": "cpu"
+}

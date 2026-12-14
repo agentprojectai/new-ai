@@ -1,0 +1,282 @@
+{
+  "config": {
+    "model": "tdr",
+    "size": "tiny",
+    "vocab_size": 256,
+    "d_model": 128,
+    "n_layers": 4,
+    "d_ffn": 256,
+    "conv_kernel": 4
+  },
+  "args": {
+    "model": "tdr",
+    "size": "tiny",
+    "data": "data/tinyshakespeare.txt",
+    "out": "results/ubuntu-22.04-arm/tdr-tiny",
+    "max_minutes": 8.0,
+    "max_steps": 1200,
+    "batch_size": 32,
+    "seq_len": 256,
+    "lr": 0.003,
+    "min_lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_interval": 200,
+    "eval_iters": 20,
+    "log_interval": 20,
+    "sample_tokens": 300,
+    "seed": 42,
+    "device": "cpu",
+    "threads": 2
+  },
+  "n_params": 625792,
+  "ternary_estimate_bytes": 307712,
+  "fp32_bytes": 2503168,
+  "data_bytes": 1115394,
+  "train_bytes": 1003855,
+  "val_bytes": 111539,
+  "steps_completed": 436,
+  "stopped_reason": "time_cap",
+  "total_time_s": 480.2,
+  "tokens_seen": 3571712,
+  "train_tokens_per_sec": 7437.9,
+  "final_train_loss": 1.4792,
+  "final_val_loss": 1.6494,
+  "final_val_bpc": 2.3796,
+  "final_val_ppl": 5.2,
+  "best_val_loss": 1.7076,
+  "history": [
+    {
+      "step": 1,
+      "train_loss": 5.54,
+      "train_bpc": 7.9925,
+      "lr": 3e-05,
+      "grad_norm": 1.7923,
+      "toks_per_sec": 8222.9,
+      "elapsed_s": 1.0
+    },
+    {
+      "step": 20,
+      "train_loss": 4.2184,
+      "train_bpc": 6.0859,
+      "lr": 0.0006,
+      "grad_norm": 1.9507,
+      "toks_per_sec": 7881.7,
+      "elapsed_s": 20.8
+    },
+    {
+      "step": 40,
+      "train_loss": 2.8807,
+      "train_bpc": 4.156,
+      "lr": 0.0012,
+      "grad_norm": 1.4936,
+      "toks_per_sec": 7799.1,
+      "elapsed_s": 42.0
+    },
+    {
+      "step": 60,
+      "train_loss": 2.4055,
+      "train_bpc": 3.4704,
+      "lr": 0.0018,
+      "grad_norm": 1.3952,
+      "toks_per_sec": 7763.4,
+      "elapsed_s": 63.3
+    },
+    {
+      "step": 80,
+      "train_loss": 2.1832,
+      "train_bpc": 3.1496,
+      "lr": 0.0024,
+      "grad_norm": 1.0449,
+      "toks_per_sec": 7746.4,
+      "elapsed_s": 84.6
+    },
+    {
+      "step": 100,
+      "train_loss": 2.0474,
+      "train_bpc": 2.9537,
+      "lr": 0.003,
+      "grad_norm": 1.127,
+      "toks_per_sec": 7715.0,
+      "elapsed_s": 106.2
+    },
+    {
+      "step": 120,
+      "train_loss": 1.909,
+      "train_bpc": 2.7541,
+      "lr": 0.002998,
+      "grad_norm": 0.8819,
+      "toks_per_sec": 7699.2,
+      "elapsed_s": 127.7
+    },
+    {
+      "step": 140,
+      "train_loss": 1.8541,
+      "train_bpc": 2.6748,
+      "lr": 0.002992,
+      "grad_norm": 0.9142,
+      "toks_per_sec": 7686.4,
+      "elapsed_s": 149.2
+    },
+    {
+      "step": 160,
+      "train_loss": 1.7862,
+      "train_bpc": 2.577,
+      "lr": 0.002981,
+      "grad_norm": 0.858,
+      "toks_per_sec": 7677.2,
+      "elapsed_s": 170.7
+    },
+    {
+      "step": 180,
+      "train_loss": 1.6873,
+      "train_bpc": 2.4343,
+      "lr": 0.002966,
+      "grad_norm": 0.7767,
+      "toks_per_sec": 7673.3,
+      "elapsed_s": 192.2
+    },
+    {
+      "step": 200,
+      "train_loss": 1.6254,
+      "train_bpc": 2.3449,
+      "lr": 0.002946,
+      "grad_norm": 0.7551,
+      "toks_per_sec": 7658.4,
+      "elapsed_s": 213.9
+    },
+    {
+      "step": 200,
+      "eval_train_loss": 1.641,
+      "eval_val_loss": 1.8147,
+      "eval_val_bpc": 2.618,
+      "eval_val_ppl": 6.14,
+      "best": true,
+      "elapsed_s": 219.0
+    },
+    {
+      "step": 220,
+      "train_loss": 1.6509,
+      "train_bpc": 2.3817,
+      "lr": 0.002923,
+      "grad_norm": 0.7435,
+      "toks_per_sec": 7486.9,
+      "elapsed_s": 240.7
+    },
+    {
+      "step": 240,
+      "train_loss": 1.6272,
+      "train_bpc": 2.3475,
+      "lr": 0.002895,
+      "grad_norm": 0.6726,
+      "toks_per_sec": 7488.0,
+      "elapsed_s": 262.6
+    },
+    {
+      "step": 260,
+      "train_loss": 1.566,
+      "train_bpc": 2.2593,
+      "lr": 0.002863,
+      "grad_norm": 0.6597,
+      "toks_per_sec": 7493.8,
+      "elapsed_s": 284.2
+    },
+    {
+      "step": 280,
+      "train_loss": 1.5645,
+      "train_bpc": 2.2571,
+      "lr": 0.002827,
+      "grad_norm": 0.5921,
+      "toks_per_sec": 7492.2,
+      "elapsed_s": 306.2
+    },
+    {
+      "step": 300,
+      "train_loss": 1.5484,
+      "train_bpc": 2.2338,
+      "lr": 0.002788,
+      "grad_norm": 0.6069,
+      "toks_per_sec": 7500.9,
+      "elapsed_s": 327.6
+    },
+    {
+      "step": 320,
+      "train_loss": 1.5041,
+      "train_bpc": 2.17,
+      "lr": 0.002744,
+      "grad_norm": 0.5712,
+      "toks_per_sec": 7510.0,
+      "elapsed_s": 349.1
+    },
+    {
+      "step": 340,
+      "train_loss": 1.5402,
+      "train_bpc": 2.222,
+      "lr": 0.002698,
+      "grad_norm": 0.6211,
+      "toks_per_sec": 7515.2,
+      "elapsed_s": 370.6
+    },
+    {
+      "step": 360,
+      "train_loss": 1.4633,
+      "train_bpc": 2.1111,
+      "lr": 0.002647,
+      "grad_norm": 0.5277,
+      "toks_per_sec": 7515.6,
+      "elapsed_s": 392.4
+    },
+    {
+      "step": 380,
+      "train_loss": 1.4996,
+      "train_bpc": 2.1634,
+      "lr": 0.002594,
+      "grad_norm": 0.528,
+      "toks_per_sec": 7512.9,
+      "elapsed_s": 414.3
+    },
+    {
+      "step": 400,
+      "train_loss": 1.5197,
+      "train_bpc": 2.1925,
+      "lr": 0.002537,
+      "grad_norm": 0.5455,
+      "toks_per_sec": 7513.2,
+      "elapsed_s": 436.1
+    },
+    {
+      "step": 400,
+      "eval_train_loss": 1.4922,
+      "eval_val_loss": 1.7076,
+      "eval_val_bpc": 2.4635,
+      "eval_val_ppl": 5.52,
+      "best": true,
+      "elapsed_s": 441.2
+    },
+    {
+      "step": 420,
+      "train_loss": 1.4646,
+      "train_bpc": 2.113,
+      "lr": 0.002477,
+      "grad_norm": 0.5567,
+      "toks_per_sec": 7431.6,
+      "elapsed_s": 463.0
+    }
+  ],
+  "samples": [
+    {
+      "prompt": "ROMEO:\n",
+      "text": "ROMEO:\nHerselve's beauty.\n\nJOHY:\nI had stay it 'Citzen: stander, or blood will;\nAnd Marcius, my noble yet\nTo thee shame from me my labours\nTo lord him with thought and the world of burncher A\n'Tis conser's wrething shall be must be none brother,--\nPlayer, awake his friar, when I weak your tenden of this ch"
+    },
+    {
+      "prompt": "Once upon a time, ",
+      "text": "Once upon a time, sir, as I dare a peace.\n\nQUEEN EDWARD:\nStands me, what bear their fearful sime\nBut thou helk, even love it he way; and should of make the oberle.\n\nFirst Norfolks's plead,\nYes, as I mean falls majesty had consty\nYour less give him, if I am roots itself endents\nThe traite, what's such to his this word"
+    },
+    {
+      "prompt": "The king said, ",
+      "text": "The king said, his broke.\n\nCOMINIUS:\nSo shall boy. Therefore a man?\n\nCOMINIUS:\nAnd I was call to the chamber, Marias.\n\nHERMIO:\nShe's soul man himself anollo\nA thought will the continue than this.\n\nKING RICHARD II:\nThere confess it well of his weathers,\nTo haves with me of a marriage,\nThat sweet and him? mine what "
+    }
+  ],
+  "torch_threads": 2,
+  "device": "cpu"
+}

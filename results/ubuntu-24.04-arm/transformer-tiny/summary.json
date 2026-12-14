@@ -1,0 +1,30 @@
+{
+  "config": {
+    "model": "transformer",
+    "size": "tiny",
+    "vocab_size": 256,
+    "d_model": 128,
+    "n_layers": 4,
+    "d_ffn": 256,
+    "n_heads": 4
+  },
+  "n_params": 754816,
+  "ternary_estimate_bytes": null,
+  "fp32_bytes": 3019264,
+  "data_bytes": 1115394,
+  "train_bytes": 1003855,
+  "val_bytes": 111539,
+  "steps_completed": 694,
+  "stopped_reason": "time_cap",
+  "total_time_s": 480.22,
+  "tokens_seen": 5685248,
+  "train_tokens_per_sec": 11838.9,
+  "final_train_loss": 1.6103,
+  "final_val_loss": 1.7785,
+  "final_val_bpc": 2.5658,
+  "final_val_ppl": 5.92,
+  "best_val_loss": 1.8275,
+  "torch_threads": 2,
+  "device": "cpu",
+  "sample_preview": "ROMEO:\nThat these and were cheeption this eneign?\n\nCATESBY:\nThat you, the know wert him sorrow! you ward hate quees;\nSomennt the strong themself rome tre to faither\nAnd you liests toorbats with his I "
+}
