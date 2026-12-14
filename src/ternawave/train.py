@@ -150,6 +150,8 @@ def main() -> None:
     parser.add_argument("--max_corpus_mb", type=int, default=16)
     # Optional config overrides for Iteration 3+ ablations
     parser.add_argument("--mixer_layout", type=str, default="")
+    parser.add_argument("--gate_bottleneck", type=int, default=-1)
+    parser.add_argument("--n_kv_heads", type=int, default=0)
     parser.add_argument("--ffn_type", type=str, default="")
     parser.add_argument("--d_ff", type=int, default=0)
     parser.add_argument("--use_wht", type=int, default=-1)
@@ -200,6 +202,10 @@ def main() -> None:
     )
     if args.mixer_layout:
         overrides["mixer_layout"] = args.mixer_layout
+    if args.gate_bottleneck >= 0:
+        overrides["gate_bottleneck"] = args.gate_bottleneck
+    if args.n_kv_heads > 0:
+        overrides["n_kv_heads"] = args.n_kv_heads
     if args.ffn_type:
         overrides["ffn_type"] = args.ffn_type
     if args.d_ff > 0:

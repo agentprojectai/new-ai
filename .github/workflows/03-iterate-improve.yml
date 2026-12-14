@@ -1,0 +1,99 @@
+name: "03 - Iteration 2: 8-Way Parallel ARM64 Architecture Refinement & Scaling"
+
+on:
+  push:
+    branches:
+      - arena/b5e88203-new-ai
+    paths:
+      - '.github/workflows/03-iterate-improve.yml'
+      - 'experiments/run_03.trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  iterate:
+    name: "ARM64 Iter2: ${{ matrix.exp.name }}"
+    runs-on: ${{ matrix.exp.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        exp:
+          - { name: "v2_ctrl_relu2_lr3e3", preset: "ternawave_sparse_relu2", extra: "--lr 3e-3 --min_lr 3e-4 --weight_decay 0.05", runner: "ubuntu-24.04-arm" }
+          - { name: "v2_relu2_bitnet_lr5e3", preset: "ternawave_sparse_relu2", extra: "--lr 5e-3 --min_lr 5e-4 --weight_decay 0.01", runner: "ubuntu-24.04-arm" }
+          - { name: "v2_relu2_qat_anneal", preset: "ternawave_sparse_relu2", extra: "--lr 5e-3 --min_lr 5e-4 --weight_decay 0.01 --qat_warmup_steps 150", runner: "ubuntu-24.04-arm" }
+          - { name: "v2_wavemix2_bottleneck", preset: "ternawave_sparse_relu2", extra: "--gate_bottleneck 64 --d_ff 1280 --lr 5e-3 --min_lr 5e-4 --weight_decay 0.01", runner: "ubuntu-24.04-arm" }
+          - { name: "v2_wavemix2_hybrid11", preset: "ternawave_sparse_relu2", extra: "--mixer_layout hybrid_1_1 --gate_bottleneck 64 --d_ff 1280 --lr 5e-3 --min_lr 5e-4 --weight_decay 0.01", runner: "ubuntu-24.04-arm" }
+          - { name: "v2_wavemix2_gated_relu2", preset: "ternawave_gated_relu2", extra: "--gate_bottleneck 64 --d_ff 832 --lr 5e-3 --min_lr 5e-4 --weight_decay 0.01", runner: "ubuntu-22.04-arm" }
+          - { name: "v2_wavemix2_fast_moe", preset: "ternawave_cache_moe", extra: "--gate_bottleneck 64 --moe_n_experts 4 --moe_top_k 1 --moe_d_shared 256 --moe_d_exp 384 --lr 5e-3 --min_lr 5e-4 --weight_decay 0.01", runner: "ubuntu-22.04-arm" }
+          - { name: "v2_wavemix2_scaled_384", preset: "ternawave_sparse_relu2", extra: "--d_model 384 --n_layers 8 --n_heads 12 --n_kv_heads 2 --gate_bottleneck 96 --d_ff 1536 --lr 4e-3 --min_lr 4e-4 --weight_decay 0.01 --batch_size 12", runner: "ubuntu-22.04-arm" }
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python dependencies (ARM64 CPU PyTorch + tokenizers)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip --quiet
+          .venv/bin/pip install --no-cache-dir --quiet torch numpy tokenizers
+
+      - name: Run time-capped training & evaluation (5 min train cap)
+        run: |
+          mkdir -p out_logs
+          PYTHONPATH=src .venv/bin/python -u -m ternawave.train \
+            --preset "${{ matrix.exp.preset }}" \
+            --run_name "${{ matrix.exp.name }}" \
+            --out_dir out_logs \
+            --d_model 256 \
+            --n_layers 6 \
+            --n_heads 8 \
+            --seq_len 128 \
+            --batch_size 16 \
+            --max_steps 1800 \
+            --max_train_seconds 300 \
+            --eval_every 100 \
+            --warmup_steps 60 \
+            ${{ matrix.exp.extra }} \
+            2>&1 | tee "out_logs/train_${{ matrix.exp.name }}.log"
+
+      - name: Upload logs and metrics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iter2-${{ matrix.exp.name }}
+          path: out_logs/
+
+  collect-logs:
+    name: "Aggregate & Save Iter2 Logs to Repo"
+    needs: [iterate]
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download all iter2 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_artifacts
+
+      - name: Summarize and commit logs to repo
+        run: |
+          mkdir -p logs/03_iterate_improve
+          find downloaded_artifacts -type f \( -name "*.json" -o -name "*.log" \) -exec cp {} logs/03_iterate_improve/ \;
+          python3 scripts/summarize_runs.py logs/03_iterate_improve || true
+          ls -la logs/03_iterate_improve/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add logs/03_iterate_improve
+          if ! git diff --cached --quiet; then
+            git commit -m "logs(03-iter2): save 8-way parallel ARM64 WaveMix-V2 refinement & scaling results [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

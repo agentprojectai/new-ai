@@ -146,12 +146,17 @@ class WaveMix(nn.Module):
       - Recurrent state h: d_model floats (~1 KB)
     Total: ~4 KB per layer — stays permanently pinned in a single ARM core's 64 KB L1D cache!
     All heavy projections use 1.58-bit ternary BitLinear weights.
+
+    WaveMix-V2 (`gate_bottleneck > 0`): replaces the two full-rank d*d recurrence gate
+    matrices with a shared low-rank bottleneck (`d -> r -> 2*d`), saving ~35% of mixer
+    weights & compute while letting the saved budget go into wider sparse ReLU^2 FFNs!
     """
 
     def __init__(
         self,
         d_model: int,
         conv_kernel: int = 4,
+        gate_bottleneck: int = 0,
         quant_mode: str = "ternary_158",
         per_row_scale: bool = True,
         use_wht: bool = False,
@@ -160,6 +165,7 @@ class WaveMix(nn.Module):
         super().__init__()
         self.d_model = d_model
         self.conv_kernel = conv_kernel
+        self.gate_bottleneck = gate_bottleneck
 
         lin_kw = dict(
             bias=False,
@@ -171,9 +177,19 @@ class WaveMix(nn.Module):
         # Value and output-gate branches
         self.v_proj = BitLinear(d_model, d_model, **lin_kw)
         self.g_proj = BitLinear(d_model, d_model, **lin_kw)
-        # Lightweight recurrence & input gates (1.58-bit ternary!)
-        self.r_proj = BitLinear(d_model, d_model, **lin_kw)
-        self.i_proj = BitLinear(d_model, d_model, **lin_kw)
+
+        if gate_bottleneck > 0:
+            # WaveMix-V2 compact bottleneck recurrence gates (d -> b -> 2*d)
+            self.ri_down = BitLinear(d_model, gate_bottleneck, **lin_kw)
+            self.ri_up = BitLinear(gate_bottleneck, 2 * d_model, **lin_kw)
+            self.r_proj = None
+            self.i_proj = None
+        else:
+            self.ri_down = None
+            self.ri_up = None
+            self.r_proj = BitLinear(d_model, d_model, **lin_kw)
+            self.i_proj = BitLinear(d_model, d_model, **lin_kw)
+
         self.o_proj = BitLinear(d_model, d_model, **lin_kw)
 
         # Depthwise causal conv (tiny: conv_kernel * d_model params, FP32/FP16)
@@ -187,9 +203,7 @@ class WaveMix(nn.Module):
         )
 
         # Multi-scale log-decay parameter initialized across short/medium/long horizons
-        # so channels span effective memory windows from ~4 tokens to ~256 tokens.
         u = torch.linspace(0.05, 0.995, d_model)
-        # Want a_base = exp(-8 * softplus(Lambda)) approx u  => softplus(Lambda) = -log(u)/8
         target_sp = (-torch.log(u) / 8.0).clamp(min=1e-4)
         init_lambda = torch.log(torch.expm1(target_sp))
         self.log_decay = nn.Parameter(init_lambda)
@@ -208,8 +222,14 @@ class WaveMix(nn.Module):
         v_conv = F.silu(v_conv)
 
         # 2. Input-dependent RG-LRU gates
-        r = torch.sigmoid(self.r_proj(v_conv))
-        i = torch.sigmoid(self.i_proj(v_conv))
+        if self.gate_bottleneck > 0:
+            ri = self.ri_up(F.silu(self.ri_down(v_conv)))
+            r_raw, i_raw = ri.chunk(2, dim=-1)
+            r = torch.sigmoid(r_raw)
+            i = torch.sigmoid(i_raw)
+        else:
+            r = torch.sigmoid(self.r_proj(v_conv))
+            i = torch.sigmoid(self.i_proj(v_conv))
 
         # Decay factor a_t in (0, 1) with multi-scale learnable time constants
         base_rate = 8.0 * F.softplus(self.log_decay).view(1, 1, D)

@@ -31,9 +31,10 @@ class TernaWaveConfig:
     n_kv_heads: int = 1
     window_size: Optional[int] = 128
     # Sequence mixer layout: "transformer" (all attn), "pure_wave" (all WaveMix),
-    # "hybrid_2_1" (W, W, A, W, W, A...), or "hybrid_3_1" (W, W, W, A...)
+    # "hybrid_1_1" (W, A, W, A...), "hybrid_2_1" (W, W, A...), or "hybrid_3_1" (W, W, W, A...)
     mixer_layout: str = "hybrid_2_1"
     conv_kernel: int = 4
+    gate_bottleneck: int = 0  # WaveMix-V2 bottleneck recurrence gate dim (0 = full d_model)
     # FFN configuration: "swiglu", "relu2", "gated_relu2", "micro_moe"
     ffn_type: str = "swiglu"
     d_ff: int = 688
@@ -59,6 +60,8 @@ class TernaWaveConfig:
             return ["attn"] * self.n_layers
         elif self.mixer_layout == "pure_wave":
             return ["wave"] * self.n_layers
+        elif self.mixer_layout == "hybrid_1_1":
+            return ["attn" if (i + 1) % 2 == 0 else "wave" for i in range(self.n_layers)]
         elif self.mixer_layout == "hybrid_2_1":
             return ["attn" if (i + 1) % 3 == 0 else "wave" for i in range(self.n_layers)]
         elif self.mixer_layout == "hybrid_3_1":
@@ -179,6 +182,7 @@ class TernaWaveBlock(nn.Module):
             self.mixer = WaveMix(
                 d_model=cfg.d_model,
                 conv_kernel=cfg.conv_kernel,
+                gate_bottleneck=cfg.gate_bottleneck,
                 quant_mode=cfg.quant_mode,
                 per_row_scale=cfg.per_row_scale,
                 use_wht=cfg.use_wht,
