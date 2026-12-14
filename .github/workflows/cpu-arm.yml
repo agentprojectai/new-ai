@@ -1,0 +1,49 @@
+name: CPU-only ARM smoke tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pocketlm-arm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: PocketLM on ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - name: ubuntu-24.04-arm
+            runner: ubuntu-24.04-arm
+          - name: ubuntu-22.04-arm
+            runner: ubuntu-22.04-arm
+          - name: windows-11-arm
+            runner: windows-11-arm
+          - name: macos-latest-arm
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run tests, train, evaluate, and sample
+        run: python scripts/ci_smoke.py
+      - name: Save logs and metrics to this workflow run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketlm-${{ matrix.name }}-logs
+          path: ci-logs/
+          if-no-files-found: warn
+          retention-days: 90

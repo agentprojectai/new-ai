@@ -1,0 +1,8 @@
+# Ephemeral per-run CI transcripts (published as GitHub Actions artifacts)
+ci-logs/*.log
+ci-logs/*.json
+
+# Local model outputs
+models/*.json.gz
+__pycache__/
+*.py[cod]

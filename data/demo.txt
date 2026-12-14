@@ -1,0 +1,23 @@
+PocketLM is a small language model designed to run on a phone without a graphics processor. It learns from examples, stores compact counts, and predicts one word at a time. A small model can be useful when a device needs private, offline text generation.
+
+A phone has limited memory and battery power. PocketLM keeps its model small by saving frequent patterns and forgetting rare details. When a long phrase is unfamiliar, the model backs off to a shorter phrase. A short phrase has more examples, so it can still guide the next word.
+
+The little workshop stood beside a quiet river. Each morning, Mira opened the blue door and listened to the water. Her old radio played a gentle song while the kettle warmed. She wrote a note, folded the paper, and placed it beside the window.
+
+The river carried leaves toward the sea. A patient heron watched from the bank, then lifted its wings and crossed the bright sky. Mira smiled. Some journeys begin with a small step, and some good ideas grow through careful practice.
+
+On a clear afternoon, Arun walked to the market with a cloth bag. He bought ripe mangoes, fresh bread, and a handful of green leaves. The shopkeeper asked about the weather. They spoke about rain, gardens, and the best path home.
+
+Arun shared the fruit with his neighbors. They made tea and sat beneath a wide tree. A child showed them a paper boat. Together they placed it in a stream and watched it travel around a bend.
+
+Good tools should be simple to understand. A useful program explains what it stores and how it makes a prediction. It should work without a network connection, respect the user's data, and finish its task with a clear result.
+
+When a test begins, the runner reports its operating system and processor. The test trains a model, checks that saved files can be loaded, and measures a short prediction task. Every run has a time limit so that a slow or broken change is noticed quickly.
+
+A careful experiment changes one setting at a time. The team records model size, speed, and a quality score. A smaller file is not always a better model, and a fluent sentence is not proof of understanding. Good measurements help people make honest decisions.
+
+At night, the workshop grew quiet. Mira saved her notes and turned off the lamp. The river kept moving under the stars. In the morning, there would be another question to explore and another small improvement to try.
+
+"Can this model run on a phone?" asked the curious visitor. "Yes," said Mira, "it uses the CPU and a modest amount of memory. It is a learning project, not a perfect assistant, but it can be tested, measured, and improved."
+
+The best next step is often a small one: write a test, run it on real hardware, read the log, and keep what the evidence supports. Then repeat the experiment with care.
