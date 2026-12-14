@@ -1,0 +1,77 @@
+name: "02 - Phase 2: Bare-Metal ARM64 NEON Kernel Benchmark"
+
+on:
+  push:
+    branches:
+      - arena/b5e88203-new-ai
+    paths:
+      - '.github/workflows/02-neon-kernels.yml'
+      - 'engine/bench_kernels.cpp'
+      - 'engine/Makefile'
+
+permissions:
+  contents: write
+
+jobs:
+  bench:
+    name: "Kernel Bench: ${{ matrix.cfg.label }}"
+    runs-on: ${{ matrix.cfg.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg:
+          - { label: "arm64_n2_gcc13", runner: "ubuntu-24.04-arm", cxx: "g++" }
+          - { label: "arm64_n2_clang18", runner: "ubuntu-24.04-arm", cxx: "clang++" }
+          - { label: "arm64_u22_gcc", runner: "ubuntu-22.04-arm", cxx: "g++" }
+          - { label: "x86_epyc_gcc", runner: "ubuntu-24.04", cxx: "g++" }
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and benchmark C++17 NEON kernels
+        run: |
+          mkdir -p out_logs
+          make -C engine clean bench_kernels CXX="${{ matrix.cfg.cxx }}"
+          OMP_WAIT_POLICY=ACTIVE ./engine/bench_kernels "out_logs/bench_${{ matrix.cfg.label }}.json" \
+            2>&1 | tee "out_logs/bench_${{ matrix.cfg.label }}.log"
+
+      - name: Upload kernel benchmark logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kbench-${{ matrix.cfg.label }}
+          path: out_logs/
+
+  collect-logs:
+    name: "Save NEON Kernel Logs to Repo"
+    needs: [bench]
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download kernel artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_artifacts
+
+      - name: Commit logs to repo
+        run: |
+          mkdir -p logs/02_neon_kernels
+          find downloaded_artifacts -type f \( -name "*.json" -o -name "*.log" \) -exec cp {} logs/02_neon_kernels/ \;
+          ls -la logs/02_neon_kernels/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add logs/02_neon_kernels
+          if ! git diff --cached --quiet; then
+            git commit -m "logs(02-neon): save ARM64 NEON/DotProd/LUT/ZeroSkip kernel benchmark logs [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
