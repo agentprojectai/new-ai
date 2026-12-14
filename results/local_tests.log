@@ -1,0 +1,11 @@
+test_byte_roundtrip (test_recurbit.RecurBitTests.test_byte_roundtrip) ... ok
+test_causal_chunked_forward_matches_step (test_recurbit.RecurBitTests.test_causal_chunked_forward_matches_step) ... ok
+test_config_shapes_and_forward (test_recurbit.RecurBitTests.test_config_shapes_and_forward) ... ok
+test_full_model_step_matches_parallel (test_recurbit.RecurBitTests.test_full_model_step_matches_parallel) ... ok
+test_generation_and_fixed_state (test_recurbit.RecurBitTests.test_generation_and_fixed_state) ... ok
+test_ternary_values_and_gradients (test_recurbit.RecurBitTests.test_ternary_values_and_gradients) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.475s
+
+OK

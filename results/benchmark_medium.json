@@ -1,0 +1,12 @@
+{
+  "config": "medium",
+  "params": 2691104,
+  "state_bytes": 65536,
+  "parallel_ms_per_256": 64.68315124511719,
+  "parallel_tok_per_sec": 3957.753991141936,
+  "recurrent_ms_per_token": 8.083887100219727,
+  "recurrent_tok_per_sec": 123.70286566382393,
+  "ternary_weights": 2621440,
+  "ternary_packed_bytes": 655360,
+  "threads": 1
+}

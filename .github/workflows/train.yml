@@ -1,0 +1,107 @@
+name: ARM training experiments
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: Training steps per experiment (hard 9 minute internal cap)
+        required: false
+        default: '1200'
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'model/**'
+      - 'data/**'
+      - '.github/workflows/train.yml'
+permissions:
+  contents: write
+concurrency:
+  group: recurbit-training-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  train:
+    name: ${{ matrix.name }} on ARM CPU
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: small-ternary
+            config: small
+            fp32: 'false'
+          - name: medium-ternary
+            config: medium
+            fp32: 'false'
+          - name: small-fp32-ablation
+            config: small
+            fp32: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Download tiny training corpus
+        run: python data/download_data.py
+      - name: Train, strictly capped at 9 minutes
+        env:
+          CONFIG: ${{ matrix.config }}
+          FP32: ${{ matrix.fp32 }}
+          STEPS: ${{ inputs.steps || '1200' }}
+        run: |
+          mkdir -p results
+          ARGS="--config $CONFIG --steps $STEPS --batch 8 --seq-len 128 --max-time-sec 510 --threads 4 --out-dir results"
+          if [ "$FP32" = "true" ]; then ARGS="$ARGS --no-ternary"; fi
+          timeout 540s python -m model.train $ARGS 2>&1 | tee "results/action_${{ matrix.name }}.log"
+      - name: Benchmark same ARM runner
+        if: always()
+        env:
+          CONFIG: ${{ matrix.config }}
+          FP32: ${{ matrix.fp32 }}
+        run: |
+          mkdir -p results
+          ARGS="--config $CONFIG --threads 4 --out-dir results"
+          if [ "$FP32" = "true" ]; then ARGS="$ARGS --no-ternary"; fi
+          CK="results/checkpoint_${CONFIG}$( [ "$FP32" = "true" ] && echo '-fp32' ).pt"
+          if [ -f "$CK" ]; then ARGS="$ARGS --checkpoint $CK"; fi
+          timeout 120s python -m model.benchmark $ARGS 2>&1 | tee "results/benchmark_action_${{ matrix.name }}.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arm-${{ matrix.name }}-logs-and-metrics
+          path: results/
+          if-no-files-found: warn
+          retention-days: 90
+
+  collect:
+    name: Save all experiment logs into repository
+    needs: train
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: arm-*-logs-and-metrics
+          path: gathered
+          merge-multiple: true
+      - name: Keep logs and metrics; discard weights
+        run: |
+          mkdir -p results
+          find gathered -type f \\( -name '*.log' -o -name '*.json' -o -name '*.csv' -o -name 'sample_*.txt' \\) -print0 | while IFS= read -r -d '' f; do
+            cp "$f" "results/$(basename "$f")"
+          done
+          printf 'Collected on %s from workflow run %s\n' "$(date -u +%FT%TZ)" "$GITHUB_RUN_ID" > results/latest-run.txt
+          ls -lh results
+      - name: Commit results (non-fatal if no changes)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: save ARM RecurBit experiment results [skip ci]"
+            git push
+          else
+            echo 'No new result changes.'
+          fi

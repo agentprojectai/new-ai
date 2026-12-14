@@ -1,0 +1,15 @@
+{
+  "config": "small",
+  "ternary": true,
+  "params": 361736,
+  "state_bytes": 16384,
+  "steps_done": 3,
+  "steps_requested": 3,
+  "stopped_early_timecap": false,
+  "final_loss": 5.609498977661133,
+  "best_loss": 5.604577541351318,
+  "elapsed_sec": 0.044255733489990234,
+  "tokens_seen": 96,
+  "tokens_per_sec": 2169.2104599670297,
+  "data_chars": 188000
+}

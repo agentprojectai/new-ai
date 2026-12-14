@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+# Training checkpoints and packed weight blobs are workflow artifacts, not source.
+results/*.pt
+results/*.npz
+data/shakespeare.txt

@@ -1,0 +1,12 @@
+{
+  "config": "small",
+  "params": 361736,
+  "state_bytes": 16384,
+  "parallel_ms_per_256": 13.777494430541992,
+  "parallel_tok_per_sec": 18581.027289874884,
+  "recurrent_ms_per_token": 1.3535499572753906,
+  "recurrent_tok_per_sec": 738.7979990135983,
+  "ternary_weights": 327680,
+  "ternary_packed_bytes": 81920,
+  "threads": 1
+}
