@@ -1,0 +1,55 @@
+[train] config=small ternary=True steps=1200 batch=8 seq=128 lr=0.0003 threads=4
+[train] device=cpu torch=2.15.0+cu132
+[train] params=361,736 state_bytes=16,384 d=128 layers=2 H=4 Dh=32 S=16
+[train] data=data/shakespeare.txt chars=1,115,394 vocab=259
+step     0/1200 loss 5.6075 lr 3.00e-06 tok/s 15144.9 elapsed 0.1s
+step    50/1200 loss 5.0541 lr 1.53e-04 tok/s 18526.1 elapsed 2.8s
+step   100/1200 loss 3.5151 lr 3.00e-04 tok/s 18546.4 elapsed 5.6s
+step   150/1200 loss 2.8432 lr 2.98e-04 tok/s 18430.1 elapsed 8.4s
+step   200/1200 loss 2.6651 lr 2.94e-04 tok/s 18440.5 elapsed 11.2s
+step   250/1200 loss 2.5999 lr 2.86e-04 tok/s 18517.2 elapsed 13.9s
+step   300/1200 loss 2.4263 lr 2.76e-04 tok/s 18485.6 elapsed 16.7s
+step   350/1200 loss 2.3698 lr 2.63e-04 tok/s 18410.9 elapsed 19.5s
+step   400/1200 loss 2.3183 lr 2.48e-04 tok/s 18385.2 elapsed 22.3s
+step   450/1200 loss 2.3882 lr 2.31e-04 tok/s 18375.5 elapsed 25.1s
+step   500/1200 loss 2.2143 lr 2.12e-04 tok/s 18365.5 elapsed 27.9s
+step   550/1200 loss 2.2693 lr 1.92e-04 tok/s 18355.5 elapsed 30.7s
+step   600/1200 loss 2.2530 lr 1.71e-04 tok/s 18371.8 elapsed 33.5s
+step   650/1200 loss 2.2114 lr 1.50e-04 tok/s 18400.1 elapsed 36.2s
+step   700/1200 loss 2.1641 lr 1.29e-04 tok/s 18418.0 elapsed 39.0s
+step   750/1200 loss 2.1764 lr 1.08e-04 tok/s 18446.1 elapsed 41.7s
+step   800/1200 loss 2.2057 lr 8.77e-05 tok/s 18469.0 elapsed 44.4s
+step   850/1200 loss 2.1407 lr 6.89e-05 tok/s 18476.5 elapsed 47.2s
+step   900/1200 loss 2.1251 lr 5.18e-05 tok/s 18471.5 elapsed 49.9s
+step   950/1200 loss 2.1805 lr 3.66e-05 tok/s 18487.2 elapsed 52.7s
+step  1000/1200 loss 2.2996 lr 2.38e-05 tok/s 18466.8 elapsed 55.5s
+step  1050/1200 loss 2.1437 lr 1.36e-05 tok/s 18469.9 elapsed 58.3s
+step  1100/1200 loss 2.2132 lr 6.08e-06 tok/s 18464.8 elapsed 61.1s
+step  1150/1200 loss 2.0352 lr 1.53e-06 tok/s 18461.0 elapsed 63.8s
+step  1199/1200 loss 2.1418 lr 6.12e-10 tok/s 18407.3 elapsed 66.8s
+[train] saved checkpoint -> results/checkpoint_small.pt (1.46 MB)
+[train] sample -> results/sample_small.txt
+---
+To be, or not to be, that is the ils icrexed,
+And coule's peer, whe cousom ses an whime!
+Fang yer, barayd the liste of hat she will whon the war coionf his nos
+Cours be nenotafd, by brooy, whadd a there scos o agerd,
+sith hat but hil
+---
+[train] metrics -> results/metrics_small.json
+{
+  "config": "small",
+  "ternary": true,
+  "params": 361736,
+  "state_bytes": 16384,
+  "steps_done": 1200,
+  "steps_requested": 1200,
+  "stopped_early_timecap": false,
+  "final_loss": 2.1418490409851074,
+  "best_loss": 2.0351810455322266,
+  "elapsed_sec": 66.75610327720642,
+  "tokens_seen": 1228800,
+  "tokens_per_sec": 18407.305694542665,
+  "data_chars": 1115394
+}
+[train] DONE final_loss=2.1418490409851074 elapsed=66.8s

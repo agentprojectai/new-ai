@@ -1,0 +1,18 @@
+[bench] config=small-fp32 threads=4 torch=2.15.0+cu132
+[bench] params=361,736 state=16,384 bytes
+[bench] parallel forward (1x256): 9.7 ms, 26331.4 tok/s
+[bench] recurrent step: 0.58 ms/token, 1715.6 tok/s
+[bench] FP32 model (no ternary packing)
+[bench] wrote results/benchmark_small-fp32.json
+{
+  "config": "small-fp32",
+  "params": 361736,
+  "state_bytes": 16384,
+  "parallel_ms_per_256": 9.722232818603516,
+  "parallel_tok_per_sec": 26331.39987248026,
+  "recurrent_ms_per_token": 0.5828738212585449,
+  "recurrent_tok_per_sec": 1715.6371817159218,
+  "ternary_weights": 0,
+  "ternary_packed_bytes": 0,
+  "threads": 4
+}

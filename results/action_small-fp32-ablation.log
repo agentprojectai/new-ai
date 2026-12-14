@@ -1,0 +1,56 @@
+[train] config=small ternary=False steps=1200 batch=8 seq=128 lr=0.0003 threads=4
+[train] device=cpu torch=2.15.0+cu132
+[train] params=361,736 state_bytes=16,384 d=128 layers=2 H=4 Dh=32 S=16
+[train] data=data/shakespeare.txt chars=1,115,394 vocab=259
+step     0/1200 loss 5.5841 lr 3.00e-06 tok/s 17748.8 elapsed 0.1s
+step    50/1200 loss 4.8953 lr 1.53e-04 tok/s 19984.8 elapsed 2.6s
+step   100/1200 loss 3.4035 lr 3.00e-04 tok/s 19993.7 elapsed 5.2s
+step   150/1200 loss 2.7804 lr 2.98e-04 tok/s 20029.6 elapsed 7.7s
+step   200/1200 loss 2.5789 lr 2.94e-04 tok/s 20001.3 elapsed 10.3s
+step   250/1200 loss 2.4277 lr 2.86e-04 tok/s 20045.0 elapsed 12.8s
+step   300/1200 loss 2.3297 lr 2.76e-04 tok/s 19936.1 elapsed 15.5s
+step   350/1200 loss 2.4512 lr 2.63e-04 tok/s 19883.8 elapsed 18.1s
+step   400/1200 loss 2.3292 lr 2.48e-04 tok/s 19790.1 elapsed 20.7s
+step   450/1200 loss 2.2676 lr 2.31e-04 tok/s 19723.5 elapsed 23.4s
+step   500/1200 loss 2.1299 lr 2.12e-04 tok/s 19719.8 elapsed 26.0s
+step   550/1200 loss 2.1756 lr 1.92e-04 tok/s 19696.9 elapsed 28.6s
+step   600/1200 loss 2.2055 lr 1.71e-04 tok/s 19632.9 elapsed 31.3s
+step   650/1200 loss 2.1923 lr 1.50e-04 tok/s 19638.0 elapsed 33.9s
+step   700/1200 loss 2.0730 lr 1.29e-04 tok/s 19653.8 elapsed 36.5s
+step   750/1200 loss 2.1556 lr 1.08e-04 tok/s 19676.7 elapsed 39.1s
+step   800/1200 loss 2.2089 lr 8.77e-05 tok/s 19683.0 elapsed 41.7s
+step   850/1200 loss 2.0997 lr 6.89e-05 tok/s 19718.6 elapsed 44.2s
+step   900/1200 loss 2.1199 lr 5.18e-05 tok/s 19724.9 elapsed 46.8s
+step   950/1200 loss 2.1350 lr 3.66e-05 tok/s 19679.7 elapsed 49.5s
+step  1000/1200 loss 2.1309 lr 2.38e-05 tok/s 19680.6 elapsed 52.1s
+step  1050/1200 loss 2.0879 lr 1.36e-05 tok/s 19691.5 elapsed 54.7s
+step  1100/1200 loss 2.0229 lr 6.08e-06 tok/s 19678.1 elapsed 57.3s
+step  1150/1200 loss 2.1247 lr 1.53e-06 tok/s 19679.4 elapsed 59.9s
+step  1199/1200 loss 2.0446 lr 6.12e-10 tok/s 19683.8 elapsed 62.4s
+[train] saved checkpoint -> results/checkpoint_small-fp32.pt (1.46 MB)
+[train] sample -> results/sample_small-fp32.txt
+---
+To be, or not to be, that is the lenty? swir, bee ile, p lof theave contrs onges orper goay,
+Whe with mu, the poust or he toned brath
+Ese sears, for the oconseld dennter ing le areve.
+
+OOMRTENL:
+Wlecon the wethe wat angarined shemene
+---
+[train] metrics -> results/metrics_small-fp32.json
+{
+  "config": "small",
+  "ternary": false,
+  "params": 361736,
+  "state_bytes": 16384,
+  "steps_done": 1200,
+  "steps_requested": 1200,
+  "stopped_early_timecap": false,
+  "final_loss": 2.044607639312744,
+  "best_loss": 1.9323102235794067,
+  "elapsed_sec": 62.42703151702881,
+  "tokens_seen": 1228800,
+  "tokens_per_sec": 19683.780729903978,
+  "data_chars": 1115394
+}
+[train] DONE final_loss=2.044607639312744 elapsed=62.4s

@@ -1,0 +1,12 @@
+{
+  "config": "small-fp32",
+  "params": 361736,
+  "state_bytes": 16384,
+  "parallel_ms_per_256": 9.722232818603516,
+  "parallel_tok_per_sec": 26331.39987248026,
+  "recurrent_ms_per_token": 0.5828738212585449,
+  "recurrent_tok_per_sec": 1715.6371817159218,
+  "ternary_weights": 0,
+  "ternary_packed_bytes": 0,
+  "threads": 4
+}
