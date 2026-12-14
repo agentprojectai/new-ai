@@ -22,8 +22,6 @@ jobs:
         runner:
           - ubuntu-24.04-arm
           - ubuntu-22.04-arm
-          - macos-14
-          - macos-15
           - ubuntu-24.04
     env:
       RUNNER_LABEL: ${{ matrix.runner }}
@@ -47,7 +45,7 @@ jobs:
     name: "Save Probe Logs to Repo"
     needs: [probe]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
       - name: Checkout branch
@@ -70,7 +68,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add logs/00_probe_runners
           if ! git diff --cached --quiet; then
-            git commit -m "logs(00-probe): save hardware probe logs for ARM64 and multi-runner fleet [skip ci]"
+            git commit -m "logs(00-probe): save hardware probe logs for ARM64 and x86 runners [skip ci]"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
