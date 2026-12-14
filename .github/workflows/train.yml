@@ -62,7 +62,9 @@ jobs:
           mkdir -p results
           ARGS="--config $CONFIG --threads 4 --out-dir results"
           if [ "$FP32" = "true" ]; then ARGS="$ARGS --no-ternary"; fi
-          CK="results/checkpoint_${CONFIG}$( [ "$FP32" = "true" ] && echo '-fp32' ).pt"
+          SUFFIX=""
+          if [ "$FP32" = "true" ]; then SUFFIX="-fp32"; fi
+          CK="results/checkpoint_${CONFIG}${SUFFIX}.pt"
           if [ -f "$CK" ]; then ARGS="$ARGS --checkpoint $CK"; fi
           timeout 120s python -m model.benchmark $ARGS --reps 2 --recurrent-steps 12 2>&1 | tee "results/benchmark_action_${{ matrix.name }}.log"
       - uses: actions/upload-artifact@v4
