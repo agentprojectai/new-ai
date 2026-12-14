@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Training outputs (large)
+*.pt
+*.pth
+*.ckpt
+
+# Compiled runtime
+runtime/tdr_infer
+
+# Local runs
+/tmp/
+/results/local/
+
+# Keep result summaries/logs but not big binaries
+# (workflow removes .pt before committing)

@@ -1,0 +1,314 @@
+name: Train & Benchmark PulseLM
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/73d193fa-new-ai"
+      - "main"
+    paths:
+      - "src/**"
+      - "runtime/**"
+      - "data/**"
+      - ".github/workflows/train-bench.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: train-bench-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train-bench:
+    name: train-bench (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: arm64-linux
+            primary: true
+          - runner: ubuntu-22.04-arm
+            arch: arm64-linux
+            primary: false
+          - runner: ubuntu-24.04
+            arch: x64-linux
+            primary: false
+          - runner: macos-14
+            arch: arm64-macos
+            primary: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: System info
+        shell: bash
+        run: |
+          set -euxo pipefail
+          uname -a
+          echo "---"
+          lscpu || true
+          echo "---"
+          free -h || true
+          echo "---"
+          python3 --version || true
+          echo "---"
+          echo "RUNNER=${{ matrix.runner }}"
+          echo "ARCH=${{ matrix.arch }}"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -m pip install --upgrade pip
+          if [[ "${{ matrix.arch }}" == "arm64-macos" ]]; then
+            python -m pip install torch numpy
+          else
+            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install numpy
+          fi
+          python -c "import torch; print(torch.__version__); print('threads=', torch.get_num_threads())"
+
+      - name: Prepare data
+        shell: bash
+        run: |
+          set -euxo pipefail
+          ls -lh data/
+          wc -c data/tinyshakespeare.txt
+
+      - name: Train TDR-Net tiny (ARM/CPU, <10 min cap)
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          python src/train.py \
+            --model tdr \
+            --size tiny \
+            --data data/tinyshakespeare.txt \
+            --out results/${{ matrix.runner }}/tdr-tiny \
+            --max-minutes 8 \
+            --max-steps 1200 \
+            --batch-size 32 \
+            --seq-len 256 \
+            --eval-interval 200 \
+            --log-interval 20 \
+            --seed 42 \
+            --threads 2
+
+      - name: Train baseline transformer tiny (ARM/CPU, <10 min cap)
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          python src/train.py \
+            --model transformer \
+            --size tiny \
+            --data data/tinyshakespeare.txt \
+            --out results/${{ matrix.runner }}/transformer-tiny \
+            --max-minutes 8 \
+            --max-steps 1200 \
+            --batch-size 32 \
+            --seq-len 256 \
+            --eval-interval 200 \
+            --log-interval 20 \
+            --seed 42 \
+            --threads 2
+
+      - name: Train TDR-Net small (primary ARM only, <10 min cap)
+        if: matrix.primary == true
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euxo pipefail
+          python src/train.py \
+            --model tdr \
+            --size small \
+            --data data/tinyshakespeare.txt \
+            --out results/${{ matrix.runner }}/tdr-small \
+            --max-minutes 8 \
+            --max-steps 600 \
+            --batch-size 16 \
+            --seq-len 256 \
+            --eval-interval 100 \
+            --log-interval 20 \
+            --seed 42 \
+            --threads 2
+
+      - name: Benchmark Python inference (single-thread)
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          python src/bench.py \
+            --sizes tiny,small \
+            --seq-len 128 \
+            --gen-tokens 128 \
+            --threads 1 \
+            --out results/${{ matrix.runner }}/bench-python
+
+      - name: Export TDR-Net tiny to TD01
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python src/export.py \
+            --checkpoint results/${{ matrix.runner }}/tdr-tiny/best.pt \
+            --out results/${{ matrix.runner }}/tdr-tiny/model.td01
+          ls -lh results/${{ matrix.runner }}/tdr-tiny/model.td01
+          if [ -f results/${{ matrix.runner }}/tdr-small/best.pt ]; then
+            python src/export.py \
+              --checkpoint results/${{ matrix.runner }}/tdr-small/best.pt \
+              --out results/${{ matrix.runner }}/tdr-small/model.td01
+            ls -lh results/${{ matrix.runner }}/tdr-small/model.td01
+          fi
+
+      - name: Build C runtime
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd runtime
+          make clean
+          make CC=cc CFLAGS="-O3 -std=c11 -Wall -Wextra -pedantic -march=native"
+          file ./tdr_infer
+          ls -lh ./tdr_infer
+
+      - name: Run C runtime benchmark
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          ./runtime/tdr_infer results/${{ matrix.runner }}/tdr-tiny/model.td01 "ROMEO:" 256 0.8 40 42 \
+            > results/${{ matrix.runner }}/c_generation.txt 2> results/${{ matrix.runner }}/c_bench_stderr.txt
+          echo "=== GENERATED TEXT (first 800 chars) ==="
+          head -c 800 results/${{ matrix.runner }}/c_generation.txt || true
+          echo ""
+          echo "=== BENCH STDERR ==="
+          cat results/${{ matrix.runner }}/c_bench_stderr.txt
+
+      - name: Run C runtime benchmark (greedy, more tokens)
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          ./runtime/tdr_infer results/${{ matrix.runner }}/tdr-tiny/model.td01 "Once upon a time" 256 0.0 0 42 \
+            > results/${{ matrix.runner }}/c_generation_greedy.txt 2> results/${{ matrix.runner }}/c_bench_greedy_stderr.txt
+          echo "=== GREEDY ==="
+          head -c 800 results/${{ matrix.runner }}/c_generation_greedy.txt || true
+          echo ""
+          cat results/${{ matrix.runner }}/c_bench_greedy_stderr.txt
+
+      - name: Run C runtime benchmark (small model, primary only)
+        if: matrix.primary == true
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euxo pipefail
+          if [ -f results/${{ matrix.runner }}/tdr-small/model.td01 ]; then
+            ./runtime/tdr_infer results/${{ matrix.runner }}/tdr-small/model.td01 "ROMEO:" 256 0.8 40 42 \
+              > results/${{ matrix.runner }}/c_generation_small.txt 2> results/${{ matrix.runner }}/c_bench_small_stderr.txt
+            echo "=== SMALL MODEL ==="
+            head -c 800 results/${{ matrix.runner }}/c_generation_small.txt || true
+            echo ""
+            cat results/${{ matrix.runner }}/c_bench_small_stderr.txt
+          fi
+
+      - name: Collect system info
+        shell: bash
+        run: |
+          set -euxo pipefail
+          {
+            echo "# System info"
+            echo "runner: ${{ matrix.runner }}"
+            echo "arch: ${{ matrix.arch }}"
+            echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "uname: $(uname -a)"
+            echo ""
+            echo "## CPU info"
+            if command -v lscpu >/dev/null 2>&1; then lscpu; fi
+            if command -v sysctl >/dev/null 2>&1; then sysctl -n machdep.cpu.brand_string 2>/dev/null || true; sysctl -n hw.optional.arm64 2>/dev/null || true; fi
+            echo ""
+            echo "## cpuinfo/proc"
+            head -80 /proc/cpuinfo 2>/dev/null || true
+            echo ""
+            echo "## meminfo"
+            head -20 /proc/meminfo 2>/dev/null || true
+            if command -v vm_stat >/dev/null 2>&1; then vm_stat || true; fi
+          } > results/${{ matrix.runner }}/system.txt
+
+      - name: Package results
+        shell: bash
+        run: |
+          set -euxo pipefail
+          # remove large checkpoint from artifact to keep it small (keep best.pt though? maybe skip)
+          # keep metrics/summaries/logs; drop .pt to save space
+          find results/${{ matrix.runner }} -name "*.pt" -delete || true
+          find results/${{ matrix.runner }} -type f | sort
+          du -sh results/${{ matrix.runner }} || true
+
+      - name: Upload results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.runner }}
+          path: results/${{ matrix.runner }}
+          retention-days: 30
+
+  collect-results:
+    name: collect-results
+    needs: [train-bench]
+    runs-on: ubuntu-24.04
+    if: always()
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Download all result artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: /tmp/artifacts
+          merge-multiple: false
+
+      - name: Merge results into repo
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p results
+          if [ -d /tmp/artifacts ]; then
+            ls -la /tmp/artifacts || true
+            for d in /tmp/artifacts/results-*; do
+              if [ -d "$d" ]; then
+                name=$(basename "$d" | sed 's/^results-//')
+                mkdir -p "results/$name"
+                cp -r "$d"/. "results/$name"/
+              fi
+            done
+          fi
+          echo "=== results tree ==="
+          find results -type f | sort || true
+
+      - name: Commit results
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f results
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+            exit 0
+          fi
+          git commit -m "ci: add training/benchmark results [skip ci]"
+          # push back to the same ref
+          git push origin HEAD:${{ github.ref_name }}
