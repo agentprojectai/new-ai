@@ -1,0 +1,78 @@
+name: "00 - Probe ARM64 & Multi-Runner Hardware"
+
+on:
+  push:
+    branches:
+      - arena/b5e88203-new-ai
+    paths:
+      - '.github/workflows/00-probe-runners.yml'
+      - 'scripts/probe_env.py'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    name: "Probe ${{ matrix.runner }}"
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-24.04-arm
+          - ubuntu-22.04-arm
+          - macos-14
+          - macos-15
+          - ubuntu-24.04
+    env:
+      RUNNER_LABEL: ${{ matrix.runner }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run hardware and toolchain probe
+        run: |
+          mkdir -p out_logs
+          python3 scripts/probe_env.py out_logs 2>&1 | tee "out_logs/probe_${RUNNER_LABEL}.log"
+
+      - name: Upload probe logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.runner }}
+          path: out_logs/
+
+  collect-logs:
+    name: "Save Probe Logs to Repo"
+    needs: [probe]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download all probe artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_artifacts
+
+      - name: Organize and commit logs
+        run: |
+          mkdir -p logs/00_probe_runners
+          find downloaded_artifacts -type f \( -name "*.json" -o -name "*.log" \) -exec cp {} logs/00_probe_runners/ \;
+          ls -la logs/00_probe_runners/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add logs/00_probe_runners
+          if ! git diff --cached --quiet; then
+            git commit -m "logs(00-probe): save hardware probe logs for ARM64 and multi-runner fleet [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No new logs to commit."
+          fi
