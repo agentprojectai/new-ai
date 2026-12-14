@@ -30,16 +30,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Run tests, train, evaluate, and sample
         run: python scripts/ci_smoke.py
       - name: Save logs and metrics to this workflow run
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pocketlm-${{ matrix.name }}-logs
           path: ci-logs/
