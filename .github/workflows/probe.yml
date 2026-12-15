@@ -1,0 +1,53 @@
+name: probe
+on:
+  workflow_dispatch:
+concurrency:
+  group: slm-waves
+  cancel-in-progress: false
+jobs:
+  env-check:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: System info
+        run: |
+          uname -m
+          nproc
+          lscpu | head -20
+          free -h
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install torch CPU (timed)
+        run: |
+          t0=$(date +%s)
+          pip install --quiet numpy
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          t1=$(date +%s)
+          echo "torch install took $((t1-t0))s"
+          python -c "import torch, numpy; print('torch', torch.__version__)"
+          python - <<'EOF'
+          import torch, time
+          torch.set_num_threads(4)
+          x = torch.randn(4096, 768); w = torch.randn(768, 768)
+          t0 = time.time()
+          for _ in range(20): y = x @ w
+          dt = (time.time()-t0)/20
+          print(f"matmul 4096x768x768: {dt*1000:.1f} ms -> {2*4096*768*768/dt/1e9:.1f} GFLOPS")
+          EOF
+      - name: Data fetch test (timed, 4MB)
+        run: |
+          t0=$(date +%s)
+          curl -sL --max-time 60 "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStories-valid.txt" | head -c 4194304 > /tmp/ts_probe.txt
+          t1=$(date +%s)
+          echo "fetched $(stat -c%s /tmp/ts_probe.txt) bytes in $((t1-t0))s"
+      - name: NEON compile test
+        run: |
+          g++ --version | head -1
+          echo 'int main(){return 0;}' > /tmp/t.cpp
+          g++ -O3 -march=armv8.2-a+dotprod+i8mm -o /tmp/t /tmp/t.cpp && echo "i8mm+dotprod flags OK"
+          echo '#include <arm_neon.h>
+          #include <cstdint>
+          int main(){int32x4_t a=vdupq_n_s32(0);a=vdotq_s32(a,vdupq_n_s8(1),vdupq_n_s8(1));return (int)vaddvq_s32(a)-16;}' > /tmp/vdot.cpp
+          g++ -O3 -march=armv8.2-a+dotprod -o /tmp/vdot /tmp/vdot.cpp && /tmp/vdot && echo "vdot runtime OK"

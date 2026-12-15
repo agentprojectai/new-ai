@@ -1,0 +1,91 @@
+name: wave
+on:
+  workflow_dispatch:
+    inputs:
+      wave:
+        description: "wave id (integer string)"
+        required: true
+        default: "1"
+concurrency:
+  group: slm-waves
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        idea: [dense, ternary, ssm, conv, mtp]
+    env:
+      WAVE: ${{ inputs.wave }}
+      IDEA: ${{ matrix.idea }}
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System info
+        run: uname -m && nproc && free -h | head -2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-arm64-${{ hashFiles('requirements.txt') }}
+          restore-keys: pip-arm64-
+
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: tinydata-90mb-v1
+          restore-keys: tinydata-
+
+      - name: Install deps
+        run: |
+          pip install --quiet numpy
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch; print('torch', torch.__version__)"
+
+      - name: Prepare data
+        run: python -m slm.data --dir data
+
+      - name: Compile NEON runner
+        run: make -C runner
+
+      - name: Train (deadline watchdog inside)
+        run: |
+          mkdir -p "experiments/logs/w${WAVE}/${IDEA}"
+          python -m slm.train \
+            --idea "${IDEA}" \
+            --data-dir data \
+            --out "experiments/logs/w${WAVE}/${IDEA}" \
+            --deadline-s 380 \
+            --batch 32 --seq 128 \
+            --eval-tokens 32768 --eval-every 50 \
+            --threads 4 --seed 1234
+
+      - name: Benchmark (C++ NEON runner)
+        run: |
+          D="experiments/logs/w${WAVE}/${IDEA}"
+          ./runner/slm_bench \
+            --model "$D/model.bin" \
+            --prompts "$D/prompts.txt" \
+            --prompt-len 1024 --gen 256 \
+            --out "$D/bench.json" \
+            --samples "$D/samples.txt"
+
+      - name: Score coherence + merge metrics
+        run: python scripts/score.py --dir "experiments/logs/w${WAVE}/${IDEA}"
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w${{ inputs.wave }}-${{ matrix.idea }}
+          path: experiments/logs/w${{ inputs.wave }}/${{ matrix.idea }}
+          retention-days: 7
+          if-no-files-found: warn
