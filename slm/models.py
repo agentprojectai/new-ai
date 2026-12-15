@@ -17,9 +17,11 @@ from .common import (
     LN,
     Spec,
     attention,
+    hash32,
     hash_bucket,
     hash_iters,
     init_linear,
+    is_common,
     rope,
 )
 
@@ -81,6 +83,8 @@ class DenseBlock(nn.Module):
         self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
         self.kvfree = spec.kvfree
         self.halting = spec.halting
+        self.headroute = spec.headroute
+        self.commonskip = spec.commonskip
         self.ln1 = LN(d)
         if spec.kvfree:
             self.q = _linear(d, d, spec.ternary)
@@ -90,7 +94,7 @@ class DenseBlock(nn.Module):
         self.ln2 = LN(d)
         self.ffn = SwiGLU(d, spec.ffn, spec.ternary)
 
-    def attn(self, h, pos):
+    def attn(self, h, pos, tok_ids=None):
         B, T, d = h.shape
         H, dh = self.heads, self.dh
         x = self.ln1(h)
@@ -107,19 +111,30 @@ class DenseBlock(nn.Module):
         if not self.kvfree and self.kv != H:
             k = k.repeat_interleave(H // self.kv, dim=1)
             v = v.repeat_interleave(H // self.kv, dim=1)
-        y = attention(q, k, v).transpose(1, 2).reshape(B, T, d)
+        y = attention(q, k, v)  # [B, H, T, dh]
+        if self.headroute and tok_ids is not None:
+            # A21: only heads {2b, 2b+1} active for this token, b = hash bit
+            b = (hash32(tok_ids) >> 16) & 1  # [B, T]
+            hd = torch.arange(H, device=h.device) // 2  # [H]
+            active = hd.view(1, 1, H) == b.unsqueeze(-1)  # [B,T,H]
+            y = y * active.transpose(1, 2).unsqueeze(-1)   # [B,H,T,1]
+        y = y.transpose(1, 2).reshape(B, T, d)
         return h + self.attn_o(y)
 
     def ffn_once(self, h):
         return h + self.ffn(self.ln2(h))
 
     def forward(self, h, pos, tok_ids=None):
-        h = self.attn(h, pos)
+        h = self.attn(h, pos, tok_ids)
         if self.halting and tok_ids is not None:
             h1 = self.ffn_once(h)
             h2 = self.ffn_once(h1)
             k = hash_iters(tok_ids).unsqueeze(-1)  # [B,T,1]
             h = torch.where(k == 2, h2, h1)
+        elif self.commonskip and tok_ids is not None:
+            out = self.ffn(self.ln2(h))
+            keep = (~is_common(tok_ids)).unsqueeze(-1)  # [B,T,1]
+            h = h + out * keep
         else:
             h = self.ffn_once(h)
         return h
@@ -133,6 +148,7 @@ class MoEBlock(nn.Module):
         d = spec.d
         self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
         self.E = spec.moe_e
+        self.halting = spec.halting
         self.ln1 = LN(d)
         self.qkv = _linear(d, 3 * d, spec.ternary)
         self.attn_o = _linear(d, d, spec.ternary)
@@ -140,6 +156,16 @@ class MoEBlock(nn.Module):
         self.experts = nn.ModuleList(
             [SwiGLU(d, spec.ffn, spec.ternary) for _ in range(self.E)]
         )
+
+    def moe_ffn(self, h, tok_ids):
+        xe = self.ln2(h)
+        b = hash_bucket(tok_ids)  # [B,T]
+        out = torch.zeros_like(xe)
+        for e in range(self.E):
+            m = b == e
+            if bool(m.any()):
+                out[m] = self.experts[e](xe[m])
+        return h + out
 
     def forward(self, h, pos, tok_ids=None):
         B, T, d = h.shape
@@ -151,16 +177,72 @@ class MoEBlock(nn.Module):
         v = qkv[:, :, 2].transpose(1, 2)
         y = attention(q, k, v).transpose(1, 2).reshape(B, T, d)
         h = h + self.attn_o(y)
-        xe = self.ln2(h)
         if tok_ids is None:
             raise ValueError("moe block requires token ids for routing")
-        b = hash_bucket(tok_ids)  # [B,T]
-        out = torch.zeros_like(xe)
-        for e in range(self.E):
-            m = b == e
-            if bool(m.any()):
-                out[m] = self.experts[e](xe[m])
-        return h + out
+        if self.halting:
+            # A6xA8: expert bank re-applied for hash-selected tokens (cumulative)
+            h1 = self.moe_ffn(h, tok_ids)
+            h2 = self.moe_ffn(h1, tok_ids)
+            k_ = hash_iters(tok_ids).unsqueeze(-1)  # [B,T,1]
+            h = torch.where(k_ == 2, h2, h1)
+            return h
+        return self.moe_ffn(h, tok_ids)
+
+
+@torch.jit.script
+def _delta_scan(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor,
+                beta: torch.Tensor) -> torch.Tensor:
+    """Scripted delta-rule recurrence. q,k,v,beta: [B,H,T,dh] -> y: [B,H,T,dh]."""
+    B, H, T, dh = q.shape
+    S = torch.zeros(B, H, dh, dh, dtype=q.dtype, device=q.device)
+    out = torch.empty(T, B, H, dh, dtype=q.dtype, device=q.device)
+    for t in range(T):
+        kt = k[:, :, t]
+        vt = v[:, :, t]
+        qt = q[:, :, t]
+        bt = beta[:, :, t]
+        kn = (kt * kt).sum(-1, keepdim=True) + 1e-6          # [B,H,1]
+        Sk = torch.matmul(S, kt.unsqueeze(-1)).squeeze(-1)   # [B,H,dh]
+        delta = bt * (vt - Sk)                               # [B,H,dh]
+        S = S + delta.unsqueeze(-1) * (kt / kn).unsqueeze(-2)
+        out[t] = torch.matmul(S, qt.unsqueeze(-1)).squeeze(-1)
+        # truncated BPTT: detach state every 8 steps — forward values are
+        # bit-identical (parity-safe); only the gradient horizon is cut.
+        if t % 8 == 7:
+            S = S.detach()
+    return out.permute(1, 2, 0, 3)
+
+
+class DeltaBlock(nn.Module):
+    """A22 delta-rule linear attention: S_t = S_{t-1} + β(v − S k)⊗(k/‖k‖²); y = S q.
+
+    No softmax, no RoPE — position enters through the running state. Params:
+    qkv + o_proj + elementwise beta vector (d) + shared FFN ≈ dense trunk.
+    """
+
+    def __init__(self, spec: Spec):
+        super().__init__()
+        d = spec.d
+        self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
+        self.ln1 = LN(d)
+        self.qkv = _linear(d, 3 * d, spec.ternary)
+        self.beta = nn.Parameter(torch.zeros(d))
+        self.attn_o = _linear(d, d, spec.ternary)
+        self.ln2 = LN(d)
+        self.ffn = SwiGLU(d, spec.ffn, spec.ternary)
+
+    def forward(self, h, pos, tok_ids=None):
+        B, T, d = h.shape
+        H, dh = self.heads, self.dh
+        x = self.ln1(h)
+        qkv = self.qkv(x).view(B, T, 3, H, dh)
+        q = qkv[:, :, 0].transpose(1, 2)  # [B, H, T, dh]
+        k = qkv[:, :, 1].transpose(1, 2)
+        v = qkv[:, :, 2].transpose(1, 2)
+        beta = torch.sigmoid(x * self.beta).view(B, T, H, dh).transpose(1, 2)
+        y = _delta_scan(q, k, v, beta)  # [B, H, T, dh]
+        h = h + self.attn_o(y.transpose(1, 2).reshape(B, T, d))
+        return h + self.ffn(self.ln2(h))
 
 
 @torch.jit.script
@@ -255,7 +337,12 @@ class SLM(nn.Module):
         blocks = []
         for kind in spec.kinds:
             if kind == "attn":
-                blocks.append(MoEBlock(spec) if spec.moe_e else DenseBlock(spec))
+                if spec.moe_e:
+                    blocks.append(MoEBlock(spec))
+                elif spec.deltaattn:
+                    blocks.append(DeltaBlock(spec))
+                else:
+                    blocks.append(DenseBlock(spec))
             elif kind == "ssm":
                 blocks.append(SSMBlock(spec))
             elif kind == "conv":

@@ -237,7 +237,20 @@ static Model load_model(const std::string& path) {
 }
 
 // ------------------------------ runner -------------------------------------
-enum { T_ATTN = 0, T_SSM = 1, T_CONV = 2 };
+enum { T_ATTN = 0, T_SSM = 1, T_CONV = 2, T_DELTA = 3 };
+
+// A9 commonskip: bytes whose FFN is skipped. Must match slm/common.py
+// COMMON_BYTES exactly (integer-exact gate on both sides).
+static bool g_common_byte[256];
+static inline bool common_byte(int id) {
+    static bool init = [] {
+        static const unsigned char cb[] = {32, 97, 101, 105, 111, 116, 110, 115, 104, 114};
+        for (unsigned char c : cb) g_common_byte[c] = true;
+        return true;
+    }();
+    (void)init;
+    return g_common_byte[(unsigned)id & 0xFFu];
+}
 
 struct LPar {
     const float *ln1w = nullptr, *ln1b = nullptr, *ln2w = nullptr, *ln2b = nullptr;
@@ -268,6 +281,11 @@ struct LPar {
                 *bd = nullptr, *omega = nullptr;
     // conv
     const float *ca = nullptr;
+    // wave-3 flags
+    bool headroute = false, commonskip = false;
+    // deltaattn: elementwise beta vector (int8, dequant on the fly)
+    const int8_t *beta = nullptr;
+    float sbeta = 0.f;
 };
 
 struct Runner {
@@ -290,13 +308,19 @@ struct Runner {
     std::vector<float> u_, delta_, gain_, rvec_;
     // kvfree: roped ln1(x) for all positions (K source), refilled per layer/step
     std::vector<float> krot;
+    // deltaattn: per-layer per-head state S [L,H,dh,dh] + beta workspace
+    std::vector<float> dS, beta_;
 
     Runner(const Model& mm, int tmax)
         : m(mm), Tmax(tmax), half(mm.d / 2), dh(mm.d / std::max(1, mm.heads)),
           r(mm.heads ? mm.heads / std::max(1, mm.kv) : 1) {
         lp.resize(m.L);
         krot.resize((size_t)tmax * m.d);
-        bool is_halting = (mm.idea == "halting");
+        dS.resize((size_t)m.L * m.heads * (m.d / std::max(1, m.heads)) * (m.d / std::max(1, m.heads)), 0.f);
+        beta_.resize(m.d);
+        bool is_halting = (mm.idea == "halting" || mm.idea == "moe-halt");
+        bool is_headroute = (mm.idea == "headroute");
+        bool is_commonskip = (mm.idea == "commonskip");
         for (int l = 0; l < m.L; l++) {
             char p[64]; snprintf(p, sizeof p, "blocks.%d.", l);
             std::string P = p;
@@ -362,6 +386,13 @@ struct Runner {
                     q.fd = m.get(P + "ffn.down.weight").i8(); q.sd = m.get(P + "ffn.down.weight").scale;
                 }
                 q.halting = is_halting;
+                q.headroute = is_headroute;
+                q.commonskip = is_commonskip;
+                if (m.has(P + "beta")) {  // A22 deltaattn
+                    q.type = T_DELTA;
+                    q.beta = m.get(P + "beta").i8();
+                    q.sbeta = m.get(P + "beta").scale;
+                }
             }
         }
         emb = m.get("emb.weight").i8(); emb_s = m.get("emb.weight").scale;
@@ -424,7 +455,8 @@ struct Runner {
     }
 
     // Attention at layer l, position t. qkv_v holds [q|k|v] each d wide (H heads).
-    void attend_at(int l, int t) {
+    // tok_id >= 0 enables A21 headroute masking (only heads {2b,2b+1} active).
+    void attend_at(int l, int t, int tok_id = -1) {
         int d = m.d, H = m.heads;
         size_t stride = (size_t)Tmax * m.kv * dh;
         float* ckb = ck.data() + (size_t)l * stride;
@@ -443,7 +475,14 @@ struct Runner {
         memcpy(dk, ks, dh * sizeof(float));
         memcpy(dv, vs, dh * sizeof(float));
         }
+        bool hr = lp[l].headroute && tok_id >= 0;
+        int hb = hr ? (int)((idhash(tok_id) >> 16) & 1u) : -1;
         for (int hd = 0; hd < H; hd++) {
+            float* out = att.data() + (size_t)hd * dh;
+            if (hr && ((hd >> 1) != hb)) {  // A21: inactive head -> zero slice
+                for (int i = 0; i < dh; i++) out[i] = 0.f;
+                continue;
+            }
             int kh = hd / r;
             const float* q = qkv_v.data() + (size_t)hd * dh;
             float scores[4096];
@@ -456,7 +495,6 @@ struct Runner {
             }
             float sum = 0.f;
             for (int j = 0; j <= t; j++) { scores[j] = std::exp(scores[j] - mx); sum += scores[j]; }
-            float* out = att.data() + (size_t)hd * dh;
             for (int i = 0; i < dh; i++) out[i] = 0.f;
             for (int j = 0; j <= t; j++) {
                 float a = scores[j] / sum;
@@ -515,7 +553,7 @@ struct Runner {
                     v[2 * i + 1] = a * s + b * c;
                 }
             }
-        attend_at(l, t);
+        attend_at(l, t, tok_id);
         {
             float sxa;
             quantize(att.data(), d, xq.data(), sxa);
@@ -526,6 +564,9 @@ struct Runner {
         if (getenv("SLM_DEBUG")) fprintf(stderr, "  attn-only L%d: %.5f %.5f %.5f %.5f (tok=%d bucket=%d)\n",
                                          l, h[0], h[1], h[2], h[3], tok_id,
                                          q.moe_e ? (int)((idhash(tok_id) >> 16) & 3u) : -1);
+
+        // A9 commonskip: no FFN for high-frequency bytes (integer-exact gate)
+        if (q.commonskip && common_byte(tok_id)) return;
 
         // FFN: shared | halting (1-2x by id hash) | moe (bucketed experts)
         int iters = 1;
@@ -559,6 +600,59 @@ struct Runner {
             }
             for (int i = 0; i < d; i++) h[i] += x2[i];
         }
+    }
+
+    // ---- A22 delta-rule linear attention body ----
+    // S_t = S_{t-1} + β(v − S k)⊗(k/‖k‖²); y = S q  (fp32 state, no softmax/rope)
+    void body_delta(int l, int t) {
+        const LPar& q = lp[l];
+        int d = m.d, H = m.heads;
+        ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
+        float sx;
+        quantize(x.data(), d, xq.data(), sx);
+        gemv_i8(q.qkv, q.qkv_s, xq.data(), sx, d, 3 * d, qkv_v.data());
+        // elementwise beta = sigmoid(sbeta * dequant(w) * dequant(x)) -> f2 workspace
+        for (int i = 0; i < d; i++)
+            f2[i] = 1.f / (1.f + std::exp(-(q.sbeta * sx * (float)q.beta[i] * (float)xq[i])));
+        float* S = dS.data() + (size_t)l * H * dh * dh;
+        for (int hd = 0; hd < H; hd++) {
+            const float* qt = qkv_v.data() + (size_t)hd * dh;
+            const float* kt = qkv_v.data() + d + (size_t)hd * dh;
+            const float* vt = qkv_v.data() + 2 * d + (size_t)hd * dh;
+            const float* bt = f2.data() + (size_t)hd * dh;
+            float* Sh = S + (size_t)hd * dh * dh;
+            float kn = 1e-6f;
+            for (int i = 0; i < dh; i++) kn += kt[i] * kt[i];
+            for (int i = 0; i < dh; i++) {
+                float* row = Sh + (size_t)i * dh;
+                float sk = 0.f;
+                for (int j = 0; j < dh; j++) sk += row[j] * kt[j];
+                float f = bt[i] * (vt[i] - sk) / kn;
+                for (int j = 0; j < dh; j++) row[j] += f * kt[j];
+            }
+            float* yh = att.data() + (size_t)hd * dh;
+            for (int i = 0; i < dh; i++) {
+                const float* row = Sh + (size_t)i * dh;
+                float s = 0.f;
+                for (int j = 0; j < dh; j++) s += row[j] * qt[j];
+                yh[i] = s;
+            }
+        }
+        {  // o_proj + residual
+            float sxa;
+            quantize(att.data(), d, xq.data(), sxa);
+            gemv_i8(q.o_w, q.o_s, xq.data(), sxa, d, d, x2.data());
+        }
+        for (int i = 0; i < d; i++) h[i] += x2[i];
+        // shared FFN (deltaattn ships with plain SwiGLU trunk)
+        ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+        quantize(x.data(), d, xq.data(), sx);
+        gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
+        gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
+        silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+        quantize(f1.data(), m.ffn, xq2.data(), sx);
+        gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
+        for (int i = 0; i < d; i++) h[i] += x2[i];
     }
 
     // ---- oscillatory SSM layer body ----
@@ -637,6 +731,7 @@ struct Runner {
         for (int l = 0; l < m.L; l++) {
             if (lp[l].type == T_SSM) body_ssm(l);
             else if (lp[l].type == T_CONV) body_conv(l, t);
+            else if (lp[l].type == T_DELTA) body_delta(l, t);
             else body_attn(l, t, id);
             if (dbg) fprintf(stderr, "h L%d:   %.5f %.5f %.5f %.5f\n", l, h[0], h[1], h[2], h[3]);
         }
@@ -672,7 +767,7 @@ struct Runner {
                             v[2 * i + 1] = a * s + b * c;
                         }
                     }
-                attend_at(l, tt);
+                attend_at(l, tt, -1);
                 memcpy(attb.data() + m_ * d, att.data(), d * sizeof(float));
             }
             for (int m_ = 0; m_ < M; m_++) {

@@ -128,6 +128,8 @@ def export_model(model, path: str):
                                  sd[p + f"experts.{e}.{part}.weight"])
             else:
                 _add_attn(w, spec, model, i, sd)
+                if spec.deltaattn:
+                    w.add_i8(p + "beta", sd[p + "beta"])
                 w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
                 w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
                 _add_ffn(w, spec, model, i, sd, p + "ffn.", blk.ffn)

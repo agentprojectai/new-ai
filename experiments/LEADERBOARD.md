@@ -47,13 +47,21 @@ at 3× throughput. The cheap-step → more-data flywheel is the wave-2 lesson.
 Param gate held for all (0.9876–1.0394). Local parity: all 10 archs top-1
 MATCH (mtp @n≤32).
 
-## Wave 3 (plan)
+## Wave 3 (dispatched)
 Six slots, 4/6 genuinely novel: dense (ctrl), moe2 (champion carry),
-**moe-halt** (A6×A8: expert bank + hash-gated tied-ffn reapplication —
-dynamic depth inside the cheap path), **circffn** (A7: matrix-free
-circulant-transform FFN, runtime-generated weights from d-vectors),
-**ssmmoe** (A4×A8: oscillatory-SSM block + hash-routed MoE-attn block),
-**confskip** (A9: confidence-gated FFN skip — skip the FFN when the previous
-token's predictive prob exceeds τ; data-dependent, identical in torch/C++).
-Champion mutations (moe3 depth/capacity) deferred to wave 4 if a novel slot
-displaces it.
+**moe-halt** (A6×A8: hash-gated expert reapplication — dynamic depth inside
+the cheap path), **headroute** (A21: per token only heads {2b,2b+1} active
+by id hash — same tensors as dense), **deltaattn** (A22: delta-rule linear
+attention S_t = S + β(v−Sk)⊗(k/‖k‖²), no softmax/RoPE; L=2 + ffn=2976 →
+0.9961 params; scripted scan with detach-every-8 truncated BPTT),
+**commonskip** (A9: FFN skipped for the 10 most frequent bytes — fixed
+integer-exact gate, ~65% of English byte traffic). Dropped from the earlier
+plan: circffn (A7 analytically dead at d=256 — circulant matvec is O(d²)
+same as dense with ~d params, fails the ±5% param gate with no speed win),
+ssmmoe (deferred: ssm family's slow-step problem first needs the jit-scan
+mutation). Param gates measured: 0.9961–1.0245. Local parity: top-1 MATCH
+for moe-halt/headroute/deltaattn @n=64; commonskip tracks hidden states
+with correct skip semantics @n≤4 and top-1 MATCH at n=16–56, flippy at
+n=8/64 from act-quant drift (accepted class, cf. mtp). Local x86 decode vs
+dense 1217 tps: commonskip 2714, moe-halt 2336, deltaattn 1359,
+headroute 1321.

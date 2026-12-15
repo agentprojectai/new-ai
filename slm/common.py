@@ -105,6 +105,9 @@ class Spec:
     kvfree: bool = False  # A30: attention with projection-free K/V (= ln1(x))
     moe_e: int = 0        # A8: >0 -> hash-routed expert FFNs (shared attention)
     halting: bool = False # A6: FFN re-applied 1-2x per token by id hash
+    headroute: bool = False  # A21: 2-of-4 attn heads active per token by id hash
+    deltaattn: bool = False  # A22: delta-rule linear-attention state (no softmax/rope)
+    commonskip: bool = False  # A9: skip FFN for high-frequency bytes
 
     @property
     def L(self) -> int:
@@ -141,7 +144,33 @@ SPECS: dict[str, Spec] = {
     "halting": Spec("halting", ("attn",) * 3, d=256, ffn=1880, heads=4, kv=4, halting=True),
     # A8 moe2: 2 attn layers + 4 hash-routed ffn experts each -> 5,308,928 (+2.4%)
     "moe2": Spec("moe2", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4, moe_e=4),
+    # wave 3 -------------------------------------------------------------
+    # A6xA8 moe-halt: champion + hash-gated tied-ffn reapplication (dynamic depth)
+    "moe-halt": Spec("moe-halt", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4,
+                     moe_e=4, halting=True),
+    # A21 headroute: same tensors as dense; per token only heads {2b,2b+1} active
+    "headroute": Spec("headroute", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
+                      headroute=True),
+    # A22 deltaattn: L=2 delta-rule blocks, ffn=2976 -> 5,184,192 (param-matched).
+    # L=2 keeps the sequential scan affordable: ~2x dense step time, not 4x.
+    "deltaattn": Spec("deltaattn", ("attn",) * 2, d=256, ffn=2976, heads=4, kv=4,
+                      deltaattn=True),
+    # A9 commonskip: dense trunk, FFN skipped for the 10 most frequent bytes
+    "commonskip": Spec("commonskip", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
+                       commonskip=True),
 }
+
+# A9: bytes whose FFN is skipped under commonskip. FIXED constant — must be
+# identical in runner/main.cpp (integer-exact gate, no float-threshold flips).
+# space e a i o t n s h r — ~65% of English byte traffic.
+COMMON_BYTES = frozenset({32, 97, 101, 105, 111, 116, 110, 115, 104, 114})
+_COMMON_LUT = torch.zeros(256, dtype=torch.bool)
+_COMMON_LUT[sorted(COMMON_BYTES)] = True
+
+
+def is_common(tok: torch.Tensor) -> torch.Tensor:
+    """[B,T] bool — True where the byte is in COMMON_BYTES."""
+    return _COMMON_LUT[tok]
 
 
 # --------------------------------------------------------------------------
