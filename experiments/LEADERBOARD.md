@@ -1,23 +1,35 @@
 # LEADERBOARD — SLM waves on native ARM64 runners
 
-Protocol: byte-level TinyStories (first 90 MB train / full valid), same seed/data/steps
-for all ideas, 10-min Actions budget with internal 8.5-min-class deadline watchdog
-(`--deadline-s 380` train + bench+score after). Control = `dense` (L=6, d=256,
-ffn=768, SwiGLU, tied head, ~5.18M params, int8 export). Challenger param counts
-must sit within +/-5% of control (enforced at train start).
+Protocol: byte-level TinyStories (first 90 MB train / full valid), same seed/data,
+10-min Actions budget, `--deadline-s 380` train + C++ NEON bench (prompt 1024, gen 256,
+4 prompts, greedy). Control = `dense` (L=6, d=256, ffn=768, SwiGLU, tied head,
+5,184,000 params, int8 export). Challengers param-matched +/-5% (enforced at train start).
+Scores are post-export (`val_ppl_q`).
 
-Gates (from Turn-1 spec): V: val_ppl_q <= 0.99 x control | T: >= 35 tok/s decode
-| R: peak RSS <= 400 MB | C: coherence (no 4-gram run >=6, distinct-2 >= 0.75,
-sentences present) | N: novel mechanism.
+Gates: V: `ppl_q <= 0.99 x control` | T: `>= 35 tok/s` | R: `<= 400 MB` |
+C: coherence (no 4-gram run >=6, distinct-2 >= 0.75, sentence punct >= 0.03/word) |
+N: novel mechanism. Promotion: beat Pareto frontier (>=2% ppl or >=10% tok/s, no harm).
 
-All scores are AFTER export quantization (`val_ppl_q`) — C++ runner reproduces them.
+## Wave 1 — run 49565400933 (mtp re-run 49569442104 after Yb heap-overflow fix)
 
-## Wave 1 (pending)
-Idea pool: dense (control), ternary (A1), ssm (A4 oscillatory), conv (A7 temporal
-circulant), mtp (A10 multi-token heads).
+| idea | status | val_ppl_q | tok/s | RSS MB | params | steps/tokens | verdict |
+|------|--------|-----------|-------|--------|--------|--------------|---------|
+| dense (control) | PASS | **3.152** | 3893 | 24 | 5,184,000 | 396 / 1.62M | baseline; coherence: d2=0.94, sentences not yet (1.6M byte-tokens) |
+| mtp (A10, k=3) | near-miss | 3.232 | **4196** | 24 | 5,381,760 | 378 / 1.55M | V-fail by 2.5%, T-win +7.8% (<10%); heads loop into degenerate output — needs anti-loop training; KEEP as contender |
+| ssm (A4 oscillatory) | starved | 4.829 | **4286** | 10 | 5,128,448 | 191 / 0.78M | fastest + smallest RSS; python T-loop made steps 2.1x slower; token-matched ppl gap only ~8% (dense@191~4.46); was AHEAD at step 100 — mutate: scripted scan (wave 2) |
+| ternary (A1) | FAIL | 8.669 | 1932 | 21 | 5,184,000 | 367 / 1.50M | ppl 2.8x control across ALL checkpoints (structural, not step-count); unpack ~2x slower than vdot; 1.4MB model proves byte win but L2-resident regime = compute-bound → SCRAP wave-1 recipe |
+| conv (A7 temporal circulant) | FAIL | 19.820 | 2842 | 10 | 5,420,544 | 360 / 1.47M | plateaus at ppl~20, whitespace-only samples; no attention hurts badly even at 128-token context → SCRAP |
 
-## Wave history
+Learnings logged: (1) 35 tok/s floor is trivial on these runners (1932-4286) — the
+battle is ppl per wall-clock; (2) DRAM-bandwidth wins don't materialize at P=5M
+(5MB int8 ≈ L2) — byte-shrink only pays when weights exceed cache; (3) per-step
+python overhead directly costs data (ssm); (4) int8 activation quantization in the
+C++ runner causes slow divergence from torch fp32 activations over long prompts
+(parity top1 matches to ~32 tokens; documented, affects samples not scores).
 
-| wave | idea | status | val_ppl_q | tok/s | RSS MB | params | verdict |
-|------|------|--------|-----------|-------|--------|--------|---------|
-| — | — | — | — | — | — | — | wave 1 pending |
+## Wave 2 (planned)
+New distinct: moe2 (A8 hash-routed expert banks), halting (A6 ffn-recurrent,
+token-hash iterations), hybrid (A16 conv x4 + attn x2, ffn=992), hybsm
+(A4+attn chimera: 5 ssm + 2 attn), kvfree (A30 projection-free K/V attention,
+L=7). Mutations: ssm v2 (torch.jit scripted scan), mtp (anti-loop aux fix?).
+Carried control: dense.
