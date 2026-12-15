@@ -45,9 +45,19 @@ jobs:
           W=$(ls _artifacts | head -1 | sed -E 's/^w([0-9a-zA-Z]+)-.*/\1/')
           echo "wave=$W"
           python scripts/collect.py --download-dir _artifacts --wave "$W" || true
+          # package the champion model for the CLI demo (bins are gitignored)
+          CHAMP=$(ls -d _artifacts/w*-haltwin 2>/dev/null | head -1)
+          if [ -n "$CHAMP" ] && [ -f "$CHAMP/model.bin" ]; then
+            mkdir -p best_model
+            cp "$CHAMP/model.bin" "$CHAMP/prompts.txt" best_model/
+            [ -f "$CHAMP/samples.txt" ] && cp "$CHAMP/samples.txt" best_model/
+            [ -f "$CHAMP/metrics.json" ] && cp "$CHAMP/metrics.json" best_model/
+            echo "packaged champion from $CHAMP"
+          fi
           git config user.name "slm-bot"
           git config user.email "slm-bot@users.noreply.github.com"
           git add experiments/logs 2>/dev/null || true
+          git add -f best_model 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing to commit"; else
             git commit -m "results: retro-collect run $RUN"
             git push origin "${GITHUB_REF_NAME}"

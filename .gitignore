@@ -8,3 +8,4 @@ experiments/logs/**/*.bin
 /samples.txt
 /prompts.txt
 /metrics*.json
+!data/README.md

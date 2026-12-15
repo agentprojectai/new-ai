@@ -162,3 +162,43 @@ Post-mortems (they seed wave 6):
   haltwin 1.0245, ssmroute 1.0080 ✓; parity MATCH at n=4 AND n=32 for all three
   ✓; smokes exported (routegate 2.627, haltwin 2.161, ssmroute 2.415);
   regression n=4 on routelearn/route-halt/moe-halt/dense/ssmmoe all MATCH ✓.
+
+## Wave 6 — run 49616318584 (all 8 jobs green; first run with idea@seed entries)
+
+| idea | seed | steps | tokens | ppl | ratio | tps | @1.5M | r@1.5M | sent | d2 | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| dense | 1234 | 382 | 1.56M | 3.168 | 1.000 | 2991 | 3.211 | 1.000 | ✗ | .900 | control |
+| moe-halt | 4321 | 621 | 2.54M | 2.868 | 0.905 | 6228 | 3.090 | 0.962 | ✗ | .960 | **champion CONFIRMED** (seed2 ≈ seed1 0.900/0.962) |
+| **haltwin** | 1234 | 627 | 2.57M | **2.858** | **0.902** | **7674** | 3.088 | **0.962** | **✓** | .917 | **NEW CHAMPION — all gates pass** |
+| routegate | 1234 | 341 | 1.40M | 3.299 | 1.041 | 5006 | 3.299 | 1.028 | ✗ | .982 | SCRAP (wild idea failed) |
+| routelearn | 4321 | 597 | 2.45M | 3.004 | 0.948 | 6269 | 3.260 | 1.015 | ✗ | 1.000 | equal-token claim DIED (seed luck); wall-clock win stands |
+| ssmroute | 1234 | 436 | 1.79M | 3.186 | 1.006 | 6488 | 3.321 | 1.034 | ✗ | .912 | dominated by ssmmoe |
+
+Post-mortems:
+- **haltwin (champion)**: span-capped attention composes cleanly with halting-MoE —
+  same ppl as moe-halt (0.902 vs seed-confirmed 0.905) at +23% tps within-wave
+  (7674 vs 6228), sentences gate passes, RSS 15 MB. Selective depth × span cap
+  are orthogonal wins.
+- **routegate (wild, failed)**: confidence-gating (top-1 p<0.5 → 2 iters) is
+  WORSE than plain routelearn (1.041 vs 0.926) — halting does not pay for
+  UNCERTAIN compute either. Refined law: selective depth wins only when the
+  re-applied compute is REDUNDANT (same hash experts = denoising regularizer),
+  not when it is extra capacity where the router disagrees.
+- **routelearn@4321**: the <3% second-seed rule worked — equal-token 1.015 kills
+  the sample-efficiency claim (seed-1's 0.983 was luck); the equal-wall-clock
+  win (0.948, +109% tps) survives.
+- **ssmroute**: learned routing does not compose with the SSM chimera (1.006 vs
+  ssmmoe 0.967) — router gains are fragile; ssmmoe remains the ssm survivor.
+- **moe-halt@4321**: full confirmation — 0.905 final / 0.962 equal-token vs
+  seed-1's 0.900 / 0.962.
+
+## CHAMPION: haltwin (wave 6)
+
+- Spec: moe-halt × windowskip — 2 attn layers, E=4 hash experts, ffn=768,
+  halting (hash-gated expert reapply), windowskip (frequent bytes attend only
+  last 64 positions). params 5,310,976 (1.0245× dense), bytes 5.33 M.
+- Gates: ppl 0.902× (≤0.97 promote ✓), tps 7674 (≥35 ✓), RSS 15 MB (≤400 ✓),
+  sentences ✓, d2 0.917 (≥0.75 ✓), 4-gram run 1 (<6 ✓), NLL log2(2.858)/
+  log2(3.168)=0.91× (≤2.5 ✓). Equal-token 0.962 ✓ >3% both views.
+- Stop rules met → wave loop ends; final packaging next (best_model/, demo,
+  BENCHMARKS.md, final report).
