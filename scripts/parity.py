@@ -48,8 +48,10 @@ def dequant_records(binpath):
     by_name = {r[0]: r for r in b["recs"]}
     for name, dtype, dims, scale, data in b["recs"]:
         # exporter writes moe experts as "blocks.N.eK.<part>.weight";
-        # the nn.Module param is "blocks.N.experts.K.<part>.weight"
+        # the nn.Module param is "blocks.N.experts.K.<part>.weight".
+        # the learned router record is "router.weight"; the param is "gate.weight".
         key = re.sub(r"\.e(\d+)\.", r".experts.\1.", name)
+        key = re.sub(r"\.router\.weight$", ".gate.weight", key)
         if dtype == 0:  # int8
             a = np.frombuffer(data, dtype=np.int8).reshape(dims).astype(np.float32) * scale
             sd[key] = torch.from_numpy(a.copy())

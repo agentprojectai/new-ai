@@ -120,6 +120,9 @@ def export_model(model, path: str):
             blk = model.blocks[i]
             if spec.moe_e:
                 _add_attn(w, spec, model, i, sd)
+                if spec.router:
+                    # nn param is "gate.weight"; runner reads "router.weight"
+                    w.add_f32(p + "router.weight", sd[p + "gate.weight"])
                 w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
                 w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
                 for e in range(spec.moe_e):

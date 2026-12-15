@@ -108,6 +108,9 @@ class Spec:
     headroute: bool = False  # A21: 2-of-4 attn heads active per token by id hash
     deltaattn: bool = False  # A22: delta-rule linear-attention state (no softmax/rope)
     commonskip: bool = False  # A9: skip FFN for high-frequency bytes
+    router: bool = False     # A8m: learned top-2 softmax router over experts (vs id hash)
+    windowskip: bool = False  # A27: frequent bytes attend only the last 64 positions
+    layerroute: bool = False  # A37: per token per layer skip when (hash32(tok)>>l)&1
 
     @property
     def L(self) -> int:
@@ -158,6 +161,21 @@ SPECS: dict[str, Spec] = {
     # A9 commonskip: dense trunk, FFN skipped for the 10 most frequent bytes
     "commonskip": Spec("commonskip", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
                        commonskip=True),
+    # wave 4 -------------------------------------------------------------
+    # A8m routelearn: learned router (Linear(d->4) softmax, top-2 weighted)
+    # replaces the fixed id hash; L=2 -> same cheap-step flywheel as moe2
+    "routelearn": Spec("routelearn", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4,
+                       moe_e=4, router=True),
+    # A4xA8 ssmmoe: 1 oscillatory-SSM block + 1 hash-routed MoE-attn block;
+    # ffn=1240 lifts the 2-layer param count into the ±5% gate (1.0091)
+    "ssmmoe": Spec("ssmmoe", ("ssm", "attn"), d=256, ffn=1240, heads=4, kv=4,
+                   moe_e=4),
+    # A27 windowskip: dense trunk; common bytes attend only last 64 positions
+    "windowskip": Spec("windowskip", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
+                       windowskip=True),
+    # A37 layerroute: dense trunk; per token per layer 50% skip by id hash
+    "layerroute": Spec("layerroute", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
+                       layerroute=True),
 }
 
 # A9: bytes whose FFN is skipped under commonskip. FIXED constant — must be
@@ -201,10 +219,16 @@ def init_linear(m: nn.Module):
         nn.init.zeros_(m.bias)
 
 
-def attention(q, k, v):
-    """q,k,v: [B, H, T, dh]. Causal softmax attention."""
+def attention(q, k, v, mask=None):
+    """q,k,v: [B, H, T, dh]. Causal softmax attention.
+
+    mask: optional additive [B, 1, T, T] (0 or -inf) applied before softmax —
+    used by windowskip to cap the attention span of frequent bytes.
+    """
     B, H, T, dh = q.shape
     att = (q @ k.transpose(-2, -1)) / math.sqrt(dh)
     m = torch.full((T, T), float("-inf"), device=q.device).triu(1)
     att = att + m
+    if mask is not None:
+        att = att + mask
     return att.softmax(dim=-1) @ v

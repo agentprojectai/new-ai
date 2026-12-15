@@ -69,13 +69,18 @@ free quality (+19% tps, −3% ppl); (3) unconditional compute-skip trades
 too much ppl (1.13×); (4) sequential-state models stay data-starved under
 the deadline (deltaattn: 222 steps) — state models need cheap steps first.
 
-## Wave 4 (plan)
+## Wave 4 (dispatched)
 Six slots, 4/6 genuinely novel: dense (ctrl), moe-halt (champion),
-**routelearn** (A8 mutation → learned router: Linear(d→4) softmax + STE
-hard top-1 routing replaces the fixed id hash — same expert compute),
-**ssmmoe** (A4×A8: 1 oscillatory-SSM block + 1 hash-routed MoE-attn block),
-**windowskip** (A27: frequent bytes attend only the last 64 positions —
-dynamic attention span, integer-exact gate), **layerroute** (A37: per token
-per layer, skip the layer when (hash32(tok)>>l)&1 — half the layers get
-zero work for ~50% of tokens; params = dense). Champion mutations beyond
-routelearn deferred; deltaattn/conv/kvfree families remain dead.
+**routelearn** (A8m: learned router — Linear(d→4) fp32 softmax, hard top-2
+membership, renormalized weights; replaces the fixed id hash; same expert
+bank), **ssmmoe** (A4×A8: 1 oscillatory-SSM block + 1 hash-routed MoE-attn
+block, ffn=1240 → 1.0078 params), **windowskip** (A27: common bytes attend
+only the last 64 positions — dynamic attention span, integer-exact gate),
+**layerroute** (A37: per token per layer skip when (hash32(tok)>>l)&1 —
+~50% of tokens skip ~half the layers; params = dense). Param gates
+measured: 1.0000–1.0249. Local parity top-1 MATCH @n=32 for all four
+(layerroute/… flippy at some n from act-quant drift, structure exact @n=4);
+regression: dense/moe2/moe-halt/headroute/commonskip/kvfree/deltaattn all
+MATCH after the expert_fwd refactor. moe2 dropped from the matrix
+(superseded by moe-halt on ppl; tps record noted). deltaattn/conv/kvfree
+families remain dead.

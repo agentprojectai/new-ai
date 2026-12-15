@@ -286,6 +286,9 @@ struct LPar {
     // deltaattn: elementwise beta vector (int8, dequant on the fly)
     const int8_t *beta = nullptr;
     float sbeta = 0.f;
+    // wave-4 flags
+    bool router = false, windowskip = false, layerroute = false;
+    const float *rw = nullptr;  // learned router [E, d] fp32
 };
 
 struct Runner {
@@ -321,6 +324,9 @@ struct Runner {
         bool is_halting = (mm.idea == "halting" || mm.idea == "moe-halt");
         bool is_headroute = (mm.idea == "headroute");
         bool is_commonskip = (mm.idea == "commonskip");
+        bool is_router = (mm.idea == "routelearn");
+        bool is_windowskip = (mm.idea == "windowskip");
+        bool is_layerroute = (mm.idea == "layerroute");
         for (int l = 0; l < m.L; l++) {
             char p[64]; snprintf(p, sizeof p, "blocks.%d.", l);
             std::string P = p;
@@ -388,6 +394,11 @@ struct Runner {
                 q.halting = is_halting;
                 q.headroute = is_headroute;
                 q.commonskip = is_commonskip;
+                q.router = is_router;
+                q.windowskip = is_windowskip;
+                q.layerroute = is_layerroute;
+                if (m.has(P + "router.weight"))
+                    q.rw = m.get(P + "router.weight").f32();
                 if (m.has(P + "beta")) {  // A22 deltaattn
                     q.type = T_DELTA;
                     q.beta = m.get(P + "beta").i8();
@@ -477,6 +488,9 @@ struct Runner {
         }
         bool hr = lp[l].headroute && tok_id >= 0;
         int hb = hr ? (int)((idhash(tok_id) >> 16) & 1u) : -1;
+        // A27 windowskip: a common byte may only see the last 64 positions
+        int j0 = (lp[l].windowskip && tok_id >= 0 && common_byte(tok_id))
+                     ? (t >= 63 ? t - 63 : 0) : 0;
         for (int hd = 0; hd < H; hd++) {
             float* out = att.data() + (size_t)hd * dh;
             if (hr && ((hd >> 1) != hb)) {  // A21: inactive head -> zero slice
@@ -487,16 +501,16 @@ struct Runner {
             const float* q = qkv_v.data() + (size_t)hd * dh;
             float scores[4096];
             float mx = -1e30f;
-            for (int j = 0; j <= t; j++) {
+            for (int j = j0; j <= t; j++) {
                 const float* kj = ckb + (((size_t)j * m.kv + kh) * dh);
                 float s = dot_f(q, kj, dh) * inv;
                 scores[j] = s;
                 if (s > mx) mx = s;
             }
             float sum = 0.f;
-            for (int j = 0; j <= t; j++) { scores[j] = std::exp(scores[j] - mx); sum += scores[j]; }
+            for (int j = j0; j <= t; j++) { scores[j] = std::exp(scores[j] - mx); sum += scores[j]; }
             for (int i = 0; i < dh; i++) out[i] = 0.f;
-            for (int j = 0; j <= t; j++) {
+            for (int j = j0; j <= t; j++) {
                 float a = scores[j] / sum;
                 const float* vj = cvb + (((size_t)j * m.kv + kh) * dh);
                 for (int i = 0; i < dh; i++) out[i] += a * vj[i];
@@ -504,9 +518,21 @@ struct Runner {
         }
     }
 
-    // ---- attention-layer body (dense / kvfree / halting / moe) ----
+    // one expert FFN pass: input pre-quantized at sx -> out[d]
+    void expert_fwd(const LPar& q, int e, float sx, float* out) {
+        gemv_i8(q.eg[e], q.esg[e], xq.data(), sx, m.d, m.ffn, f1.data());
+        gemv_i8(q.eu[e], q.esu[e], xq.data(), sx, m.d, m.ffn, f2.data());
+        silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+        float sxf;
+        quantize(f1.data(), m.ffn, xq2.data(), sxf);
+        gemv_i8(q.ed[e], q.esd[e], xq2.data(), sxf, m.ffn, m.d, out);
+    }
+
+    // ---- attention-layer body (dense / kvfree / halting / moe / router) ----
     void body_attn(int l, int t, int tok_id) {
         const LPar& q = lp[l];
+        // A37 layerroute: ~50% of tokens skip this layer entirely
+        if (q.layerroute && ((idhash(tok_id) >> (l & 7)) & 1u)) return;
         int d = m.d, H = m.heads;
         ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
         if (q.kvfree) {
@@ -576,13 +602,30 @@ struct Runner {
         for (int it = 0; it < iters; it++) {
             ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
             float sx;
-            if (bucket >= 0) {
+            if (q.router) {
+                // A8m: learned top-2 softmax router — rw is fp32, exact vs torch
+                float lg[4], mx = -1e30f;
+                for (int e = 0; e < q.moe_e; e++) {
+                    lg[e] = dot_f(q.rw + (size_t)e * d, x.data(), d);
+                    if (lg[e] > mx) mx = lg[e];
+                }
+                float den = 0.f;
+                for (int e = 0; e < q.moe_e; e++) { lg[e] = std::exp(lg[e] - mx); den += lg[e]; }
+                for (int e = 0; e < q.moe_e; e++) lg[e] /= den;
+                int a = 0, b = 1;
+                if (lg[1] > lg[0]) { a = 1; b = 0; }
+                for (int e = 2; e < q.moe_e; e++) {
+                    if (lg[e] > lg[a]) { b = a; a = e; }
+                    else if (lg[e] > lg[b]) { b = e; }
+                }
+                float wa = lg[a] / (lg[a] + lg[b]), wb = 1.f - wa;
                 quantize(x.data(), d, xq.data(), sx);
-                gemv_i8(q.eg[bucket], q.esg[bucket], xq.data(), sx, d, m.ffn, f1.data());
-                gemv_i8(q.eu[bucket], q.esu[bucket], xq.data(), sx, d, m.ffn, f2.data());
-                silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
-                quantize(f1.data(), m.ffn, xq2.data(), sx);
-                gemv_i8(q.ed[bucket], q.esd[bucket], xq2.data(), sx, m.ffn, d, x2.data());
+                expert_fwd(q, a, sx, x2.data());
+                expert_fwd(q, b, sx, att.data());
+                for (int i = 0; i < d; i++) x2[i] = wa * x2[i] + wb * att.data()[i];
+            } else if (bucket >= 0) {
+                quantize(x.data(), d, xq.data(), sx);
+                expert_fwd(q, bucket, sx, x2.data());
             } else if (q.fg_t) {
                 quantize(x.data(), d, xq.data(), sx);
                 gemv_tern(q.fg_t, q.fg_a, xq.data(), sx, d, m.ffn, f1.data());

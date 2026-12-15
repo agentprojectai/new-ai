@@ -77,14 +77,17 @@ class SwiGLU(nn.Module):
 class DenseBlock(nn.Module):
     """Attention block; supports kvfree (A30) and halting (A6) variants."""
 
-    def __init__(self, spec: Spec):
+    def __init__(self, spec: Spec, idx: int = 0):
         super().__init__()
         d = spec.d
+        self.idx = idx  # layer index (A37 layerroute hash bit)
         self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
         self.kvfree = spec.kvfree
         self.halting = spec.halting
         self.headroute = spec.headroute
         self.commonskip = spec.commonskip
+        self.windowskip = spec.windowskip
+        self.layerroute = spec.layerroute
         self.ln1 = LN(d)
         if spec.kvfree:
             self.q = _linear(d, d, spec.ternary)
@@ -111,7 +114,16 @@ class DenseBlock(nn.Module):
         if not self.kvfree and self.kv != H:
             k = k.repeat_interleave(H // self.kv, dim=1)
             v = v.repeat_interleave(H // self.kv, dim=1)
-        y = attention(q, k, v)  # [B, H, T, dh]
+        wmask = None
+        if self.windowskip and tok_ids is not None:
+            # A27: a common byte may only see the last 64 positions
+            common = is_common(tok_ids)  # [B, T_q]
+            i = torch.arange(T, device=h.device)
+            dist = i.view(T, 1) - i.view(1, T)  # i - j (>=0 under causality)
+            far = common.view(B, 1, T, 1) & (dist.view(1, 1, T, T) >= 64)
+            wmask = torch.zeros(B, 1, T, T, device=h.device)
+            wmask.masked_fill_(far, float("-inf"))
+        y = attention(q, k, v, wmask)  # [B, H, T, dh]
         if self.headroute and tok_ids is not None:
             # A21: only heads {2b, 2b+1} active for this token, b = hash bit
             b = (hash32(tok_ids) >> 16) & 1  # [B, T]
@@ -125,6 +137,14 @@ class DenseBlock(nn.Module):
         return h + self.ffn(self.ln2(h))
 
     def forward(self, h, pos, tok_ids=None):
+        if self.layerroute and tok_ids is not None:
+            # A37: skip the whole layer for ~50% of tokens (bit l of id hash)
+            skip = ((hash32(tok_ids) >> self.idx) & 1).bool().unsqueeze(-1)
+            h_new = self._forward(h, pos, tok_ids)
+            return torch.where(skip, h, h_new)
+        return self._forward(h, pos, tok_ids)
+
+    def _forward(self, h, pos, tok_ids=None):
         h = self.attn(h, pos, tok_ids)
         if self.halting and tok_ids is not None:
             h1 = self.ffn_once(h)
@@ -149,10 +169,13 @@ class MoEBlock(nn.Module):
         self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
         self.E = spec.moe_e
         self.halting = spec.halting
+        self.router = spec.router
         self.ln1 = LN(d)
         self.qkv = _linear(d, 3 * d, spec.ternary)
         self.attn_o = _linear(d, d, spec.ternary)
         self.ln2 = LN(d)
+        if spec.router:
+            self.gate = nn.Linear(d, spec.moe_e, bias=False)
         self.experts = nn.ModuleList(
             [SwiGLU(d, spec.ffn, spec.ternary) for _ in range(self.E)]
         )
@@ -179,6 +202,22 @@ class MoEBlock(nn.Module):
         h = h + self.attn_o(y)
         if tok_ids is None:
             raise ValueError("moe block requires token ids for routing")
+        if self.router:
+            # A8m: learned router — softmax weights, hard top-2 membership
+            # (membership is straight-through; weights carry the router grad)
+            xe = self.ln2(h)
+            p = self.gate(x).softmax(-1)              # [B, T, E]
+            w, idx2 = p.topk(2, dim=-1)               # [B, T, 2]
+            w = w / w.sum(-1, keepdim=True)
+            out = torch.zeros_like(xe)
+            for slot in range(2):
+                e_idx = idx2[..., slot]               # [B, T]
+                wgt = w[..., slot].unsqueeze(-1)      # [B, T, 1]
+                for e in range(self.E):
+                    m = e_idx == e
+                    if bool(m.any()):
+                        out[m] = out[m] + wgt[m] * self.experts[e](xe[m])
+            return h + out
         if self.halting:
             # A6xA8: expert bank re-applied for hash-selected tokens (cumulative)
             h1 = self.moe_ffn(h, tok_ids)
@@ -335,14 +374,14 @@ class SLM(nn.Module):
         self.emb = nn.Embedding(spec.V, spec.d)
         nn.init.normal_(self.emb.weight, mean=0.0, std=0.02)
         blocks = []
-        for kind in spec.kinds:
+        for i, kind in enumerate(spec.kinds):
             if kind == "attn":
                 if spec.moe_e:
                     blocks.append(MoEBlock(spec))
                 elif spec.deltaattn:
                     blocks.append(DeltaBlock(spec))
                 else:
-                    blocks.append(DenseBlock(spec))
+                    blocks.append(DenseBlock(spec, i))
             elif kind == "ssm":
                 blocks.append(SSMBlock(spec))
             elif kind == "conv":
