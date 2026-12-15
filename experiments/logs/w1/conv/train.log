@@ -1,0 +1,28 @@
+[14:39:28] data: train=94371840B valid=16777216B (0.0s)
+[14:39:28] idea=conv params=5,420,544 control=5,184,000 ratio=1.0456
+[14:39:52] step=25 loss=4.3156 lr=1.50e-04
+[14:40:15] step=50 loss=3.1751 lr=3.00e-04
+[14:40:17] eval step=50 val_ppl=23.861
+[14:40:40] step=75 loss=3.0821 lr=2.99e-04
+[14:41:03] step=100 loss=3.0554 lr=2.94e-04
+[14:41:05] eval step=100 val_ppl=22.048
+[14:41:28] step=125 loss=3.0685 lr=2.87e-04
+[14:41:51] step=150 loss=3.0443 lr=2.77e-04
+[14:41:53] eval step=150 val_ppl=21.805
+[14:42:16] step=175 loss=3.0699 lr=2.65e-04
+[14:42:39] step=200 loss=3.0899 lr=2.51e-04
+[14:42:41] eval step=200 val_ppl=21.090
+[14:43:04] step=225 loss=2.9784 lr=2.34e-04
+[14:43:27] step=250 loss=3.0092 lr=2.16e-04
+[14:43:29] eval step=250 val_ppl=20.419
+[14:43:53] step=275 loss=2.9939 lr=1.97e-04
+[14:44:16] step=300 loss=2.9854 lr=1.76e-04
+[14:44:18] eval step=300 val_ppl=20.099
+[14:44:41] step=325 loss=2.9826 lr=1.56e-04
+[14:45:04] step=350 loss=2.9844 lr=1.35e-04
+[14:45:06] eval step=350 val_ppl=19.906
+[14:45:15] deadline hit at step 360
+[14:45:17] final step=360 val_ppl=19.818 train_s=345.5
+[14:45:17] exported 75 records -> experiments/logs/w1/conv/model.bin (5.6 MB)
+[14:45:19] quantized eval (28 tensors): val_ppl_q=19.820
+[14:45:19] DONE val_ppl=19.818 val_ppl_q=19.820 steps=360

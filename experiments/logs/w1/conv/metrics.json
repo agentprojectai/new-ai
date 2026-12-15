@@ -1,0 +1,84 @@
+{
+  "idea": "conv",
+  "params": 5420544,
+  "control_params": 5184000,
+  "params_ratio": 1.0456,
+  "steps_done": 360,
+  "tokens_trained": 1474560,
+  "train_time_s": 345.5,
+  "val_ppl": 19.8182,
+  "val_ppl_q": 19.8203,
+  "best_val_ppl": 19.8182,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 23.8608
+    },
+    {
+      "step": 100,
+      "ppl": 22.0479
+    },
+    {
+      "step": 150,
+      "ppl": 21.8049
+    },
+    {
+      "step": 200,
+      "ppl": 21.0903
+    },
+    {
+      "step": 250,
+      "ppl": 20.4189
+    },
+    {
+      "step": 300,
+      "ppl": 20.0991
+    },
+    {
+      "step": 350,
+      "ppl": 19.9062
+    },
+    {
+      "step": 360,
+      "ppl": 19.8182
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 9,
+    "d": 256,
+    "ffn": 768,
+    "heads": 0,
+    "kv": 0,
+    "K": 16,
+    "mtp_k": 0
+  },
+  "model_bytes": 5563572,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 2842.0,
+    "prefill_ms_avg": 22.4,
+    "peak_rss_kb": 10376,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      2846.75,
+      2835.04,
+      2852.57,
+      2833.73
+    ]
+  },
+  "coherence": {
+    "n_samples": 0,
+    "gate_repetition": false,
+    "gate_distinct2": false,
+    "gate_sentences": false,
+    "note": "no non-empty samples"
+  }
+}

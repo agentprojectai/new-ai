@@ -1,0 +1,17 @@
+[14:39:26] data: train=94371840B valid=16777216B (0.0s)
+[14:39:26] idea=ssm params=5,128,448 control=5,184,000 ratio=0.9893
+[14:40:11] step=25 loss=3.5493 lr=1.50e-04
+[14:40:55] step=50 loss=2.6753 lr=3.00e-04
+[14:40:58] eval step=50 val_ppl=13.950
+[14:41:43] step=75 loss=2.2751 lr=2.99e-04
+[14:42:27] step=100 loss=2.0851 lr=2.94e-04
+[14:42:30] eval step=100 val_ppl=7.702
+[14:43:14] step=125 loss=1.9239 lr=2.87e-04
+[14:43:57] step=150 loss=1.7614 lr=2.77e-04
+[14:44:00] eval step=150 val_ppl=5.725
+[14:44:44] step=175 loss=1.6587 lr=2.65e-04
+[14:45:12] deadline hit at step 191
+[14:45:15] final step=191 val_ppl=4.829 train_s=345.2
+[14:45:15] exported 108 records -> experiments/logs/w1/ssm/model.bin (5.2 MB)
+[14:45:18] quantized eval (36 tensors): val_ppl_q=4.829
+[14:45:18] DONE val_ppl=4.829 val_ppl_q=4.829 steps=191

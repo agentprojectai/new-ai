@@ -1,0 +1,27 @@
+[14:39:22] data: train=94371840B valid=16777216B (0.0s)
+[14:39:22] idea=ternary params=5,184,000 control=5,184,000 ratio=1.0000
+[14:39:45] step=25 loss=3.9410 lr=1.50e-04
+[14:40:07] step=50 loss=2.9714 lr=3.00e-04
+[14:40:10] eval step=50 val_ppl=18.845
+[14:40:32] step=75 loss=2.5849 lr=2.99e-04
+[14:40:55] step=100 loss=2.4777 lr=2.94e-04
+[14:40:57] eval step=100 val_ppl=11.702
+[14:41:19] step=125 loss=2.4312 lr=2.87e-04
+[14:41:42] step=150 loss=2.3389 lr=2.77e-04
+[14:41:44] eval step=150 val_ppl=10.686
+[14:42:06] step=175 loss=2.3310 lr=2.65e-04
+[14:42:29] step=200 loss=2.3218 lr=2.51e-04
+[14:42:31] eval step=200 val_ppl=10.026
+[14:42:54] step=225 loss=2.2396 lr=2.34e-04
+[14:43:17] step=250 loss=2.2361 lr=2.16e-04
+[14:43:19] eval step=250 val_ppl=9.502
+[14:43:42] step=275 loss=2.2867 lr=1.97e-04
+[14:44:04] step=300 loss=2.2343 lr=1.76e-04
+[14:44:06] eval step=300 val_ppl=9.374
+[14:44:28] step=325 loss=2.2164 lr=1.56e-04
+[14:44:51] step=350 loss=2.1516 lr=1.35e-04
+[14:44:53] eval step=350 val_ppl=8.713
+[14:45:08] deadline hit at step 367
+[14:45:11] final step=367 val_ppl=8.669 train_s=345.4
+[14:45:11] exported 87 records -> experiments/logs/w1/ternary/model.bin (1.4 MB)
+[14:45:11] DONE val_ppl=8.669 val_ppl_q=8.669 steps=367
