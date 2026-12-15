@@ -1,0 +1,78 @@
+{
+  "idea": "routelearn",
+  "params": 5313024,
+  "control_params": 5184000,
+  "params_ratio": 1.0249,
+  "steps_done": 597,
+  "tokens_trained": 2445312,
+  "train_time_s": 345.4,
+  "val_ppl": 3.0018,
+  "val_ppl_q": 3.0036,
+  "best_val_ppl": 3.0018,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 16.4763
+    },
+    {
+      "step": 100,
+      "ppl": 8.2552
+    },
+    {
+      "step": 150,
+      "ppl": 5.169
+    },
+    {
+      "step": 200,
+      "ppl": 4.1509
+    },
+    {
+      "step": 250,
+      "ppl": 3.7181
+    },
+    {
+      "step": 300,
+      "ppl": 3.4715
+    },
+    {
+      "step": 350,
+      "ppl": 3.2995
+    },
+    {
+      "step": 400,
+      "ppl": 3.1773
+    },
+    {
+      "step": 450,
+      "ppl": 3.0925
+    },
+    {
+      "step": 500,
+      "ppl": 3.0519
+    },
+    {
+      "step": 550,
+      "ppl": 3.0191
+    },
+    {
+      "step": 597,
+      "ppl": 3.0018
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 4321,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5328766,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}

@@ -1,0 +1,107 @@
+{
+  "idea": "moe-halt",
+  "params": 5310976,
+  "control_params": 5184000,
+  "params_ratio": 1.0245,
+  "steps_done": 621,
+  "tokens_trained": 2543616,
+  "train_time_s": 345.2,
+  "val_ppl": 2.8678,
+  "val_ppl_q": 2.8678,
+  "best_val_ppl": 2.8678,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 14.656
+    },
+    {
+      "step": 100,
+      "ppl": 6.809
+    },
+    {
+      "step": 150,
+      "ppl": 4.4234
+    },
+    {
+      "step": 200,
+      "ppl": 3.7537
+    },
+    {
+      "step": 250,
+      "ppl": 3.4132
+    },
+    {
+      "step": 300,
+      "ppl": 3.264
+    },
+    {
+      "step": 350,
+      "ppl": 3.1208
+    },
+    {
+      "step": 400,
+      "ppl": 3.0254
+    },
+    {
+      "step": 450,
+      "ppl": 2.9547
+    },
+    {
+      "step": 500,
+      "ppl": 2.9107
+    },
+    {
+      "step": 550,
+      "ppl": 2.8859
+    },
+    {
+      "step": 600,
+      "ppl": 2.872
+    },
+    {
+      "step": 621,
+      "ppl": 2.8678
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 4321,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5320478,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 6228.39,
+    "prefill_ms_avg": 7.2,
+    "peak_rss_kb": 15640,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      6163.55,
+      6335.92,
+      6179.21,
+      6237.77
+    ]
+  },
+  "coherence": {
+    "n_samples": 4,
+    "distinct2_mean": 0.96,
+    "repeat4_max": 1,
+    "words_mean": 43.2,
+    "terminal_punct_ratio": 0.029,
+    "gate_repetition": true,
+    "gate_distinct2": true,
+    "gate_sentences": false
+  }
+}

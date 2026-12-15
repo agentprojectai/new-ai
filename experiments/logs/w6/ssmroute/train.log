@@ -1,0 +1,32 @@
+[18:34:25] data: train=94371840B valid=16777216B (0.0s)
+[18:34:25] idea=ssmroute params=5,225,216 control=5,184,000 ratio=1.0080
+[18:34:45] step=25 loss=3.6656 lr=1.50e-04
+[18:35:05] step=50 loss=2.6964 lr=3.00e-04
+[18:35:06] eval step=50 val_ppl=14.143
+[18:35:25] step=75 loss=2.3139 lr=2.99e-04
+[18:35:45] step=100 loss=2.1052 lr=2.94e-04
+[18:35:46] eval step=100 val_ppl=7.798
+[18:36:06] step=125 loss=1.8437 lr=2.87e-04
+[18:36:25] step=150 loss=1.6332 lr=2.77e-04
+[18:36:26] eval step=150 val_ppl=4.995
+[18:36:45] step=175 loss=1.5376 lr=2.65e-04
+[18:37:05] step=200 loss=1.4652 lr=2.51e-04
+[18:37:06] eval step=200 val_ppl=4.181
+[18:37:25] step=225 loss=1.4106 lr=2.34e-04
+[18:37:44] step=250 loss=1.3861 lr=2.16e-04
+[18:37:46] eval step=250 val_ppl=3.744
+[18:38:05] step=275 loss=1.3886 lr=1.97e-04
+[18:38:24] step=300 loss=1.3421 lr=1.76e-04
+[18:38:25] eval step=300 val_ppl=3.514
+[18:38:45] step=325 loss=1.3263 lr=1.56e-04
+[18:39:04] step=350 loss=1.2400 lr=1.35e-04
+[18:39:05] eval step=350 val_ppl=3.350
+[18:39:24] step=375 loss=1.2740 lr=1.15e-04
+[18:39:43] step=400 loss=1.2408 lr=9.55e-05
+[18:39:45] eval step=400 val_ppl=3.260
+[18:40:03] step=425 loss=1.2005 lr=7.73e-05
+[18:40:12] deadline hit at step 436
+[18:40:13] final step=436 val_ppl=3.185 train_s=345.2
+[18:40:13] exported 37 records -> experiments/logs/w6/ssmroute/model.bin (5.2 MB)
+[18:40:15] quantized eval (21 tensors): val_ppl_q=3.186
+[18:40:15] DONE val_ppl=3.185 val_ppl_q=3.186 steps=436

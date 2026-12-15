@@ -1,0 +1,43 @@
+[18:34:24] data: train=94371840B valid=16777216B (0.0s)
+[18:34:24] idea=moe-halt params=5,310,976 control=5,184,000 ratio=1.0245
+[18:34:38] step=25 loss=3.7787 lr=1.50e-04
+[18:34:52] step=50 loss=2.7291 lr=3.00e-04
+[18:34:53] eval step=50 val_ppl=14.656
+[18:35:06] step=75 loss=2.3100 lr=2.99e-04
+[18:35:19] step=100 loss=1.9279 lr=2.94e-04
+[18:35:21] eval step=100 val_ppl=6.809
+[18:35:34] step=125 loss=1.8614 lr=2.87e-04
+[18:35:47] step=150 loss=1.5291 lr=2.77e-04
+[18:35:49] eval step=150 val_ppl=4.423
+[18:36:02] step=175 loss=1.5163 lr=2.65e-04
+[18:36:15] step=200 loss=1.4668 lr=2.51e-04
+[18:36:16] eval step=200 val_ppl=3.754
+[18:36:29] step=225 loss=1.3238 lr=2.34e-04
+[18:36:43] step=250 loss=1.2343 lr=2.16e-04
+[18:36:44] eval step=250 val_ppl=3.413
+[18:36:57] step=275 loss=1.2624 lr=1.97e-04
+[18:37:11] step=300 loss=1.3295 lr=1.76e-04
+[18:37:12] eval step=300 val_ppl=3.264
+[18:37:25] step=325 loss=1.2523 lr=1.56e-04
+[18:37:39] step=350 loss=1.1311 lr=1.35e-04
+[18:37:40] eval step=350 val_ppl=3.121
+[18:37:54] step=375 loss=1.1509 lr=1.15e-04
+[18:38:07] step=400 loss=1.1326 lr=9.55e-05
+[18:38:08] eval step=400 val_ppl=3.025
+[18:38:21] step=425 loss=1.1507 lr=7.73e-05
+[18:38:35] step=450 loss=1.1027 lr=6.07e-05
+[18:38:36] eval step=450 val_ppl=2.955
+[18:38:49] step=475 loss=1.1672 lr=4.60e-05
+[18:39:02] step=500 loss=1.1923 lr=3.35e-05
+[18:39:04] eval step=500 val_ppl=2.911
+[18:39:17] step=525 loss=1.1509 lr=2.34e-05
+[18:39:30] step=550 loss=1.0845 lr=1.61e-05
+[18:39:31] eval step=550 val_ppl=2.886
+[18:39:45] step=575 loss=1.1139 lr=1.16e-05
+[18:39:58] step=600 loss=1.0884 lr=1.00e-05
+[18:39:59] eval step=600 val_ppl=2.872
+[18:40:11] deadline hit at step 621
+[18:40:12] final step=621 val_ppl=2.868 train_s=345.2
+[18:40:12] exported 39 records -> experiments/logs/w6/moe-halt/model.bin (5.3 MB)
+[18:40:13] quantized eval (29 tensors): val_ppl_q=2.868
+[18:40:13] DONE val_ppl=2.868 val_ppl_q=2.868 steps=621

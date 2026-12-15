@@ -1,0 +1,26 @@
+[18:34:23] data: train=94371840B valid=16777216B (0.0s)
+[18:34:24] idea=routegate params=5,313,024 control=5,184,000 ratio=1.0249
+[18:34:49] step=25 loss=3.8958 lr=1.50e-04
+[18:35:13] step=50 loss=2.7792 lr=3.00e-04
+[18:35:15] eval step=50 val_ppl=15.858
+[18:35:39] step=75 loss=2.3966 lr=2.99e-04
+[18:36:03] step=100 loss=2.1297 lr=2.94e-04
+[18:36:06] eval step=100 val_ppl=8.034
+[18:36:31] step=125 loss=1.8606 lr=2.87e-04
+[18:36:55] step=150 loss=1.6599 lr=2.77e-04
+[18:36:57] eval step=150 val_ppl=5.034
+[18:37:22] step=175 loss=1.5542 lr=2.65e-04
+[18:37:46] step=200 loss=1.4680 lr=2.51e-04
+[18:37:48] eval step=200 val_ppl=4.134
+[18:38:13] step=225 loss=1.3955 lr=2.34e-04
+[18:38:37] step=250 loss=1.3744 lr=2.16e-04
+[18:38:39] eval step=250 val_ppl=3.677
+[18:39:03] step=275 loss=1.3676 lr=1.97e-04
+[18:39:28] step=300 loss=1.3092 lr=1.76e-04
+[18:39:30] eval step=300 val_ppl=3.439
+[18:39:54] step=325 loss=1.3025 lr=1.56e-04
+[18:40:10] deadline hit at step 341
+[18:40:12] final step=341 val_ppl=3.299 train_s=345.3
+[18:40:12] exported 41 records -> experiments/logs/w6/routegate/model.bin (5.3 MB)
+[18:40:15] quantized eval (31 tensors): val_ppl_q=3.299
+[18:40:15] DONE val_ppl=3.299 val_ppl_q=3.299 steps=341

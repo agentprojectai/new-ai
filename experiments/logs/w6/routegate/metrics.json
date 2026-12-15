@@ -1,0 +1,83 @@
+{
+  "idea": "routegate",
+  "params": 5313024,
+  "control_params": 5184000,
+  "params_ratio": 1.0249,
+  "steps_done": 341,
+  "tokens_trained": 1396736,
+  "train_time_s": 345.3,
+  "val_ppl": 3.2994,
+  "val_ppl_q": 3.2987,
+  "best_val_ppl": 3.2994,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 15.8577
+    },
+    {
+      "step": 100,
+      "ppl": 8.034
+    },
+    {
+      "step": 150,
+      "ppl": 5.0337
+    },
+    {
+      "step": 200,
+      "ppl": 4.1336
+    },
+    {
+      "step": 250,
+      "ppl": 3.6766
+    },
+    {
+      "step": 300,
+      "ppl": 3.4394
+    },
+    {
+      "step": 341,
+      "ppl": 3.2994
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5328766,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 5005.7,
+    "prefill_ms_avg": 9.9,
+    "peak_rss_kb": 15640,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      5032.19,
+      4914.43,
+      5049.0,
+      5029.5
+    ]
+  },
+  "coherence": {
+    "n_samples": 4,
+    "distinct2_mean": 0.982,
+    "repeat4_max": 1,
+    "words_mean": 41.8,
+    "terminal_punct_ratio": 0.0,
+    "gate_repetition": true,
+    "gate_distinct2": true,
+    "gate_sentences": false
+  }
+}

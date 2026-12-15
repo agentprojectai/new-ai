@@ -1,0 +1,29 @@
+[18:34:22] data: train=94371840B valid=16777216B (0.0s)
+[18:34:22] idea=dense params=5,184,000 control=5,184,000 ratio=1.0000
+[18:34:45] step=25 loss=3.9591 lr=1.50e-04
+[18:35:06] step=50 loss=2.8762 lr=3.00e-04
+[18:35:08] eval step=50 val_ppl=17.139
+[18:35:30] step=75 loss=2.4673 lr=2.99e-04
+[18:35:51] step=100 loss=2.2156 lr=2.94e-04
+[18:35:53] eval step=100 val_ppl=8.831
+[18:36:15] step=125 loss=1.9596 lr=2.87e-04
+[18:36:36] step=150 loss=1.7245 lr=2.77e-04
+[18:36:39] eval step=150 val_ppl=5.471
+[18:37:00] step=175 loss=1.5912 lr=2.65e-04
+[18:37:22] step=200 loss=1.4874 lr=2.51e-04
+[18:37:24] eval step=200 val_ppl=4.236
+[18:37:46] step=225 loss=1.4044 lr=2.34e-04
+[18:38:08] step=250 loss=1.3920 lr=2.16e-04
+[18:38:10] eval step=250 val_ppl=3.697
+[18:38:32] step=275 loss=1.3829 lr=1.97e-04
+[18:38:53] step=300 loss=1.3212 lr=1.76e-04
+[18:38:56] eval step=300 val_ppl=3.447
+[18:39:17] step=325 loss=1.3148 lr=1.56e-04
+[18:39:39] step=350 loss=1.2068 lr=1.35e-04
+[18:39:41] eval step=350 val_ppl=3.255
+[18:40:03] step=375 loss=1.2406 lr=1.15e-04
+[18:40:09] deadline hit at step 382
+[18:40:11] final step=382 val_ppl=3.167 train_s=345.5
+[18:40:11] exported 57 records -> experiments/logs/w6/dense/model.bin (5.2 MB)
+[18:40:13] quantized eval (31 tensors): val_ppl_q=3.168
+[18:40:13] DONE val_ppl=3.167 val_ppl_q=3.168 steps=382

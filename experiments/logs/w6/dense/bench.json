@@ -1,0 +1,10 @@
+{
+  "decode_tps": 2991.20,
+  "prefill_ms_avg": 13.4,
+  "peak_rss_kb": 26136,
+  "gen_tokens": 1024,
+  "prompt_len": 1024,
+  "gen": 256,
+  "prompts": 4,
+  "tps_per_prompt": [2998.89, 2984.91, 2994.41, 2986.62]
+}
