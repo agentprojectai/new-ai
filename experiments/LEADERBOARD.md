@@ -218,3 +218,15 @@ function. Parity note: the w6 model also shows weight-dependent
 softmax-amplified act-quant drift (t=0 diff 0.001 → t=2 0.21, top1 flips at
 some n) — same accepted class as attroute/commonskip (decisions, buckets and
 iters verified identical both sides).
+
+### Wave 7 results (run 49623106168, all green)
+
+| idea | steps | tokens | ppl | ratio | @1.5M | r@1.5M | tps | RSS | sent | d2 | run4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| dense | 399 | 1.63M | 3.148 | 1.000 | 3.220 | 1.000 | 3813 | 26 MB | ✗ | .959 | 1 |
+| **haltwin (corrected)** | 668 | 2.74M | **2.845** | **0.904** | 3.077 | **0.956** | **9127** | 15 MB | **✓** | .966 | 1 |
+
+**CHAMPION CONFIRMED**: all gates pass (ppl ≤0.97 promote ✓, 9127 tok/s ✓,
+RSS 15 MB ✓, sentences ✓, d2 .966 ✓, run4 1 ✓, NLL 0.91× ✓) with train/eval/
+bench now sharing one function (n=70 parity MATCH with the window active).
+Packaged to best_model/ via collect run 49624664713.

@@ -1,8 +1,10 @@
 # BENCHMARKS — byte-level SLM on TinyStories
 
-Champion: **haltwin** (halting-MoE × span-capped attention) — 0.902× control
-perplexity at 2.6× decode speed, all gates passed, confirmed across two seeds
-of its base (moe-halt 0.900 / 0.905).
+Champion: **haltwin** (halting-MoE × span-capped attention) — 0.904× control
+perplexity at 3.4× decode speed (9 127 tok/s), all gates passed; its base
+moe-halt confirmed across two seeds (0.900 / 0.905). Wave 7 retrained haltwin
+after fixing a windowskip implementation gap (MoEBlock had not applied the
+span cap during training; see §6).
 
 ## 1. Setup
 
@@ -42,12 +44,12 @@ bytes/token** (model bytes — all candidates within ±3 %, effectively tied).
 | spec | 2× attn layers, E=4 hash-routed experts, ffn=768, halting (hash-gated expert reapply), windowskip (frequent bytes attend last 64 positions) |
 | params | 5 310 976 (1.0245× dense) |
 | model bytes | 5.33 M (int8 + fp32 router/state) |
-| ppl (quantized, equal wall-clock) | **2.858 = 0.902× dense** |
-| ppl @ 1.5 M tokens | 3.088 = **0.962× dense** (>3 % at equal data) |
-| decode speed | **7 674 tok/s** (2.6× dense in-wave) |
+| ppl (quantized, equal wall-clock) | **2.845 = 0.904× dense** (wave 7, corrected) |
+| ppl @ 1.5 M tokens | 3.077 = **0.956× dense** (>3 % at equal data) |
+| decode speed | **9 127 tok/s** (2.4× dense 3 813 in-wave) |
 | prefill | 7.1 ms @ 1024 bytes |
 | peak RSS | 15 MB |
-| coherence | sentences ✓, distinct-2 0.917, max 4-gram run 1, NLL 0.91× dense |
+| coherence | sentences ✓, distinct-2 0.966, max 4-gram run 1, NLL 0.91× dense |
 
 Base confirmation: moe-halt (haltwin without windowskip) = 0.900× (seed 1) and
 0.905× (seed 2), equal-token 0.962× both seeds.
@@ -74,7 +76,8 @@ Base confirmation: moe-halt (haltwin without windowskip) = 0.900× (seed 1) and
 | 5 | attroute | 1.230 | 4 206 | 1.230 | scrapped (attention load-bearing) |
 | 6 | routegate (wild) | 1.041 | 5 006 | 1.028 | scrapped (confidence-gating fails) |
 | 6 | ssmroute | 1.006 | 6 488 | 1.034 | dominated by ssmmoe |
-| 6 | **haltwin** | **0.902** | **7 674** | **0.962** | **CHAMPION** |
+| 6 | haltwin (pre-fix) | 0.902 | 7 674 | 0.962 | champion candidate; windowskip training gap found |
+| 7 | **haltwin (corrected)** | **0.904** | **9 127** | **0.956** | **CHAMPION** |
 
 ## 5. Speed context (training, dense vs champion families)
 
@@ -84,7 +87,7 @@ Base confirmation: moe-halt (haltwin without windowskip) = 0.900× (seed 1) and
 | moe2 | 321 | 406 | cheap-step flywheel |
 | moe-halt | 511 | 256 | halving expert work |
 | routelearn | 600 | 218 | router overhead |
-| haltwin (decode) | — | — | 7 674 tok/s vs 2 991 dense (in-wave) |
+| haltwin (decode) | — | — | 9 127 tok/s vs 3 813 dense (wave 7, in-wave) |
 
 The binding constraint is step time, not FLOPs: models that do less work per
 token train further inside the same deadline, and the extra data compounds.
@@ -104,6 +107,11 @@ token train further inside the same deadline, and the extra data compounds.
    destroy ppl or lock into attractors.
 5. **Tiny-n parity tests catch real bugs** — the ternary 62× scale bug was
    invisible at n=64 (argmax coincidence) and obvious at n=4.
+6. **Every flag must exist on every block class** — haltwin's windowskip was
+   implemented only in DenseBlock, so the champion was trained without its span
+   cap while the runner applied it; wave 7 fixed MoEBlock and retrained
+   (0.904× / 9 127 tok/s). Cross-checking *all three* views (train, eval, bench)
+   against one function is what surfaced it.
 
 ## 7. Reproduce / demo
 

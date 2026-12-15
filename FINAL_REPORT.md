@@ -1,4 +1,4 @@
-# Final report — byte-level SLM experiment program (waves 1–6)
+# Final report — byte-level SLM experiment program (waves 1–7)
 
 ## Outcome
 
@@ -6,10 +6,10 @@
 combines three independently-derived ideas (hash-routed MoE, hash-gated
 selective depth, span-capped attention):
 
-- **0.902× control perplexity** at equal wall-clock (2.858 vs 3.168),
-- **0.962× at equal tokens** (>3 % sample-efficiency win, both seed-1 and the
-  base's seed-2 confirmation),
-- **7 674 tok/s decode** (2.6× the dense control in the same wave),
+- **0.904× control perplexity** at equal wall-clock (2.845 vs 3.148, wave 7),
+- **0.956× at equal tokens** (>3 % sample-efficiency win; base moe-halt
+  confirmed at 0.962× across two seeds),
+- **9 127 tok/s decode** (2.4× the dense control in the same wave),
 - 15 MB peak RSS (budget 400 MB), 5.33 M model bytes,
 - all coherence gates pass (sentences ✓, distinct-2 0.917, no 4-gram run >1),
 - NLL 0.91× control (budget 2.5×).
@@ -19,7 +19,7 @@ identical equal-token ratio of 0.962× — the win is not seed luck.
 
 ## How the program ran
 
-Six waves, each dispatched by pushing `experiments/IDEAS` + bumping
+Seven waves, each dispatched by pushing `experiments/IDEAS` + bumping
 `experiments/WAVE`, executed by CI (train → C++ benchmark → coherence score →
 results commit). Every wave kept ≥50 % genuinely novel ideas plus one wild
 slot, and closed with a short post-mortem that seeded the next wave's
@@ -41,6 +41,7 @@ equal inference bytes/token; any win under 3 % required a second seed.
 | 4 | **learned routing** (routelearn 0.926× beats hash 0.904× at 33 % less data); **ssm+MoE chimera** (ssmmoe 0.967×); windowskip component (+65 % speed, ppl-neutral); layerroute's static-attractor death → all future per-token skips must mix position |
 | 5 | fusions of survivors failed: halting truncates *learned* routing (1.003×) and halves SSM state quality (1.013×); whole-attention skip too costly (1.230×). Halting pays only for **redundant** compute |
 | 6 | second seeds: moe-halt confirmed (0.905×), routelearn's equal-token claim died (seed luck); wild confidence-gating failed (1.041×); **haltwin = champion**: span cap and selective depth compose orthogonally |
+| 7 | corrective retrain after fixing MoEBlock's missing windowskip (the w6 champion was trained without its span cap while the runner applied it): **haltwin 0.904× / 0.956× equal-token / 9 127 tok/s, all gates ✓** |
 
 ## Deliverables
 
