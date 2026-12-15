@@ -1,0 +1,62 @@
+{
+  "idea": "mtp",
+  "params": 5381760,
+  "control_params": 5184000,
+  "params_ratio": 1.0381,
+  "steps_done": 378,
+  "tokens_trained": 1548288,
+  "train_time_s": 345.2,
+  "val_ppl": 3.2328,
+  "val_ppl_q": 3.2315,
+  "best_val_ppl": 3.2328,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 18.6604
+    },
+    {
+      "step": 100,
+      "ppl": 9.2668
+    },
+    {
+      "step": 150,
+      "ppl": 5.795
+    },
+    {
+      "step": 200,
+      "ppl": 4.3794
+    },
+    {
+      "step": 250,
+      "ppl": 3.7739
+    },
+    {
+      "step": 300,
+      "ppl": 3.4834
+    },
+    {
+      "step": 350,
+      "ppl": 3.3153
+    },
+    {
+      "step": 378,
+      "ppl": 3.2328
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 6,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 3
+  },
+  "model_bytes": 5403348,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}
