@@ -1,0 +1,20 @@
+[15:48:03] data: train=94371840B valid=16777216B (0.0s)
+[15:48:03] idea=halting params=5,187,072 control=5,184,000 ratio=1.0006
+[15:48:39] step=25 loss=3.7301 lr=1.50e-04
+[15:49:14] step=50 loss=2.7648 lr=3.00e-04
+[15:49:17] eval step=50 val_ppl=15.677
+[15:49:52] step=75 loss=2.3619 lr=2.99e-04
+[15:50:28] step=100 loss=2.0733 lr=2.94e-04
+[15:50:31] eval step=100 val_ppl=7.320
+[15:51:06] step=125 loss=1.7765 lr=2.87e-04
+[15:51:41] step=150 loss=1.5612 lr=2.77e-04
+[15:51:45] eval step=150 val_ppl=4.537
+[15:52:19] step=175 loss=1.4698 lr=2.65e-04
+[15:52:54] step=200 loss=1.4008 lr=2.51e-04
+[15:52:58] eval step=200 val_ppl=3.807
+[15:53:33] step=225 loss=1.3088 lr=2.34e-04
+[15:53:49] deadline hit at step 237
+[15:53:53] final step=237 val_ppl=3.477 train_s=345.2
+[15:53:53] exported 30 records -> experiments/logs/w2/halting/model.bin (5.2 MB)
+[15:53:57] quantized eval (16 tensors): val_ppl_q=3.478
+[15:53:57] DONE val_ppl=3.477 val_ppl_q=3.478 steps=237

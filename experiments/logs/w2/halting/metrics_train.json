@@ -1,0 +1,50 @@
+{
+  "idea": "halting",
+  "params": 5187072,
+  "control_params": 5184000,
+  "params_ratio": 1.0006,
+  "steps_done": 237,
+  "tokens_trained": 970752,
+  "train_time_s": 345.2,
+  "val_ppl": 3.4769,
+  "val_ppl_q": 3.4784,
+  "best_val_ppl": 3.4769,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 15.6768
+    },
+    {
+      "step": 100,
+      "ppl": 7.3204
+    },
+    {
+      "step": 150,
+      "ppl": 4.5375
+    },
+    {
+      "step": 200,
+      "ppl": 3.8074
+    },
+    {
+      "step": 237,
+      "ppl": 3.4769
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 3,
+    "d": 256,
+    "ffn": 1880,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5199183,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}

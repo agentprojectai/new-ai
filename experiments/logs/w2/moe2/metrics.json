@@ -1,0 +1,135 @@
+{
+  "idea": "moe2",
+  "params": 5310976,
+  "control_params": 5184000,
+  "params_ratio": 1.0245,
+  "steps_done": 990,
+  "tokens_trained": 4055040,
+  "train_time_s": 345.3,
+  "val_ppl": 2.8953,
+  "val_ppl_q": 2.8955,
+  "best_val_ppl": 2.8936,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 14.6169
+    },
+    {
+      "step": 100,
+      "ppl": 6.9438
+    },
+    {
+      "step": 150,
+      "ppl": 4.4809
+    },
+    {
+      "step": 200,
+      "ppl": 3.816
+    },
+    {
+      "step": 250,
+      "ppl": 3.4877
+    },
+    {
+      "step": 300,
+      "ppl": 3.3148
+    },
+    {
+      "step": 350,
+      "ppl": 3.1794
+    },
+    {
+      "step": 400,
+      "ppl": 3.0875
+    },
+    {
+      "step": 450,
+      "ppl": 3.0274
+    },
+    {
+      "step": 500,
+      "ppl": 2.9778
+    },
+    {
+      "step": 550,
+      "ppl": 2.9476
+    },
+    {
+      "step": 600,
+      "ppl": 2.9342
+    },
+    {
+      "step": 650,
+      "ppl": 2.9297
+    },
+    {
+      "step": 700,
+      "ppl": 2.9239
+    },
+    {
+      "step": 750,
+      "ppl": 2.9168
+    },
+    {
+      "step": 800,
+      "ppl": 2.911
+    },
+    {
+      "step": 850,
+      "ppl": 2.9072
+    },
+    {
+      "step": 900,
+      "ppl": 2.9012
+    },
+    {
+      "step": 950,
+      "ppl": 2.8936
+    },
+    {
+      "step": 990,
+      "ppl": 2.8953
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5320478,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 8675.99,
+    "prefill_ms_avg": 4.7,
+    "peak_rss_kb": 15500,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      8653.68,
+      8715.55,
+      8706.31,
+      8629.03
+    ]
+  },
+  "coherence": {
+    "n_samples": 4,
+    "distinct2_mean": 0.993,
+    "repeat4_max": 1,
+    "words_mean": 36.2,
+    "terminal_punct_ratio": 0.021,
+    "gate_repetition": true,
+    "gate_distinct2": true,
+    "gate_sentences": false
+  }
+}

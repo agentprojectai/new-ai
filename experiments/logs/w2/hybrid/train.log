@@ -1,0 +1,29 @@
+[15:48:05] data: train=94371840B valid=16777216B (0.0s)
+[15:48:05] idea=hybrid params=5,184,000 control=5,184,000 ratio=1.0000
+[15:48:27] step=25 loss=4.3912 lr=1.50e-04
+[15:48:48] step=50 loss=3.1645 lr=3.00e-04
+[15:48:50] eval step=50 val_ppl=23.702
+[15:49:11] step=75 loss=3.0834 lr=2.99e-04
+[15:49:32] step=100 loss=3.0564 lr=2.94e-04
+[15:49:34] eval step=100 val_ppl=22.070
+[15:49:55] step=125 loss=3.0703 lr=2.87e-04
+[15:50:16] step=150 loss=3.0482 lr=2.77e-04
+[15:50:18] eval step=150 val_ppl=21.896
+[15:50:39] step=175 loss=3.0763 lr=2.65e-04
+[15:51:00] step=200 loss=3.0963 lr=2.51e-04
+[15:51:02] eval step=200 val_ppl=21.249
+[15:51:23] step=225 loss=2.9826 lr=2.34e-04
+[15:51:44] step=250 loss=3.0143 lr=2.16e-04
+[15:51:46] eval step=250 val_ppl=20.512
+[15:52:07] step=275 loss=3.0006 lr=1.97e-04
+[15:52:28] step=300 loss=2.9929 lr=1.76e-04
+[15:52:30] eval step=300 val_ppl=20.134
+[15:52:51] step=325 loss=2.9840 lr=1.56e-04
+[15:53:11] step=350 loss=2.9834 lr=1.35e-04
+[15:53:14] eval step=350 val_ppl=19.865
+[15:53:34] step=375 loss=2.9973 lr=1.15e-04
+[15:53:52] deadline hit at step 396
+[15:53:54] final step=396 val_ppl=19.651 train_s=345.2
+[15:53:54] exported 53 records -> experiments/logs/w2/hybrid/model.bin (5.3 MB)
+[15:53:56] quantized eval (23 tensors): val_ppl_q=19.651
+[15:53:56] DONE val_ppl=19.651 val_ppl_q=19.651 steps=396

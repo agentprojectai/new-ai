@@ -1,0 +1,17 @@
+[15:48:05] data: train=94371840B valid=16777216B (0.0s)
+[15:48:05] idea=hybsm params=5,388,032 control=5,184,000 ratio=1.0394
+[15:48:49] step=25 loss=3.5753 lr=1.50e-04
+[15:49:32] step=50 loss=2.6774 lr=3.00e-04
+[15:49:35] eval step=50 val_ppl=13.909
+[15:50:18] step=75 loss=2.2844 lr=2.99e-04
+[15:51:01] step=100 loss=2.0613 lr=2.94e-04
+[15:51:04] eval step=100 val_ppl=7.431
+[15:51:47] step=125 loss=1.8707 lr=2.87e-04
+[15:52:30] step=150 loss=1.6743 lr=2.77e-04
+[15:52:33] eval step=150 val_ppl=5.318
+[15:53:16] step=175 loss=1.6061 lr=2.65e-04
+[15:53:52] deadline hit at step 196
+[15:53:55] final step=196 val_ppl=4.434 train_s=346.0
+[15:53:55] exported 96 records -> experiments/logs/w2/hybsm/model.bin (5.4 MB)
+[15:53:58] quantized eval (36 tensors): val_ppl_q=4.433
+[15:53:58] DONE val_ppl=4.434 val_ppl_q=4.433 steps=196

@@ -1,0 +1,62 @@
+{
+  "idea": "kvfree",
+  "params": 5119488,
+  "control_params": 5184000,
+  "params_ratio": 0.9876,
+  "steps_done": 352,
+  "tokens_trained": 1441792,
+  "train_time_s": 345.2,
+  "val_ppl": 4.2332,
+  "val_ppl_q": 4.2336,
+  "best_val_ppl": 4.2332,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 20.792
+    },
+    {
+      "step": 100,
+      "ppl": 10.9866
+    },
+    {
+      "step": 150,
+      "ppl": 8.1824
+    },
+    {
+      "step": 200,
+      "ppl": 6.3393
+    },
+    {
+      "step": 250,
+      "ppl": 5.2474
+    },
+    {
+      "step": 300,
+      "ppl": 4.5929
+    },
+    {
+      "step": 350,
+      "ppl": 4.2568
+    },
+    {
+      "step": 352,
+      "ppl": 4.2332
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 7,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5145477,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}

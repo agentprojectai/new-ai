@@ -1,0 +1,28 @@
+[15:48:08] data: train=94371840B valid=16777216B (0.0s)
+[15:48:08] idea=kvfree params=5,119,488 control=5,184,000 ratio=0.9876
+[15:48:33] step=25 loss=4.0272 lr=1.50e-04
+[15:48:56] step=50 loss=3.0492 lr=3.00e-04
+[15:48:59] eval step=50 val_ppl=20.792
+[15:49:22] step=75 loss=2.6249 lr=2.99e-04
+[15:49:45] step=100 loss=2.3978 lr=2.94e-04
+[15:49:48] eval step=100 val_ppl=10.987
+[15:50:12] step=125 loss=2.2990 lr=2.87e-04
+[15:50:35] step=150 loss=2.0851 lr=2.77e-04
+[15:50:37] eval step=150 val_ppl=8.182
+[15:51:01] step=175 loss=2.0001 lr=2.65e-04
+[15:51:24] step=200 loss=1.8791 lr=2.51e-04
+[15:51:26] eval step=200 val_ppl=6.339
+[15:51:50] step=225 loss=1.7394 lr=2.34e-04
+[15:52:13] step=250 loss=1.7041 lr=2.16e-04
+[15:52:15] eval step=250 val_ppl=5.247
+[15:52:39] step=275 loss=1.6810 lr=1.97e-04
+[15:53:02] step=300 loss=1.6140 lr=1.76e-04
+[15:53:04] eval step=300 val_ppl=4.593
+[15:53:27] step=325 loss=1.5730 lr=1.56e-04
+[15:53:51] step=350 loss=1.4711 lr=1.35e-04
+[15:53:53] eval step=350 val_ppl=4.257
+[15:53:55] deadline hit at step 352
+[15:53:57] final step=352 val_ppl=4.233 train_s=345.2
+[15:53:57] exported 66 records -> experiments/logs/w2/kvfree/model.bin (5.1 MB)
+[15:54:00] quantized eval (36 tensors): val_ppl_q=4.234
+[15:54:00] DONE val_ppl=4.233 val_ppl_q=4.234 steps=352
