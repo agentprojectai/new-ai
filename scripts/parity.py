@@ -6,6 +6,7 @@ token, so we expect high (not perfect) top-1 agreement.
 python scripts/parity.py --model M --prompts P --prompt-n 64 --top 5
 """
 import argparse
+import re
 import struct
 import subprocess
 import sys
@@ -43,9 +44,12 @@ def dequant_records(binpath):
     spec = SPECS[b["idea"]]
     model = SLM(spec)
     sd = model.state_dict()
+    orig_keys = set(sd.keys())
     by_name = {r[0]: r for r in b["recs"]}
     for name, dtype, dims, scale, data in b["recs"]:
-        key = name
+        # exporter writes moe experts as "blocks.N.eK.<part>.weight";
+        # the nn.Module param is "blocks.N.experts.K.<part>.weight"
+        key = re.sub(r"\.e(\d+)\.", r".experts.\1.", name)
         if dtype == 0:  # int8
             a = np.frombuffer(data, dtype=np.int8).reshape(dims).astype(np.float32) * scale
             sd[key] = torch.from_numpy(a.copy())
@@ -65,7 +69,17 @@ def dequant_records(binpath):
             key = name if name.endswith(".weight") or name in ("emb.weight",) else name + ".weight"
             if key == "emb.weight.weight":
                 key = "emb.weight"
+            key = re.sub(r"\.e(\d+)\.", r".experts.\1.", key)
             sd[key] = torch.from_numpy(vals.astype(np.float32))
+    # companion/buffer records that are not state_dict params:
+    #   *.alpha (ternary scale vectors), omega0 (non-persistent buffer),
+    #   head* (mtp heads are consumed by the C++ runner only; parity
+    #   compares dense next-token logits which never use them)
+    unexpected = {k for k in (set(sd.keys()) - orig_keys)
+                  if not (k.endswith(".alpha") or k.endswith("omega0")
+                          or k.startswith("head"))}
+    if unexpected:
+        raise AssertionError(f"records not matching any model param: {sorted(unexpected)[:6]}")
     model.load_state_dict(sd, strict=False)
     # omega0 is a non-persistent buffer: take from record if present
     for i, blk in enumerate(model.blocks):

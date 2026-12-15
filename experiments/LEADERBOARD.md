@@ -27,9 +27,15 @@ python overhead directly costs data (ssm); (4) int8 activation quantization in t
 C++ runner causes slow divergence from torch fp32 activations over long prompts
 (parity top1 matches to ~32 tokens; documented, affects samples not scores).
 
-## Wave 2 (planned)
-New distinct: moe2 (A8 hash-routed expert banks), halting (A6 ffn-recurrent,
-token-hash iterations), hybrid (A16 conv x4 + attn x2, ffn=992), hybsm
-(A4+attn chimera: 5 ssm + 2 attn), kvfree (A30 projection-free K/V attention,
-L=7). Mutations: ssm v2 (torch.jit scripted scan), mtp (anti-loop aux fix?).
-Carried control: dense.
+## Wave 2 (dispatched)
+Six slots: dense (control), moe2 (A8 hash-routed expert banks, L=2 shared
+attn + 4 experts), halting (A6 tied-ffn reapplied k=1+((hash32>>16)&1) times
+per token), hybrid (A16 conv x4 + attn x2, ffn=992), hybsm (A4+attn
+chimera: 5 ssm + 2 attn, ffn=768), kvfree (A30 q-only projection,
+K=V=post-LN1 hidden, L=7). New distinct = 5 (10 total across waves; wave-2
+novelty 5/6). Param gate measured: 0.9876–1.0394 of control. Dropped from
+the earlier plan: ssm v2 (wave-1 ssm scrapped — slow steps, ppl 1.5×;
+jit-scan mutation deferred to a later wave), mtp (near-miss +7.8% tps only
+with degenerate d2 heads — not a promotion candidate). All 10 archs pass
+local torch-vs-C++ top-1 parity (mtp @n≤32, known act-quant compounding
+beyond).

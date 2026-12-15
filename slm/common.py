@@ -1,15 +1,14 @@
 """Shared config, RoPE, data preparation, and model specifications.
 
-Every architecture in this repo is defined against the same d/head/ffn budget
-so parameter counts stay within +/-5% of the dense control (gate checked at
-train time in slm.train).
+Every architecture is defined against the same budget so parameter counts stay
+within +/-5% of the dense control (gate checked at train time in slm.train).
 """
 from __future__ import annotations
 
 import math
 import os
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 import torch
@@ -72,20 +71,44 @@ def sample_batch(data: np.ndarray, batch: int, seq: int, rng: np.random.Generato
 
 
 # --------------------------------------------------------------------------
+# Deterministic token-id hashing (must match runner/main.cpp exactly)
+# --------------------------------------------------------------------------
+def hash32(tok: torch.Tensor) -> torch.Tensor:
+    """uint32 multiply-hash of token ids, mirroring C++ (id * 2654435761u)."""
+    return ((tok.to(torch.int64) * 2654435761) & 0xFFFFFFFF)
+
+
+def hash_bucket(tok: torch.Tensor) -> torch.Tensor:
+    """Expert/route bucket in 0..3 (moe2)."""
+    return ((hash32(tok) >> 16) & 3).long()
+
+
+def hash_iters(tok: torch.Tensor) -> torch.Tensor:
+    """Halting iteration count in {1,2}."""
+    return 1 + ((hash32(tok) >> 16) & 1)
+
+
+# --------------------------------------------------------------------------
 # Architectures
 # --------------------------------------------------------------------------
 @dataclass
 class Spec:
     idea: str
-    kind: str  # dense | ssm | conv
-    L: int
+    kinds: tuple          # per-layer: "attn" | "ssm" | "conv"
     d: int
     ffn: int
     heads: int
     kv: int
-    K: int = 0          # conv window (kind == conv)
-    mtp_k: int = 0      # multi-token heads (idea == mtp)
+    K: int = 0            # conv window (kind == "conv")
+    mtp_k: int = 0        # multi-token heads (idea == "mtp")
     ternary: bool = False
+    kvfree: bool = False  # A30: attention with projection-free K/V (= ln1(x))
+    moe_e: int = 0        # A8: >0 -> hash-routed expert FFNs (shared attention)
+    halting: bool = False # A6: FFN re-applied 1-2x per token by id hash
+
+    @property
+    def L(self) -> int:
+        return len(self.kinds)
 
     @property
     def dh(self) -> int:
@@ -98,28 +121,38 @@ class Spec:
 
 
 SPECS: dict[str, Spec] = {
-    # dense control: L=6, d=256, m=3 -> ~5.18M params (incl. tied emb); full MHA (kv=heads)
-    "dense": Spec("dense", "dense", L=6, d=256, ffn=768, heads=4, kv=4),
-    # A1 ternary: same graph, weights fake-quantized to {+1,0,-1} in forward
-    "ternary": Spec("ternary", "dense", L=6, d=256, ffn=768, heads=4, kv=4, ternary=True),
-    # A4 oscillatory SSM: no attention, fp32 oscillator state, L=7
-    "ssm": Spec("ssm", "ssm", L=7, d=256, ffn=768, heads=0, kv=0),
-    # A7 temporal circulant (causal depthwise conv) mixer: L=9, K=16
-    "conv": Spec("conv", "conv", L=9, d=256, ffn=768, heads=0, kv=0, K=16),
+    # control: L=6, d=256, ffn=768 -> 5,184,000 params (incl. tied emb); full MHA
+    "dense": Spec("dense", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4),
+    # A1 ternary: same graph, all linears fake-quantized to {+1,0,-1}
+    "ternary": Spec("ternary", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4, ternary=True),
+    # A4 oscillatory SSM (wave-2: scripted scan)
+    "ssm": Spec("ssm", ("ssm",) * 7, d=256, ffn=768, heads=0, kv=0),
+    # A7 temporal circulant mixer
+    "conv": Spec("conv", ("conv",) * 9, d=256, ffn=768, heads=0, kv=0, K=16),
     # A10 multi-token-prediction: dense trunk + k=3 heads (+3.8% params)
-    "mtp": Spec("mtp", "dense", L=6, d=256, ffn=768, heads=4, kv=4, mtp_k=3),
+    "mtp": Spec("mtp", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4, mtp_k=3),
+    # A16 hybrid: 4 conv + 2 attention layers, ffn=992 -> exactly 5,184,000
+    "hybrid": Spec("hybrid", ("conv",) * 4 + ("attn",) * 2, d=256, ffn=992, heads=4, kv=4, K=16),
+    # chimera: 5 oscillatory-SSM + 2 attention layers -> 5,390,592 (+4.0%)
+    "hybsm": Spec("hybsm", ("ssm",) * 5 + ("attn",) * 2, d=256, ffn=768, heads=4, kv=4),
+    # A30 kvfree: projection-free K/V attention, L=7 -> 5,119,488 (-1.3%)
+    "kvfree": Spec("kvfree", ("attn",) * 7, d=256, ffn=768, heads=4, kv=4, kvfree=True),
+    # A6 halting: 3 unique attn blocks, ffn=1880, per-token 1-2x FFN recurrence
+    "halting": Spec("halting", ("attn",) * 3, d=256, ffn=1880, heads=4, kv=4, halting=True),
+    # A8 moe2: 2 attn layers + 4 hash-routed ffn experts each -> 5,308,928 (+2.4%)
+    "moe2": Spec("moe2", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4, moe_e=4),
 }
 
 
 # --------------------------------------------------------------------------
-# Building blocks (shared by torch models)
+# Building blocks
 # --------------------------------------------------------------------------
 def rope(x: torch.Tensor, pos: torch.Tensor, base: float = 10000.0) -> torch.Tensor:
     """Interleaved-pair RoPE. x: [B, H, T, dh]; pos: [T]. Matches runner/main.cpp."""
     B, H, T, dh = x.shape
     half = dh // 2
-    inv = base ** (-2.0 * torch.arange(0, dh, 2, dtype=torch.float32, device=x.device) / dh)  # [half]
-    ang = pos.to(torch.float32)[:, None] * inv[None, :]  # [T, half]
+    inv = base ** (-2.0 * torch.arange(0, dh, 2, dtype=torch.float32, device=x.device) / dh)
+    ang = pos.to(torch.float32)[:, None] * inv[None, :]
     c, s = torch.cos(ang), torch.sin(ang)
     x2 = x.reshape(B, H, T, half, 2)
     o0 = x2[..., 0] * c - x2[..., 1] * s
@@ -139,12 +172,10 @@ def init_linear(m: nn.Module):
         nn.init.zeros_(m.bias)
 
 
-def attention(q, k, v, mask_causal: bool = True):
-    """q,k,v: [B, H, T, dh] (k,v already GQA-expanded). Returns [B, H, T, dh]."""
+def attention(q, k, v):
+    """q,k,v: [B, H, T, dh]. Causal softmax attention."""
     B, H, T, dh = q.shape
-    att = (q @ k.transpose(-2, -1)) / math.sqrt(dh)  # [B,H,T,T]
-    if mask_causal:
-        m = torch.full((T, T), float("-inf"), device=q.device).triu(1)
-        att = att + m
-    att = att.softmax(dim=-1)
-    return att @ v
+    att = (q @ k.transpose(-2, -1)) / math.sqrt(dh)
+    m = torch.full((T, T), float("-inf"), device=q.device).triu(1)
+    att = att + m
+    return att.softmax(dim=-1) @ v

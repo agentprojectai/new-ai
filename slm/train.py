@@ -16,7 +16,7 @@ import torch
 
 from .common import SPECS, VOCAB, prepare_data, sample_batch
 from .export import export_model, quantize_inplace_i8
-from .models import SLM, dense_param_count
+from .models import SLM, param_count
 
 
 def lr_at(step: int, warm: int, total: int, base: float = 3e-4, floor: float = 1e-5) -> float:
@@ -79,7 +79,7 @@ def main():
     spec = SPECS[args.idea]
     model = SLM(spec)
     P = sum(p.numel() for p in model.parameters())
-    ctrl = dense_param_count(SPECS["dense"])
+    ctrl = param_count(SPECS["dense"])
     ratio = P / ctrl
     log(f"idea={args.idea} params={P:,} control={ctrl:,} ratio={ratio:.4f}")
     if abs(ratio - 1.0) > 0.05:

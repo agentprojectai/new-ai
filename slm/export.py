@@ -26,7 +26,6 @@ def _q_i8(w: np.ndarray):
 
 
 def _pack_ternary(codes: np.ndarray) -> np.ndarray:
-    """codes [out,in] in {0,1,2}; pack 4 per byte (in must be %4==0)."""
     assert codes.shape[-1] % 4 == 0, codes.shape
     c = codes.reshape(-1, 4).astype(np.uint32)
     b = (c[:, 0] | (c[:, 1] << 2) | (c[:, 2] << 4) | (c[:, 3] << 6)).astype(np.uint8)
@@ -36,7 +35,7 @@ def _pack_ternary(codes: np.ndarray) -> np.ndarray:
 class BinWriter:
     def __init__(self, spec: Spec):
         self.spec = spec
-        self.records: list[tuple] = []  # (name, dtype, dims, scale, bytes)
+        self.records: list[tuple] = []
 
     def add_i8(self, name: str, t: torch.Tensor):
         w = t.detach().cpu().numpy().astype(np.float32)
@@ -79,41 +78,60 @@ class BinWriter:
                 f.write(data)
 
 
+def _add_attn(w: BinWriter, spec: Spec, model, i: int, sd):
+    p = f"blocks.{i}."
+    w.add_f32(p + "ln1.weight", sd[p + "ln1.weight"])
+    w.add_f32(p + "ln1.bias", sd[p + "ln1.bias"])
+    if spec.kvfree:
+        if spec.ternary:
+            w.add_ternary(p + "q", model.blocks[i].q)
+        else:
+            w.add_i8(p + "q.weight", sd[p + "q.weight"])
+    else:
+        if spec.ternary:
+            w.add_ternary(p + "qkv", model.blocks[i].qkv)
+        else:
+            w.add_i8(p + "qkv.weight", sd[p + "qkv.weight"])
+    if spec.ternary:
+        w.add_ternary(p + "attn_o", model.blocks[i].attn_o)
+    else:
+        w.add_i8(p + "attn_o.weight", sd[p + "attn_o.weight"])
+
+
+def _add_ffn(w: BinWriter, spec: Spec, model, i: int, sd, prefix: str, module):
+    p = prefix
+    for part in ("gate", "up", "down"):
+        if spec.ternary:
+            w.add_ternary(p + part, getattr(module, part))
+        else:
+            w.add_i8(p + part + ".weight", sd[p + part + ".weight"])
+
+
 def export_model(model, path: str):
     """Export in the canonical tensor order expected by runner/main.cpp."""
     spec: Spec = model.spec
     w = BinWriter(spec)
     sd = model.state_dict()
 
-    if spec.kind in ("dense",):
-        w.add_i8("emb.weight", sd["emb.weight"])
-        for i in range(spec.L):
-            p = f"blocks.{i}."
-            w.add_f32(p + "ln1.weight", sd[p + "ln1.weight"])
-            w.add_f32(p + "ln1.bias", sd[p + "ln1.bias"])
-            if spec.ternary:
-                w.add_ternary(p + "qkv", model.blocks[i].qkv)
-                w.add_ternary(p + "attn_o", model.blocks[i].attn_o)
+    w.add_i8("emb.weight", sd["emb.weight"])
+    for i, kind in enumerate(spec.kinds):
+        p = f"blocks.{i}."
+        if kind == "attn":
+            blk = model.blocks[i]
+            if spec.moe_e:
+                _add_attn(w, spec, model, i, sd)
+                w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
+                w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
+                for e in range(spec.moe_e):
+                    for part in ("gate", "up", "down"):
+                        w.add_i8(p + f"e{e}.{part}.weight",
+                                 sd[p + f"experts.{e}.{part}.weight"])
             else:
-                w.add_i8(p + "qkv.weight", sd[p + "qkv.weight"])
-                w.add_i8(p + "attn_o.weight", sd[p + "attn_o.weight"])
-            w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
-            w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
-            for part in ("gate", "up", "down"):
-                if spec.ternary:
-                    w.add_ternary(p + f"ffn.{part}", getattr(model.blocks[i].ffn, part))
-                else:
-                    w.add_i8(p + f"ffn.{part}.weight", sd[p + f"ffn.{part}.weight"])
-        w.add_f32("ln_f.weight", sd["ln_f.weight"])
-        w.add_f32("ln_f.bias", sd["ln_f.bias"])
-        for j in range(spec.mtp_k):
-            w.add_i8(f"head{j}.fc1", sd[f"heads_mtp.{j}.0.weight"])
-            w.add_i8(f"head{j}.fc2", sd[f"heads_mtp.{j}.2.weight"])
-
-    elif spec.kind == "ssm":
-        w.add_i8("emb.weight", sd["emb.weight"])
-        for i in range(spec.L):
-            p = f"blocks.{i}."
+                _add_attn(w, spec, model, i, sd)
+                w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
+                w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
+                _add_ffn(w, spec, model, i, sd, p + "ffn.", blk.ffn)
+        elif kind == "ssm":
             w.add_f32(p + "ln1.weight", sd[p + "ln1.weight"])
             w.add_f32(p + "ln1.bias", sd[p + "ln1.bias"])
             w.add_i8(p + "w_u.weight", sd[p + "w_u.weight"])
@@ -123,26 +141,22 @@ def export_model(model, path: str):
             w.add_i8(p + "w_o.weight", sd[p + "w_o.weight"])
             w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
             w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
-            for part in ("gate", "up", "down"):
-                w.add_i8(p + f"ffn.{part}.weight", sd[p + f"ffn.{part}.weight"])
-        w.add_f32("ln_f.weight", sd["ln_f.weight"])
-        w.add_f32("ln_f.bias", sd["ln_f.bias"])
-
-    elif spec.kind == "conv":
-        w.add_i8("emb.weight", sd["emb.weight"])
-        for i in range(spec.L):
-            p = f"blocks.{i}."
+            _add_ffn(w, spec, model, i, sd, p + "ffn.", model.blocks[i].ffn)
+        elif kind == "conv":
             w.add_f32(p + "ln1.weight", sd[p + "ln1.weight"])
             w.add_f32(p + "ln1.bias", sd[p + "ln1.bias"])
-            w.add_f32(p + "a", sd[p + "a"])  # [K,d] fp32
+            w.add_f32(p + "a", sd[p + "a"])
             w.add_f32(p + "ln2.weight", sd[p + "ln2.weight"])
             w.add_f32(p + "ln2.bias", sd[p + "ln2.bias"])
-            for part in ("gate", "up", "down"):
-                w.add_i8(p + f"ffn.{part}.weight", sd[p + f"ffn.{part}.weight"])
-        w.add_f32("ln_f.weight", sd["ln_f.weight"])
-        w.add_f32("ln_f.bias", sd["ln_f.bias"])
-    else:
-        raise ValueError(spec.kind)
+            _add_ffn(w, spec, model, i, sd, p + "ffn.", model.blocks[i].ffn)
+        else:
+            raise ValueError(kind)
+
+    w.add_f32("ln_f.weight", sd["ln_f.weight"])
+    w.add_f32("ln_f.bias", sd["ln_f.bias"])
+    for j in range(spec.mtp_k):
+        w.add_i8(f"head{j}.fc1", sd[f"heads_mtp.{j}.0.weight"])
+        w.add_i8(f"head{j}.fc2", sd[f"heads_mtp.{j}.2.weight"])
 
     w.write(path)
     return len(w.records)

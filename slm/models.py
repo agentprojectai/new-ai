@@ -1,14 +1,9 @@
-"""All wave-1 architectures: dense control, ternary (A1), oscillatory SSM (A4),
-temporal circulant conv (A7), multi-token-prediction (A10).
+"""All architectures: dense control, ternary (A1), oscillatory SSM (A4),
+temporal circulant conv (A7), multi-token-prediction (A10), hybrid conv+attn
+(A16), ssm+attn chimera, kvfree attention (A30), halting FFN-recurrence (A6),
+hash-routed expert FFNs (A8).
 
-Contract for every model:
-    forward(ids [B,T]) -> dict(
-        main_loss: scalar CE (next-token, tied head),
-        aux_loss:  scalar (0 for most ideas),
-        nll_sum:   scalar sum of token NLLs (for ppl),
-        n_tokens:  int,
-    )
-Training minimizes main_loss + aux_loss. Eval ppl uses main_loss only.
+Contract: forward(ids [B,T]) -> dict(main_loss, aux_loss, nll_sum, n_tokens).
 """
 from __future__ import annotations
 
@@ -22,13 +17,14 @@ from .common import (
     LN,
     Spec,
     attention,
+    hash_bucket,
+    hash_iters,
     init_linear,
     rope,
 )
 
 
 def _ce(logits: torch.Tensor, targets: torch.Tensor):
-    """logits [B,T,V], targets [B,T] -> (nll_sum, n_tokens)."""
     return F.cross_entropy(
         logits.reshape(-1, logits.shape[-1]).float(),
         targets.reshape(-1),
@@ -48,11 +44,10 @@ class TernaryLinear(nn.Module):
         w = self.weight
         alpha = w.abs().mean(dim=1, keepdim=True).clamp_min(1e-8)
         w_q = (w / alpha).round().clamp_(-1, 1)
-        w_st = w + (w_q - w).detach()  # forward = ternary, backward = identity
+        w_st = w + (w_q - w).detach()
         return F.linear(x, w_st)
 
     def ternary_weights(self):
-        """Export path: returns (alpha [out], codes [out,in] in {0,1,2})."""
         w = self.weight.detach()
         alpha = w.abs().mean(dim=1).clamp_min(1e-8)
         q = (w / alpha[:, None]).round().clamp_(-1, 1)
@@ -78,41 +73,130 @@ class SwiGLU(nn.Module):
 
 
 class DenseBlock(nn.Module):
+    """Attention block; supports kvfree (A30) and halting (A6) variants."""
+
     def __init__(self, spec: Spec):
         super().__init__()
         d = spec.d
+        self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
+        self.kvfree = spec.kvfree
+        self.halting = spec.halting
+        self.ln1 = LN(d)
+        if spec.kvfree:
+            self.q = _linear(d, d, spec.ternary)
+        else:
+            self.qkv = _linear(d, 3 * d, spec.ternary)
+        self.attn_o = _linear(d, d, spec.ternary)
+        self.ln2 = LN(d)
+        self.ffn = SwiGLU(d, spec.ffn, spec.ternary)
+
+    def attn(self, h, pos):
+        B, T, d = h.shape
+        H, dh = self.heads, self.dh
+        x = self.ln1(h)
+        if self.kvfree:
+            q = self.q(x).view(B, T, H, dh).transpose(1, 2)
+            k = x.view(B, T, H, dh).transpose(1, 2)
+            v = k
+        else:
+            qkv = self.qkv(x).view(B, T, 3, H, dh)
+            q = qkv[:, :, 0].transpose(1, 2)
+            k = qkv[:, :, 1].transpose(1, 2)
+            v = qkv[:, :, 2].transpose(1, 2)
+        q, k = rope(q, pos), rope(k, pos)
+        if not self.kvfree and self.kv != H:
+            k = k.repeat_interleave(H // self.kv, dim=1)
+            v = v.repeat_interleave(H // self.kv, dim=1)
+        y = attention(q, k, v).transpose(1, 2).reshape(B, T, d)
+        return h + self.attn_o(y)
+
+    def ffn_once(self, h):
+        return h + self.ffn(self.ln2(h))
+
+    def forward(self, h, pos, tok_ids=None):
+        h = self.attn(h, pos)
+        if self.halting and tok_ids is not None:
+            h1 = self.ffn_once(h)
+            h2 = self.ffn_once(h1)
+            k = hash_iters(tok_ids).unsqueeze(-1)  # [B,T,1]
+            h = torch.where(k == 2, h2, h1)
+        else:
+            h = self.ffn_once(h)
+        return h
+
+
+class MoEBlock(nn.Module):
+    """A8: shared attention + token-id-hash-routed expert FFNs."""
+
+    def __init__(self, spec: Spec):
+        super().__init__()
+        d = spec.d
+        self.heads, self.kv, self.dh = spec.heads, spec.kv, spec.dh
+        self.E = spec.moe_e
         self.ln1 = LN(d)
         self.qkv = _linear(d, 3 * d, spec.ternary)
         self.attn_o = _linear(d, d, spec.ternary)
         self.ln2 = LN(d)
-        self.ffn = SwiGLU(spec.d, spec.ffn, spec.ternary)
+        self.experts = nn.ModuleList(
+            [SwiGLU(d, spec.ffn, spec.ternary) for _ in range(self.E)]
+        )
 
-    def forward(self, h, pos):
+    def forward(self, h, pos, tok_ids=None):
         B, T, d = h.shape
+        H, dh = self.heads, self.dh
         x = self.ln1(h)
-        qkv = self.qkv(x).view(B, T, 3, self.heads, self.dh)
-        q = qkv[:, :, 0].transpose(1, 2)  # [B,H,T,dh]
-        k = qkv[:, :, 1].transpose(1, 2)
+        qkv = self.qkv(x).view(B, T, 3, H, dh)
+        q = rope(qkv[:, :, 0].transpose(1, 2), pos)
+        k = rope(qkv[:, :, 1].transpose(1, 2), pos)
         v = qkv[:, :, 2].transpose(1, 2)
-        q, k = rope(q, pos), rope(k, pos)
-        k = k.repeat_interleave(self.heads // self.kv, dim=1)
-        v = v.repeat_interleave(self.heads // self.kv, dim=1)
         y = attention(q, k, v).transpose(1, 2).reshape(B, T, d)
         h = h + self.attn_o(y)
-        h = h + self.ffn(self.ln2(h))
-        return h
+        xe = self.ln2(h)
+        if tok_ids is None:
+            raise ValueError("moe block requires token ids for routing")
+        b = hash_bucket(tok_ids)  # [B,T]
+        out = torch.zeros_like(xe)
+        for e in range(self.E):
+            m = b == e
+            if bool(m.any()):
+                out[m] = self.experts[e](xe[m])
+        return h + out
+
+
+@torch.jit.script
+def _osc_scan(delta: torch.Tensor, gain: torch.Tensor, u: torch.Tensor,
+              omega: torch.Tensor, bd: torch.Tensor) -> torch.Tensor:
+    """Scripted oscillatory recurrence. delta/gain/u: [B,T,d]; y: [B,T,d]."""
+    B, T, d = delta.shape
+    half = d // 2
+    z_re = torch.zeros(B, half, dtype=delta.dtype, device=delta.device)
+    z_im = torch.zeros(B, half, dtype=delta.dtype, device=delta.device)
+    out = torch.empty(T, B, d, dtype=delta.dtype, device=delta.device)
+    for t in range(T):
+        dp = delta[:, t].view(B, half, 2).mean(dim=-1)
+        th = dp * omega
+        c = torch.cos(th)
+        s = torch.sin(th)
+        rn = c * z_re - s * z_im
+        imn = s * z_re + c * z_im
+        g = gain[:, t]
+        ut = u[:, t]
+        z_re = g[:, :half] * rn + bd[:half] * ut[:, :half]
+        z_im = g[:, half:] * imn + bd[half:] * ut[:, half:]
+        out[t] = torch.tanh(torch.cat([z_re, z_im], dim=-1))
+    return out.transpose(0, 1)
 
 
 class SSMBlock(nn.Module):
-    """A4: input-modulated oscillatory rotation state-space block (no attention)."""
+    """A4: input-modulated oscillatory rotation state-space block."""
 
     def __init__(self, spec: Spec):
         super().__init__()
         d, half = spec.d, spec.d // 2
         self.half = half
         self.ln1 = LN(d)
-        self.w_u = _linear(d, d, False)
-        self.w_o = _linear(d, d, False)
+        self.w_u = nn.Linear(d, d, bias=False)
+        self.w_o = nn.Linear(d, d, bias=False)
         self.a_d = nn.Parameter(torch.zeros(d))
         self.b_d = nn.Parameter(torch.zeros(d))
         self.a_g = nn.Parameter(torch.zeros(d))
@@ -121,39 +205,17 @@ class SSMBlock(nn.Module):
         omega = torch.exp(torch.linspace(math.log(0.01), math.log(0.9), half))
         self.register_buffer("omega0", omega, persistent=False)
         self.ln2 = LN(d)
-        self.ffn = SwiGLU(spec.d, spec.ffn, spec.ternary)
+        self.ffn = SwiGLU(d, spec.ffn, False)
 
-    def forward(self, h):
-        B, T, d = h.shape
-        half = self.half
+    def forward(self, h, pos=None, tok_ids=None):
         x = self.ln1(h)
         u = self.w_u(x)
         delta = torch.sigmoid(self.a_d * x + self.b_d)
         gain = torch.sigmoid(self.a_g * x + self.b_g)
-        theta = self._theta(delta)  # [B,T,half]
-        z_re = h.new_zeros(B, half)
-        z_im = h.new_zeros(B, half)
-        ys = []
-        for t in range(T):
-            c = torch.cos(theta[:, t])
-            s = torch.sin(theta[:, t])
-            re_n = c * z_re - s * z_im
-            im_n = s * z_re + c * z_im
-            g = gain[:, t]
-            ut = u[:, t]
-            z_re = g[:, :half] * re_n + self.bd[:half] * ut[:, :half]
-            z_im = g[:, half:] * im_n + self.bd[half:] * ut[:, half:]
-            ys.append(torch.tanh(torch.cat([z_re, z_im], dim=-1)))
-        r = torch.stack(ys, dim=1)  # [B,T,d]
-        h = h + self.w_o(r)
+        y = _osc_scan(delta, gain, u, self.omega0, self.bd)
+        h = h + self.w_o(y)
         h = h + self.ffn(self.ln2(h))
         return h
-
-    def _theta(self, delta):
-        B, T, d = delta.shape
-        half = self.half
-        dp = delta.view(B, T, half, 2).mean(-1)  # pair-mean modulation
-        return dp * self.omega0  # broadcasting [B,T,half] * [half]
 
 
 class ConvBlock(nn.Module):
@@ -166,30 +228,22 @@ class ConvBlock(nn.Module):
         self.ln1 = LN(d)
         a = torch.zeros(K, d)
         a[0] = 1.0
-        self.a = nn.Parameter(a)  # lag 0 = identity at init
+        self.a = nn.Parameter(a)
         self.ln2 = LN(d)
-        self.ffn = SwiGLU(spec.d, spec.ffn, spec.ternary)
+        self.ffn = SwiGLU(d, spec.ffn, False)
 
-    def forward(self, h, pos=None):
-        x = self.ln1(h).transpose(1, 2)  # [B,d,T]
-        x = F.pad(x, (self.K - 1, 0))  # causal left pad
-        w = self.a.transpose(0, 1).reshape(self.a.shape[1], 1, self.K)  # [d,1,K]
-        y = F.conv1d(x, w, groups=x.shape[1]).transpose(1, 2)  # [B,T,d]
+    def forward(self, h, pos=None, tok_ids=None):
+        x = self.ln1(h).transpose(1, 2)
+        x = F.pad(x, (self.K - 1, 0))
+        w = self.a.transpose(0, 1).reshape(self.a.shape[1], 1, self.K)
+        y = F.conv1d(x, w, groups=x.shape[1]).transpose(1, 2)
         h = h + y
         h = h + self.ffn(self.ln2(h))
         return h
 
 
-class SLMMeta(type):
-    """Counts parameters of the dense control for the +/-5% gate."""
-
-
-def dense_param_count(spec: Spec) -> int:
-    """Analytic count of the dense control (no allocation of the full model)."""
-    d, f, V = spec.d, spec.ffn, spec.V
-    per_layer = 4 * d + 4 * d * d + 3 * d * f  # ln1+ln2, qkv+o, swiglu ffn
-    total = V * d + spec.L * per_layer + 2 * d  # emb (tied) + layers + ln_f
-    return total
+def param_count(spec: Spec) -> int:
+    return sum(p.numel() for p in SLM(spec).parameters())
 
 
 class SLM(nn.Module):
@@ -198,16 +252,17 @@ class SLM(nn.Module):
         self.spec = spec
         self.emb = nn.Embedding(spec.V, spec.d)
         nn.init.normal_(self.emb.weight, mean=0.0, std=0.02)
-        if spec.kind == "dense":
-            self.blocks = nn.ModuleList([DenseBlock(spec) for _ in range(spec.L)])
-            for b in self.blocks:
-                b.heads, b.kv, b.dh = spec.heads, spec.kv, spec.dh
-        elif spec.kind == "ssm":
-            self.blocks = nn.ModuleList([SSMBlock(spec) for _ in range(spec.L)])
-        elif spec.kind == "conv":
-            self.blocks = nn.ModuleList([ConvBlock(spec) for _ in range(spec.L)])
-        else:
-            raise ValueError(spec.kind)
+        blocks = []
+        for kind in spec.kinds:
+            if kind == "attn":
+                blocks.append(MoEBlock(spec) if spec.moe_e else DenseBlock(spec))
+            elif kind == "ssm":
+                blocks.append(SSMBlock(spec))
+            elif kind == "conv":
+                blocks.append(ConvBlock(spec))
+            else:
+                raise ValueError(kind)
+        self.blocks = nn.ModuleList(blocks)
         self.ln_f = LN(spec.d)
         if spec.mtp_k:
             h2 = spec.d // 2
@@ -222,15 +277,12 @@ class SLM(nn.Module):
         pos = torch.arange(T, device=ids.device)
         h = self.emb(ids)
         for blk in self.blocks:
-            if isinstance(blk, SSMBlock):
-                h = blk(h)
-            else:
-                h = blk(h, pos)
+            h = blk(h, pos, ids)
         return self.ln_f(h)
 
     def forward(self, ids: torch.Tensor, targets: torch.Tensor):
         h = self.hidden(ids)
-        logits = h @ self.emb.weight.t().float()  # tied head
+        logits = h @ self.emb.weight.t().float()
         n = targets.numel()
         nll = _ce(logits, targets)
         aux_sum = logits.new_zeros(())
@@ -241,7 +293,7 @@ class SLM(nn.Module):
                 aux_sum = aux_sum + _ce(lj, targets[:, j:]) * 0.2
         return {
             "main_loss": nll / n,
-            "aux_loss": aux_sum / n,  # per-token scale, same units as main
+            "aux_loss": aux_sum / n,
             "nll_sum": nll,
             "n_tokens": n,
         }

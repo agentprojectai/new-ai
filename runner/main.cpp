@@ -190,6 +190,7 @@ struct Tensor {
 };
 
 struct Model {
+    std::string idea;
     int L = 0, d = 0, heads = 0, kv = 0, ffn = 0, V = 0, K = 0, mtp_k = 0;
     std::vector<Tensor> ts;
     std::map<std::string, size_t> ix;
@@ -207,10 +208,11 @@ static Model load_model(const std::string& path) {
     auto rd = [&](void* p, size_t n) { f.read((char*)p, n); };
     uint32_t magic = 0; rd(&magic, 4);
     if (magic != 0x314D4C53) { fprintf(stderr, "bad magic\n"); exit(1); }
-    char idea[16]; rd(idea, 16);
+    char idea_buf[16]; rd(idea_buf, 16);
     uint32_t hdr[9];
     rd(hdr, 9 * 4);
     Model m;
+    m.idea = std::string(idea_buf).c_str();
     m.L = hdr[0]; m.d = hdr[1]; m.heads = hdr[2]; m.kv = hdr[3]; m.ffn = hdr[4];
     m.V = hdr[5]; m.K = hdr[6]; m.mtp_k = hdr[7];
     uint32_t n_tensors = hdr[8];
@@ -235,47 +237,66 @@ static Model load_model(const std::string& path) {
 }
 
 // ------------------------------ runner -------------------------------------
+enum { T_ATTN = 0, T_SSM = 1, T_CONV = 2 };
+
 struct LPar {
     const float *ln1w = nullptr, *ln1b = nullptr, *ln2w = nullptr, *ln2b = nullptr;
+    int type = T_ATTN;
+    bool kvfree = false, halting = false;
+    int moe_e = 0;
+    // dense attn
     const int8_t *qkv = nullptr, *o_w = nullptr;
     float qkv_s = 0.f, o_s = 0.f;
     const uint8_t *qkv_t = nullptr; const float *qkv_a = nullptr;
     const uint8_t *o_t = nullptr;   const float *o_a = nullptr;
+    // kvfree: q projection only
+    const int8_t *q_only = nullptr; float q_only_s = 0.f;
+    const uint8_t *q_only_t = nullptr; const float *q_only_a = nullptr;
+    // shared ffn
     const int8_t *fg = nullptr, *fu = nullptr, *fd = nullptr;
     float sg = 0.f, su = 0.f, sd = 0.f;
     const uint8_t *fg_t = nullptr, *fu_t = nullptr, *fd_t = nullptr;
     const float *fg_a = nullptr, *fu_a = nullptr, *fd_a = nullptr;
+    // moe experts (max 4)
+    const int8_t *eg[4] = {nullptr, nullptr, nullptr, nullptr};
+    const int8_t *eu[4] = {nullptr, nullptr, nullptr, nullptr};
+    const int8_t *ed[4] = {nullptr, nullptr, nullptr, nullptr};
+    float esg[4] = {0, 0, 0, 0}, esu[4] = {0, 0, 0, 0}, esd[4] = {0, 0, 0, 0};
+    // ssm
     const int8_t *wu = nullptr, *wo = nullptr; float swu = 0.f, swo = 0.f;
     const float *a_d = nullptr, *b_d = nullptr, *a_g = nullptr, *b_g = nullptr,
                 *bd = nullptr, *omega = nullptr;
+    // conv
     const float *ca = nullptr;
 };
 
 struct Runner {
     const Model& m;
-    int Tmax, half, dh, r;  // r = heads/kv expansion ratio (1 for MHA)
+    int Tmax, half, dh, r;
     std::vector<LPar> lp;
     const int8_t* emb = nullptr; float emb_s = 0.f;
     const float *lnfw = nullptr, *lnfb = nullptr;
     std::vector<const int8_t*> h1, h2p;
     std::vector<float> h1s, h2s;
-    std::vector<float> ck, cv;      // [L][Tmax][kv][dh]
-    std::vector<float> sre, sim;    // [L][half]
-    std::vector<float> ring;        // [L][K][d]
-    // single-token workspaces
+    std::vector<float> ck, cv;
+    std::vector<float> sre, sim;
+    std::vector<float> ring;
     std::vector<float> h, x, x2, qkv_v, att, f1, f2, hf, logits;
     std::vector<int8_t> xq, xq2;
-    // batch workspaces (M<=4)
-    std::vector<float> Xb, Yb, sxb;     // Xb [M][d] fp32 rows
-    std::vector<int8_t> Xqa, Xqb;       // quantized rows for qkv(3d) / ffn(ffn)
-    std::vector<float> sxA, sxB;
-    std::vector<float> attb, f1b, f2b, x2b;  // [M][...]
+    std::vector<float> Xb, Yb, sxA, sxB;
+    std::vector<int8_t> Xqa, Xqb;
+    std::vector<float> attb, f1b, f2b, x2b;
+    // ssm workspace
+    std::vector<float> u_, delta_, gain_, rvec_;
+    // kvfree: roped ln1(x) for all positions (K source), refilled per layer/step
+    std::vector<float> krot;
 
     Runner(const Model& mm, int tmax)
         : m(mm), Tmax(tmax), half(mm.d / 2), dh(mm.d / std::max(1, mm.heads)),
           r(mm.heads ? mm.heads / std::max(1, mm.kv) : 1) {
         lp.resize(m.L);
-        bool tern = m.has("blocks.0.qkv") && m.get("blocks.0.qkv").dtype == 1;
+        krot.resize((size_t)tmax * m.d);
+        bool is_halting = (mm.idea == "halting");
         for (int l = 0; l < m.L; l++) {
             char p[64]; snprintf(p, sizeof p, "blocks.%d.", l);
             std::string P = p;
@@ -284,32 +305,64 @@ struct Runner {
             q.ln1b = m.get(P + "ln1.bias").f32();
             q.ln2w = m.get(P + "ln2.weight").f32();
             q.ln2b = m.get(P + "ln2.bias").f32();
-            if (m.has(P + "ffn.gate")) {  // ternary FFN (A1)
-                q.fg_t = m.get(P + "ffn.gate").u8();    q.fg_a = m.get(P + "ffn.gate.alpha").f32();
-                q.fu_t = m.get(P + "ffn.up").u8();      q.fu_a = m.get(P + "ffn.up.alpha").f32();
-                q.fd_t = m.get(P + "ffn.down").u8();    q.fd_a = m.get(P + "ffn.down.alpha").f32();
-            } else {
-                q.fg = m.get(P + "ffn.gate.weight").i8(); q.sg = m.get(P + "ffn.gate.weight").scale;
-                q.fu = m.get(P + "ffn.up.weight").i8();   q.su = m.get(P + "ffn.up.weight").scale;
-                q.fd = m.get(P + "ffn.down.weight").i8(); q.sd = m.get(P + "ffn.down.weight").scale;
-            }
-            if (m.heads > 0) {
-                if (tern) {
-                    q.qkv_t = m.get(P + "qkv").u8();   q.qkv_a = m.get(P + "qkv.alpha").f32();
-                    q.o_t = m.get(P + "attn_o").u8();  q.o_a = m.get(P + "attn_o.alpha").f32();
-                } else {
-                    q.qkv = m.get(P + "qkv.weight").i8();   q.qkv_s = m.get(P + "qkv.weight").scale;
-                    q.o_w = m.get(P + "attn_o.weight").i8(); q.o_s = m.get(P + "attn_o.weight").scale;
-                }
-            }
             if (m.has(P + "w_u.weight")) {
+                q.type = T_SSM;
                 q.wu = m.get(P + "w_u.weight").i8();  q.swu = m.get(P + "w_u.weight").scale;
                 q.wo = m.get(P + "w_o.weight").i8();  q.swo = m.get(P + "w_o.weight").scale;
                 q.a_d = m.get(P + "a_d").f32();  q.b_d = m.get(P + "b_d").f32();
                 q.a_g = m.get(P + "a_g").f32();  q.b_g = m.get(P + "b_g").f32();
                 q.bd = m.get(P + "bd").f32();    q.omega = m.get(P + "omega0").f32();
+                q.fg = m.get(P + "ffn.gate.weight").i8(); q.sg = m.get(P + "ffn.gate.weight").scale;
+                q.fu = m.get(P + "ffn.up.weight").i8();   q.su = m.get(P + "ffn.up.weight").scale;
+                q.fd = m.get(P + "ffn.down.weight").i8(); q.sd = m.get(P + "ffn.down.weight").scale;
+            } else if (m.has(P + "a")) {
+                q.type = T_CONV;
+                q.ca = m.get(P + "a").f32();
+                q.fg = m.get(P + "ffn.gate.weight").i8(); q.sg = m.get(P + "ffn.gate.weight").scale;
+                q.fu = m.get(P + "ffn.up.weight").i8();   q.su = m.get(P + "ffn.up.weight").scale;
+                q.fd = m.get(P + "ffn.down.weight").i8(); q.sd = m.get(P + "ffn.down.weight").scale;
+            } else {
+                q.type = T_ATTN;
+                // attention projections
+                if (m.has(P + "q.weight") ||
+                    (m.has(P + "q") && m.get(P + "q").dtype == 1)) {
+                    q.kvfree = true;
+                    if (m.has(P + "q") && m.get(P + "q").dtype == 1) {
+                        q.q_only_t = m.get(P + "q").u8(); q.q_only_a = m.get(P + "q.alpha").f32();
+                    } else {
+                        q.q_only = m.get(P + "q.weight").i8();
+                        q.q_only_s = m.get(P + "q.weight").scale;
+                    }
+                    q.o_w = m.get(P + "attn_o.weight").i8();
+                    q.o_s = m.get(P + "attn_o.weight").scale;
+                } else if (m.has(P + "qkv") && m.get(P + "qkv").dtype == 1) {
+                    q.qkv_t = m.get(P + "qkv").u8();   q.qkv_a = m.get(P + "qkv.alpha").f32();
+                    q.o_t = m.get(P + "attn_o").u8();  q.o_a = m.get(P + "attn_o.alpha").f32();
+                } else {
+                    q.qkv = m.get(P + "qkv.weight").i8();    q.qkv_s = m.get(P + "qkv.weight").scale;
+                    q.o_w = m.get(P + "attn_o.weight").i8(); q.o_s = m.get(P + "attn_o.weight").scale;
+                }
+                if (m.has(P + "e0.gate.weight")) {  // moe experts
+                    q.moe_e = 4;
+                    for (int e = 0; e < 4; e++) {
+                        char ep[80];
+                        snprintf(ep, sizeof ep, "blocks.%d.e%d.", l, e);
+                        std::string E = ep;
+                        q.eg[e] = m.get(E + "gate.weight").i8(); q.esg[e] = m.get(E + "gate.weight").scale;
+                        q.eu[e] = m.get(E + "up.weight").i8();   q.esu[e] = m.get(E + "up.weight").scale;
+                        q.ed[e] = m.get(E + "down.weight").i8(); q.esd[e] = m.get(E + "down.weight").scale;
+                    }
+                } else if (m.has(P + "ffn.gate")) {  // ternary shared ffn
+                    q.fg_t = m.get(P + "ffn.gate").u8();    q.fg_a = m.get(P + "ffn.gate.alpha").f32();
+                    q.fu_t = m.get(P + "ffn.up").u8();      q.fu_a = m.get(P + "ffn.up.alpha").f32();
+                    q.fd_t = m.get(P + "ffn.down").u8();    q.fd_a = m.get(P + "ffn.down.alpha").f32();
+                } else {
+                    q.fg = m.get(P + "ffn.gate.weight").i8(); q.sg = m.get(P + "ffn.gate.weight").scale;
+                    q.fu = m.get(P + "ffn.up.weight").i8();   q.su = m.get(P + "ffn.up.weight").scale;
+                    q.fd = m.get(P + "ffn.down.weight").i8(); q.sd = m.get(P + "ffn.down.weight").scale;
+                }
+                q.halting = is_halting;
             }
-            if (m.has(P + "a")) q.ca = m.get(P + "a").f32();
         }
         emb = m.get("emb.weight").i8(); emb_s = m.get("emb.weight").scale;
         lnfw = m.get("ln_f.weight").f32(); lnfb = m.get("ln_f.bias").f32();
@@ -332,12 +385,13 @@ struct Runner {
         xq.assign(3 * d, 0); xq2.assign(m.ffn, 0);
         int M = 4;
         Xb.assign((size_t)M * d, 0);
-        Yb.assign((size_t)M * 3 * d, 0);  // qkv gemm writes M*3d floats
+        Yb.assign((size_t)M * 3 * d, 0);
         Xqa.assign((size_t)M * 3 * d, 0); Xqb.assign((size_t)M * m.ffn, 0);
-        sxA.assign(M, 0); sxB.assign(M, 0); sxb.assign(M, 0);
+        sxA.assign(M, 0); sxB.assign(M, 0);
         attb.assign((size_t)M * d, 0);
         f1b.assign((size_t)M * m.ffn, 0); f2b.assign((size_t)M * m.ffn, 0);
         x2b.assign((size_t)M * d, 0);
+        u_.assign(d, 0); delta_.assign(d, 0); gain_.assign(d, 0); rvec_.assign(d, 0);
     }
 
     void reset() {
@@ -346,61 +400,6 @@ struct Runner {
         std::fill(sre.begin(), sre.end(), 0.f);
         std::fill(sim.begin(), sim.end(), 0.f);
         std::fill(ring.begin(), ring.end(), 0.f);
-    }
-
-    // -------- single-token forward for the dense family (dense/ternary/mtp) --------
-    // Leaves post-ln_f hidden in hf[]; appends KV at position t.
-    void step_dense(int id, int t) {
-        int d = m.d, H = m.heads;
-        const int8_t* row = emb + (size_t)id * d;
-        for (int i = 0; i < d; i++) h[i] = emb_s * (float)row[i];
-
-        for (int l = 0; l < m.L; l++) {
-            const LPar& q = lp[l];
-            ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
-            float sx;
-            quantize(x.data(), d, xq.data(), sx);
-            if (q.qkv_t)
-                gemv_tern(q.qkv_t, q.qkv_a, xq.data(), sx, d, 3 * d, qkv_v.data());
-            else
-                gemv_i8(q.qkv, q.qkv_s, xq.data(), sx, d, 3 * d, qkv_v.data());
-            // RoPE on q and k slices (interleaved pairs)
-            int half_ = dh / 2;
-            for (int hd = 0; hd < H; hd++) {
-                for (int part = 0; part < 2; part++) {
-                    float* v = qkv_v.data() + (size_t)part * d + (size_t)hd * dh;
-                    for (int i = 0; i < half_; i++) {
-                        float a = v[2 * i], b = v[2 * i + 1];
-                        float c = rope_cos(t, i), s = rope_sin(t, i);
-                        v[2 * i] = a * c - b * s;
-                        v[2 * i + 1] = a * s + b * c;
-                    }
-                }
-            }
-            attend_at(l, t);
-            {  // o-proj: quantize fp32 attention output, then project
-                float sxa;
-                quantize(att.data(), d, xq.data(), sxa);
-                if (q.o_t) gemv_tern(q.o_t, q.o_a, xq.data(), sxa, d, d, x2.data());
-                else       gemv_i8(q.o_w, q.o_s, xq.data(), sxa, d, d, x2.data());
-            }
-            for (int i = 0; i < d; i++) h[i] += x2[i];
-            ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
-            quantize(x.data(), d, xq.data(), sx);
-            if (q.fg_t) {
-                gemv_tern(q.fg_t, q.fg_a, xq.data(), sx, d, m.ffn, f1.data());
-                gemv_tern(q.fu_t, q.fu_a, xq.data(), sx, d, m.ffn, f2.data());
-            } else {
-                gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
-                gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
-            }
-            silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
-            quantize(f1.data(), m.ffn, xq2.data(), sx);
-            if (q.fd_t) gemv_tern(q.fd_t, q.fd_a, xq2.data(), sx, m.ffn, d, x2.data());
-            else        gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
-            for (int i = 0; i < d; i++) h[i] += x2[i];
-        }
-        ln_fp(h.data(), d, lnfw, lnfb, hf.data());
     }
 
     // RoPE tables (lazy init)
@@ -420,30 +419,29 @@ struct Runner {
             }
     }
 
+    static inline uint32_t idhash(int id) {
+        return (uint32_t)((uint64_t)(uint32_t)id * 2654435761u);
+    }
+
     // Attention at layer l, position t. qkv_v holds [q|k|v] each d wide (H heads).
-    // Appends k/v (post-rope) to the cache.
     void attend_at(int l, int t) {
         int d = m.d, H = m.heads;
         size_t stride = (size_t)Tmax * m.kv * dh;
         float* ckb = ck.data() + (size_t)l * stride;
         float* cvb = cv.data() + (size_t)l * stride;
         float inv = 1.f / std::sqrt((float)dh);
-        // append current k/v first (kv index == head index for MHA; r==1)
         for (int hd = 0; hd < H; hd++) {
             int kh = hd / r;
             float* dk = ckb + (((size_t)t * m.kv + kh) * dh);
             float* dv = cvb + (((size_t)t * m.kv + kh) * dh);
-            const float* ks = qkv_v.data() + (size_t)d + (size_t)hd * dh;
-            const float* vs = qkv_v.data() + (size_t)2 * d + (size_t)hd * dh;
-            if (r == 1) {
-                memcpy(dk, ks, dh * sizeof(float));
-                memcpy(dv, vs, dh * sizeof(float));
-            } else {
-                // GQA: multiple heads share one kh slot; last writer wins — values are
-                // the expanded duplicates only if r>1 expansion happened upstream.
-                memcpy(dk, ks, dh * sizeof(float));
-                memcpy(dv, vs, dh * sizeof(float));
-            }
+        const float* ks = lp[l].kvfree
+            ? (krot.data() + (size_t)t * d + (size_t)hd * dh)
+            : qkv_v.data() + (size_t)d + (size_t)hd * dh;
+        const float* vs = lp[l].kvfree
+            ? (x.data() + (size_t)hd * dh)  // x row 0 = current token
+            : qkv_v.data() + (size_t)2 * d + (size_t)hd * dh;
+        memcpy(dk, ks, dh * sizeof(float));
+        memcpy(dv, vs, dh * sizeof(float));
         }
         for (int hd = 0; hd < H; hd++) {
             int kh = hd / r;
@@ -451,11 +449,7 @@ struct Runner {
             float scores[4096];
             float mx = -1e30f;
             for (int j = 0; j <= t; j++) {
-                const float* kj;
-                if (j == t)
-                    kj = ckb + (((size_t)t * m.kv + kh) * dh);
-                else
-                    kj = ckb + (((size_t)j * m.kv + kh) * dh);
+                const float* kj = ckb + (((size_t)j * m.kv + kh) * dh);
                 float s = dot_f(q, kj, dh) * inv;
                 scores[j] = s;
                 if (s > mx) mx = s;
@@ -472,87 +466,184 @@ struct Runner {
         }
     }
 
-    // -------- oscillatory SSM single step (A4) --------
-    std::vector<float> u_, delta_, gain_, rvec_;
-    void step_ssm(int id, int t) {
-        int d = m.d;
-        const int8_t* row = emb + (size_t)id * d;
-        for (int i = 0; i < d; i++) h[i] = emb_s * (float)row[i];
-        u_.assign(d, 0); delta_.assign(d, 0); gain_.assign(d, 0); rvec_.assign(d, 0);
-        for (int l = 0; l < m.L; l++) {
-            const LPar& q = lp[l];
-            ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
+    // ---- attention-layer body (dense / kvfree / halting / moe) ----
+    void body_attn(int l, int t, int tok_id) {
+        const LPar& q = lp[l];
+        int d = m.d, H = m.heads;
+        ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
+        if (q.kvfree) {
             float sx;
-            quantize(x.data(), d, xq.data(), sx);
-            gemv_i8(q.wu, q.swu, xq.data(), sx, d, d, u_.data());
-            for (int i = 0; i < d; i++) {
-                delta_[i] = 1.f / (1.f + std::exp(-(q.a_d[i] * x[i] + q.b_d[i])));
-                gain_[i] = 1.f / (1.f + std::exp(-(q.a_g[i] * x[i] + q.b_g[i])));
+            if (q.q_only_t) {
+                quantize(x.data(), d, xq.data(), sx);
+                gemv_tern(q.q_only_t, q.q_only_a, xq.data(), sx, d, d, qkv_v.data());
+            } else {
+                quantize(x.data(), d, xq.data(), sx);
+                gemv_i8(q.q_only, q.q_only_s, xq.data(), sx, d, d, qkv_v.data());
             }
-            float* re = sre.data() + (size_t)l * half;
-            float* im = sim.data() + (size_t)l * half;
-            for (int i = 0; i < half; i++) {
-                float dm = 0.5f * (delta_[2 * i] + delta_[2 * i + 1]);
-                float th = q.omega[i] * dm;
-                float c = std::cos(th), s = std::sin(th);
-                float rn = c * re[i] - s * im[i];
-                float in_ = s * re[i] + c * im[i];
-                re[i] = gain_[i] * rn + q.bd[i] * u_[i];
-                im[i] = gain_[half + i] * in_ + q.bd[half + i] * u_[half + i];
-                rvec_[i] = std::tanh(re[i]);
-                rvec_[half + i] = std::tanh(im[i]);
-            }
-            quantize(rvec_.data(), d, xq.data(), sx);
-            gemv_i8(q.wo, q.swo, xq.data(), sx, d, d, x2.data());
-            for (int i = 0; i < d; i++) h[i] += x2[i];
-            ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
-            quantize(x.data(), d, xq.data(), sx);
-            gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
-            gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
-            silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
-            quantize(f1.data(), m.ffn, xq2.data(), sx);
-            gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
-            for (int i = 0; i < d; i++) h[i] += x2[i];
-        }
-        ln_fp(h.data(), d, lnfw, lnfb, hf.data());
-    }
-
-    // -------- temporal circulant conv single step (A7) --------
-    void step_conv(int id, int t) {
-        int d = m.d;
-        const int8_t* row = emb + (size_t)id * d;
-        for (int i = 0; i < d; i++) h[i] = emb_s * (float)row[i];
-        for (int l = 0; l < m.L; l++) {
-            const LPar& q = lp[l];
-            ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
-            float* slot = ring.data() + ((size_t)l * m.K + (t % m.K)) * d;
-            memcpy(slot, x.data(), d * sizeof(float));
-            for (int i = 0; i < d; i++) {
-                float acc = 0.f;
-                for (int lag = 0; lag < m.K; lag++) {
-                    // torch convention (left-pad): a[lag] * x[t-(K-1-lag)]
-                    const float* sl = ring.data() +
-                        ((size_t)l * m.K + ((t - (m.K - 1 - lag)) % m.K + m.K) % m.K) * d;
-                    acc += q.ca[lag * d + i] * sl[i];
+            // k = v = ln1(current token): x holds ONLY the current token (row 0);
+            // rope it into krot at slot t (older slots were stored at their step).
+            // V is read from x row 0 directly in attend_at.
+            float* kr = krot.data() + (size_t)t * d;
+            memcpy(kr, x.data(), (size_t)d * sizeof(float));
+            int half_ = dh / 2;
+            for (int hd = 0; hd < H; hd++) {
+                float* v = kr + (size_t)hd * dh;
+                for (int i = 0; i < half_; i++) {
+                    float a = v[2 * i], b = v[2 * i + 1];
+                    float c = rope_cos(t, i), s = rope_sin(t, i);
+                    v[2 * i] = a * c - b * s;
+                    v[2 * i + 1] = a * s + b * c;
                 }
-                x2[i] = acc;
             }
-            for (int i = 0; i < d; i++) h[i] += x2[i];
-            ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+        } else {
             float sx;
             quantize(x.data(), d, xq.data(), sx);
-            gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
-            gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
-            silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
-            quantize(f1.data(), m.ffn, xq2.data(), sx);
-            gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
+            if (q.qkv_t)
+                gemv_tern(q.qkv_t, q.qkv_a, xq.data(), sx, d, 3 * d, qkv_v.data());
+            else
+                gemv_i8(q.qkv, q.qkv_s, xq.data(), sx, d, 3 * d, qkv_v.data());
+        }
+        // RoPE on q (and k when it lives in qkv_v; kvfree K is roped in the branch above)
+        int half_ = dh / 2;
+        for (int hd = 0; hd < H; hd++)
+            for (int part = 0; part < (q.kvfree ? 1 : 2); part++) {
+                float* v = qkv_v.data() + (size_t)part * d + (size_t)hd * dh;
+                for (int i = 0; i < half_; i++) {
+                    float a = v[2 * i], b = v[2 * i + 1];
+                    float c = rope_cos(t, i), s = rope_sin(t, i);
+                    v[2 * i] = a * c - b * s;
+                    v[2 * i + 1] = a * s + b * c;
+                }
+            }
+        attend_at(l, t);
+        {
+            float sxa;
+            quantize(att.data(), d, xq.data(), sxa);
+            if (q.o_t) gemv_tern(q.o_t, q.o_a, xq.data(), sxa, d, d, x2.data());
+            else       gemv_i8(q.o_w, q.o_s, xq.data(), sxa, d, d, x2.data());
+        }
+        for (int i = 0; i < d; i++) h[i] += x2[i];
+        if (getenv("SLM_DEBUG")) fprintf(stderr, "  attn-only L%d: %.5f %.5f %.5f %.5f (tok=%d bucket=%d)\n",
+                                         l, h[0], h[1], h[2], h[3], tok_id,
+                                         q.moe_e ? (int)((idhash(tok_id) >> 16) & 3u) : -1);
+
+        // FFN: shared | halting (1-2x by id hash) | moe (bucketed experts)
+        int iters = 1;
+        if (q.halting) iters = 1 + ((idhash(tok_id) >> 16) & 1u);
+        int bucket = -1;
+        if (q.moe_e) bucket = (int)((idhash(tok_id) >> 16) & 3u);
+        for (int it = 0; it < iters; it++) {
+            ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+            float sx;
+            if (bucket >= 0) {
+                quantize(x.data(), d, xq.data(), sx);
+                gemv_i8(q.eg[bucket], q.esg[bucket], xq.data(), sx, d, m.ffn, f1.data());
+                gemv_i8(q.eu[bucket], q.esu[bucket], xq.data(), sx, d, m.ffn, f2.data());
+                silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+                quantize(f1.data(), m.ffn, xq2.data(), sx);
+                gemv_i8(q.ed[bucket], q.esd[bucket], xq2.data(), sx, m.ffn, d, x2.data());
+            } else if (q.fg_t) {
+                quantize(x.data(), d, xq.data(), sx);
+                gemv_tern(q.fg_t, q.fg_a, xq.data(), sx, d, m.ffn, f1.data());
+                gemv_tern(q.fu_t, q.fu_a, xq.data(), sx, d, m.ffn, f2.data());
+                silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+                quantize(f1.data(), m.ffn, xq2.data(), sx);
+                gemv_tern(q.fd_t, q.fd_a, xq2.data(), sx, m.ffn, d, x2.data());
+            } else {
+                quantize(x.data(), d, xq.data(), sx);
+                gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
+                gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
+                silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+                quantize(f1.data(), m.ffn, xq2.data(), sx);
+                gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
+            }
             for (int i = 0; i < d; i++) h[i] += x2[i];
+        }
+    }
+
+    // ---- oscillatory SSM layer body ----
+    void body_ssm(int l) {
+        const LPar& q = lp[l];
+        int d = m.d;
+        ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
+        float sx;
+        quantize(x.data(), d, xq.data(), sx);
+        gemv_i8(q.wu, q.swu, xq.data(), sx, d, d, u_.data());
+        for (int i = 0; i < d; i++) {
+            delta_[i] = 1.f / (1.f + std::exp(-(q.a_d[i] * x[i] + q.b_d[i])));
+            gain_[i] = 1.f / (1.f + std::exp(-(q.a_g[i] * x[i] + q.b_g[i])));
+        }
+        float* re = sre.data() + (size_t)l * half;
+        float* im = sim.data() + (size_t)l * half;
+        for (int i = 0; i < half; i++) {
+            float dm = 0.5f * (delta_[2 * i] + delta_[2 * i + 1]);
+            float th = q.omega[i] * dm;
+            float c = std::cos(th), s = std::sin(th);
+            float rn = c * re[i] - s * im[i];
+            float in_ = s * re[i] + c * im[i];
+            re[i] = gain_[i] * rn + q.bd[i] * u_[i];
+            im[i] = gain_[half + i] * in_ + q.bd[half + i] * u_[half + i];
+            rvec_[i] = std::tanh(re[i]);
+            rvec_[half + i] = std::tanh(im[i]);
+        }
+        quantize(rvec_.data(), d, xq.data(), sx);
+        gemv_i8(q.wo, q.swo, xq.data(), sx, d, d, x2.data());
+        for (int i = 0; i < d; i++) h[i] += x2[i];
+        ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+        quantize(x.data(), d, xq.data(), sx);
+        gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
+        gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
+        silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+        quantize(f1.data(), m.ffn, xq2.data(), sx);
+        gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
+        for (int i = 0; i < d; i++) h[i] += x2[i];
+    }
+
+    // ---- temporal circulant conv layer body ----
+    void body_conv(int l, int t) {
+        const LPar& q = lp[l];
+        int d = m.d;
+        ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
+        float* slot = ring.data() + ((size_t)l * m.K + (t % m.K)) * d;
+        memcpy(slot, x.data(), d * sizeof(float));
+        for (int i = 0; i < d; i++) {
+            float acc = 0.f;
+            for (int lag = 0; lag < m.K; lag++) {
+                const float* sl = ring.data() +
+                    ((size_t)l * m.K + ((t - (m.K - 1 - lag)) % m.K + m.K) % m.K) * d;
+                acc += q.ca[lag * d + i] * sl[i];
+            }
+            x2[i] = acc;
+        }
+        for (int i = 0; i < d; i++) h[i] += x2[i];
+        ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+        float sx;
+        quantize(x.data(), d, xq.data(), sx);
+        gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
+        gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
+        silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+        quantize(f1.data(), m.ffn, xq2.data(), sx);
+        gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
+        for (int i = 0; i < d; i++) h[i] += x2[i];
+    }
+
+    // ---- unified single-token forward: embed -> per-layer dispatch -> ln_f ----
+    void step(int id, int t) {
+        int d = m.d;
+        const int8_t* row = emb + (size_t)id * d;
+        for (int i = 0; i < d; i++) h[i] = emb_s * (float)row[i];
+        static const bool dbg = getenv("SLM_DEBUG") != nullptr;
+        if (dbg) fprintf(stderr, "h emb:  %.5f %.5f %.5f %.5f\n", h[0], h[1], h[2], h[3]);
+        for (int l = 0; l < m.L; l++) {
+            if (lp[l].type == T_SSM) body_ssm(l);
+            else if (lp[l].type == T_CONV) body_conv(l, t);
+            else body_attn(l, t, id);
+            if (dbg) fprintf(stderr, "h L%d:   %.5f %.5f %.5f %.5f\n", l, h[0], h[1], h[2], h[3]);
         }
         ln_fp(h.data(), d, lnfw, lnfb, hf.data());
     }
 
-    // -------- batched dense trunk step for MTP (M<=4): weights streamed once ------
-    // ids[M], positions t..t+M-1; leaves ln_f of LAST row in hf.
+    // ---- batched dense trunk step for MTP (M<=4): weights streamed once ----
     void step_dense_batch(const std::vector<int>& ids, int t) {
         int d = m.d, H = m.heads, M = (int)ids.size();
         if (M > 4) { fprintf(stderr, "M>4 unsupported\n"); exit(1); }
@@ -567,7 +658,6 @@ struct Runner {
                 quantize(x2b.data() + m_ * d, d, Xqa.data() + m_ * 3 * d, sxA[m_]);
             }
             gemm_i8(q.qkv, q.qkv_s, 3 * d, d, Xqa.data(), sxA.data(), M, Yb.data());
-            // rope + attend per row
             for (int m_ = 0; m_ < M; m_++) {
                 int tt = t + m_;
                 memcpy(qkv_v.data(), Yb.data() + (size_t)m_ * 3 * d, 3 * d * sizeof(float));
@@ -585,7 +675,6 @@ struct Runner {
                 attend_at(l, tt);
                 memcpy(attb.data() + m_ * d, att.data(), d * sizeof(float));
             }
-            // o-proj per row (weights re-streamed M times; small tensor)
             for (int m_ = 0; m_ < M; m_++) {
                 quantize(attb.data() + m_ * d, d, Xqa.data() + m_ * d, sxA[m_]);
                 if (q.o_t)
@@ -594,7 +683,6 @@ struct Runner {
                     gemv_i8(q.o_w, q.o_s, Xqa.data() + m_ * d, sxA[m_], d, d, Yb.data() + m_ * d);
                 for (int i = 0; i < d; i++) Xb[m_ * d + i] += Yb[m_ * d + i];
             }
-            // ffn (gemm: weights once)
             for (int m_ = 0; m_ < M; m_++) {
                 ln_fp(Xb.data() + m_ * d, d, q.ln2w, q.ln2b, x2b.data() + m_ * d);
                 quantize(x2b.data() + m_ * d, d, Xqb.data() + m_ * d, sxB[m_]);
@@ -611,11 +699,10 @@ struct Runner {
                 for (int i = 0; i < d; i++) Xb[m_ * d + i] += Yb[m_ * d + i];
             }
         }
-        // ln_f of last row
         ln_fp(Xb.data() + (M - 1) * d, d, lnfw, lnfb, hf.data());
     }
 
-    // -------- heads --------
+    // ---- heads ----
     int argmax_tied() {
         int d = m.d;
         float sx;
@@ -697,9 +784,7 @@ int main(int argc, char** argv) {
         double tp0 = now_s();
         int n_pre = std::min(prompt_len, (int)P.size());
         for (int i = 0; i < n_pre; i++) {
-            if (model.heads > 0) R.step_dense(P[i], t);
-            else if (model.K > 0) R.step_conv(P[i], t);
-            else R.step_ssm(P[i], t);
+            R.step(P[i], t);
             t++;
         }
         double tp1 = now_s();
@@ -740,9 +825,7 @@ int main(int argc, char** argv) {
             for (int i = 0; i < gen; i++) {
                 int tok = R.argmax_tied();
                 out_ids.push_back(tok);
-                if (model.heads > 0) R.step_dense(tok, t);
-                else if (model.K > 0) R.step_conv(tok, t);
-                else R.step_ssm(tok, t);
+                R.step(tok, t);
                 t++;
             }
         }
