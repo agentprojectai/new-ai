@@ -27,15 +27,33 @@ python overhead directly costs data (ssm); (4) int8 activation quantization in t
 C++ runner causes slow divergence from torch fp32 activations over long prompts
 (parity top1 matches to ~32 tokens; documented, affects samples not scores).
 
-## Wave 2 (dispatched)
-Six slots: dense (control), moe2 (A8 hash-routed expert banks, L=2 shared
-attn + 4 experts), halting (A6 tied-ffn reapplied k=1+((hash32>>16)&1) times
-per token), hybrid (A16 conv x4 + attn x2, ffn=992), hybsm (A4+attn
-chimera: 5 ssm + 2 attn, ffn=768), kvfree (A30 q-only projection,
-K=V=post-LN1 hidden, L=7). New distinct = 5 (10 total across waves; wave-2
-novelty 5/6). Param gate measured: 0.9876–1.0394 of control. Dropped from
-the earlier plan: ssm v2 (wave-1 ssm scrapped — slow steps, ppl 1.5×;
-jit-scan mutation deferred to a later wave), mtp (near-miss +7.8% tps only
-with degenerate d2 heads — not a promotion candidate). All 10 archs pass
-local torch-vs-C++ top-1 parity (mtp @n≤32, known act-quant compounding
-beyond).
+## Wave 2 — run 49580479716 (all 6 jobs + report green on first dispatch)
+
+| idea | params× | steps / tok | val_ppl_q | vs ctrl | tok/s | RSS MB | verdict |
+|---|---|---|---|---|---|---|---|
+| dense | 1.000 | 380 / 1.56M | 3.188 | 1.000 | 2890 | 25.1 | control |
+| **moe2** | 1.0245 | **990 / 4.06M** | **2.896** | **0.908** | **8676** | 15.1 | **NEW CHAMPION — promote (ppl ≤0.97 gate, 3.0× tok/s)** |
+| halting | 1.0006 | 237 / 0.97M | 3.478 | 1.091 | 2567 | 17.5 | scrap (slower steps: tied-ffn 2× per token, ppl >1.02 without ≥10% gain) |
+| hybrid | 1.000 | 396 / 1.62M | 19.651 | 6.164 | 3304 | 25.3 | scrap (conv family dead: 3rd strike) |
+| hybsm | 1.0394 | 196 / 0.80M | 4.433 | 1.391 | 3440 | 27.9 | scrap (ssm T-loop starves data; ppl way over) |
+| kvfree | 0.9876 | 352 / 1.44M | 4.234 | 1.328 | 2463 | 27.6 | scrap (A30 dead: L=7 + fp32 K/V copy erases any byte-shrink speedup; byte-shrink lesson reconfirmed) |
+
+Coherence gates (all): repetition ✓, distinct-2 ✓ (dense .917, moe2 .993),
+sentences ✗ for every arch incl. control at this budget (corpus-level, needs
+longer training — moe2 shows first terminal punctuation, 0.021 vs 0.006).
+**Why moe2 wins**: L=2 + 1-of-4 expert active per token → step compute ~⅓
+dense → 2.6× more training data in the same 380 s deadline, and decode runs
+at 3× throughput. The cheap-step → more-data flywheel is the wave-2 lesson.
+Param gate held for all (0.9876–1.0394). Local parity: all 10 archs top-1
+MATCH (mtp @n≤32).
+
+## Wave 3 (plan)
+Six slots, 4/6 genuinely novel: dense (ctrl), moe2 (champion carry),
+**moe-halt** (A6×A8: expert bank + hash-gated tied-ffn reapplication —
+dynamic depth inside the cheap path), **circffn** (A7: matrix-free
+circulant-transform FFN, runtime-generated weights from d-vectors),
+**ssmmoe** (A4×A8: oscillatory-SSM block + hash-routed MoE-attn block),
+**confskip** (A9: confidence-gated FFN skip — skip the FFN when the previous
+token's predictive prob exceeds τ; data-dependent, identical in torch/C++).
+Champion mutations (moe3 depth/capacity) deferred to wave 4 if a novel slot
+displaces it.
