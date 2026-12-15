@@ -3,14 +3,30 @@ on:
   workflow_dispatch:
     inputs:
       wave:
-        description: "wave id (integer string)"
-        required: true
-        default: "1"
+        description: "wave id (takes precedence over experiments/WAVE)"
+        required: false
+        default: ""
+  push:
+    branches: [arena/bbc0d208-new-ai]
+    paths: [experiments/WAVE]
 concurrency:
   group: slm-waves
   cancel-in-progress: false
 jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      wave: ${{ steps.set.outputs.wave }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: set
+        run: |
+          W=$(tr -d '[:space:]' < experiments/WAVE)
+          echo "wave=${W:-1}" >> "$GITHUB_OUTPUT"
+          echo "resolved wave: ${W:-1}"
   experiment:
+    needs: meta
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     strategy:
@@ -18,7 +34,7 @@ jobs:
       matrix:
         idea: [dense, ternary, ssm, conv, mtp]
     env:
-      WAVE: ${{ inputs.wave }}
+      WAVE: ${{ inputs.wave || needs.meta.outputs.wave }}
       IDEA: ${{ matrix.idea }}
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
@@ -26,7 +42,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: System info
-        run: uname -m && nproc && free -h | head -2
+        run: |
+          echo "wave=$WAVE idea=$IDEA"
+          uname -m && nproc && free -h | head -2
 
       - uses: actions/setup-python@v5
         with:
@@ -46,8 +64,10 @@ jobs:
 
       - name: Install deps
         run: |
+          t0=$(date +%s)
           pip install --quiet numpy
           pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          echo "torch install: $(( $(date +%s) - t0 ))s"
           python -c "import torch; print('torch', torch.__version__)"
 
       - name: Prepare data
@@ -85,7 +105,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: w${{ inputs.wave }}-${{ matrix.idea }}
-          path: experiments/logs/w${{ inputs.wave }}/${{ matrix.idea }}
+          name: w${{ env.WAVE }}-${{ matrix.idea }}
+          path: experiments/logs/w${{ env.WAVE }}/${{ matrix.idea }}
           retention-days: 7
           if-no-files-found: warn
