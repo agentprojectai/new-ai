@@ -69,18 +69,27 @@ free quality (+19% tps, −3% ppl); (3) unconditional compute-skip trades
 too much ppl (1.13×); (4) sequential-state models stay data-starved under
 the deadline (deltaattn: 222 steps) — state models need cheap steps first.
 
-## Wave 4 (dispatched)
-Six slots, 4/6 genuinely novel: dense (ctrl), moe-halt (champion),
-**routelearn** (A8m: learned router — Linear(d→4) fp32 softmax, hard top-2
-membership, renormalized weights; replaces the fixed id hash; same expert
-bank), **ssmmoe** (A4×A8: 1 oscillatory-SSM block + 1 hash-routed MoE-attn
-block, ffn=1240 → 1.0078 params), **windowskip** (A27: common bytes attend
-only the last 64 positions — dynamic attention span, integer-exact gate),
-**layerroute** (A37: per token per layer skip when (hash32(tok)>>l)&1 —
-~50% of tokens skip ~half the layers; params = dense). Param gates
-measured: 1.0000–1.0249. Local parity top-1 MATCH @n=32 for all four
-(layerroute/… flippy at some n from act-quant drift, structure exact @n=4);
-regression: dense/moe2/moe-halt/headroute/commonskip/kvfree/deltaattn all
-MATCH after the expert_fwd refactor. moe2 dropped from the matrix
-(superseded by moe-halt on ppl; tps record noted). deltaattn/conv/kvfree
-families remain dead.
+## Wave 4 — run 49594987248 (all 7 jobs green on first dispatch)
+
+| idea | params× | steps / tok | val_ppl_q | vs ctrl | tok/s | RSS MB | d2 | sentences | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| dense | 1.000 | 382 / 1.56M | 3.168 | 1.000 | 2923 | 25.5 | .900 | ✗ | control |
+| **moe-halt** | 1.0245 | 676 / 2.77M | **2.850** | **0.900** | 8349 | 15.3 | 1.000 | **✓** | **champion — reproduces wave 3 (0.895→0.900), all gates** |
+| **routelearn** | 1.0249 | 576 / 2.36M | 2.934 | **0.926** | 6117 | 15.3 | 1.000 | **✓** | **SURVIVE — learned router beats hash (0.926 vs 0.904 moe2), sentences ✓** |
+| **ssmmoe** | 1.0078 | 592 / 2.42M | 3.063 | **0.967** | 8361 | 15.1 | .884 | ✗ | **SURVIVE — ssm+MoE chimera inside gate, 2.9× tps** |
+| **windowskip** | 1.000 | 400 / 1.64M | 3.124 | **0.986** | 4807 | 25.5 | .644 | ✗ | **SURVIVE on ppl (+65% tps) but d2 .644 fails coherence floor — usable as component, not champion** |
+| layerroute | 1.000 | 366 / 1.50M | 3.501 | 1.105 | (89582 artifact) | 25.5 | .000 | ✓* | scrap — ppl +10.5% and the reported tps was a DEGENERATE LOCK-IN |
+
+layerroute post-mortem (important): idhash(111) & 63 == 63, so for token
+111 every layer hash-bit is set → all six layers skip → state freezes at
+ln_f(emb(111)) → argmax returns 111 → infinite self-loop ('oooo…' samples,
+d2=0, 89582 tps = 11 µs/step of pure embedding+head). Any future
+per-token skip design must mix position into the hash (hash32(tok) ^
+hash32(t+1)) to break static attractors; teacher-forced training never
+sees the loop because real data varies. Windowskip's cap also degrades
+local diversity (d2 .644) — span limits trade coherence.
+
+Wave-4 learnings: (1) learned top-2 routing > fixed hash at equal compute
+(0.926 vs 0.904 with 33% less data); (2) ssm's slow-step problem is cured
+by pairing with a cheap MoE layer (592 steps, survives gate); (3) survivor
+coherence: routelearn joins moe-halt in passing the sentences gate.
