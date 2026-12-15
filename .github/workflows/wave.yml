@@ -12,7 +12,7 @@ on:
         default: ""
   push:
     branches: [arena/bbc0d208-new-ai]
-    paths: [experiments/WAVE]
+    paths: [experiments/WAVE, experiments/IDEAS]
 concurrency:
   group: slm-waves
   cancel-in-progress: false
@@ -22,13 +22,20 @@ jobs:
     timeout-minutes: 5
     outputs:
       wave: ${{ steps.set.outputs.wave }}
+      ideas: ${{ steps.set.outputs.ideas }}
     steps:
       - uses: actions/checkout@v4
       - id: set
+        env:
+          IN_IDEAS: ${{ inputs.ideas }}
         run: |
           W=$(tr -d '[:space:]' < experiments/WAVE)
           echo "wave=${W:-1}" >> "$GITHUB_OUTPUT"
-          echo "resolved wave: ${W:-1}"
+          I="$IN_IDEAS"
+          if [ -z "$I" ] && [ -f experiments/IDEAS ]; then I=$(tr -d '\n' < experiments/IDEAS); fi
+          I=${I:-'["dense","ternary","ssm","conv","mtp"]'}
+          echo "ideas=$I" >> "$GITHUB_OUTPUT"
+          echo "resolved wave=${W:-1} ideas=$I"
   experiment:
     needs: meta
     runs-on: ubuntu-24.04-arm
@@ -36,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        idea: ${{ fromJSON(inputs.ideas || '["dense","ternary","ssm","conv","mtp"]') }}
+        idea: ${{ fromJSON(needs.meta.outputs.ideas) }}
     env:
       WAVE: ${{ inputs.wave || needs.meta.outputs.wave }}
       IDEA: ${{ matrix.idea }}
