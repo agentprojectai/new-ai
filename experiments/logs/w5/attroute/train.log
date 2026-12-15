@@ -1,0 +1,29 @@
+[18:10:07] data: train=94371840B valid=16777216B (0.0s)
+[18:10:07] idea=attroute params=5,184,000 control=5,184,000 ratio=1.0000
+[18:10:29] step=25 loss=3.8784 lr=1.50e-04
+[18:10:51] step=50 loss=2.7476 lr=3.00e-04
+[18:10:53] eval step=50 val_ppl=15.110
+[18:11:15] step=75 loss=2.4113 lr=2.99e-04
+[18:11:37] step=100 loss=2.2275 lr=2.94e-04
+[18:11:39] eval step=100 val_ppl=8.944
+[18:12:00] step=125 loss=2.0696 lr=2.87e-04
+[18:12:22] step=150 loss=1.8801 lr=2.77e-04
+[18:12:24] eval step=150 val_ppl=6.501
+[18:12:46] step=175 loss=1.7735 lr=2.65e-04
+[18:13:07] step=200 loss=1.6947 lr=2.51e-04
+[18:13:10] eval step=200 val_ppl=5.235
+[18:13:31] step=225 loss=1.6013 lr=2.34e-04
+[18:13:53] step=250 loss=1.5993 lr=2.16e-04
+[18:13:55] eval step=250 val_ppl=4.581
+[18:14:17] step=275 loss=1.5864 lr=1.97e-04
+[18:14:38] step=300 loss=1.5426 lr=1.76e-04
+[18:14:41] eval step=300 val_ppl=4.228
+[18:15:02] step=325 loss=1.5090 lr=1.56e-04
+[18:15:24] step=350 loss=1.4200 lr=1.35e-04
+[18:15:26] eval step=350 val_ppl=4.023
+[18:15:48] step=375 loss=1.4481 lr=1.15e-04
+[18:15:53] deadline hit at step 381
+[18:15:56] final step=381 val_ppl=3.898 train_s=345.6
+[18:15:56] exported 57 records -> experiments/logs/w5/attroute/model.bin (5.2 MB)
+[18:15:58] quantized eval (31 tensors): val_ppl_q=3.898
+[18:15:58] DONE val_ppl=3.898 val_ppl_q=3.898 steps=381

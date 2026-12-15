@@ -1,0 +1,62 @@
+{
+  "idea": "ssmhalt",
+  "params": 5224192,
+  "control_params": 5184000,
+  "params_ratio": 1.0078,
+  "steps_done": 387,
+  "tokens_trained": 1585152,
+  "train_time_s": 345.4,
+  "val_ppl": 3.2098,
+  "val_ppl_q": 3.2105,
+  "best_val_ppl": 3.2098,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 13.9051
+    },
+    {
+      "step": 100,
+      "ppl": 7.1874
+    },
+    {
+      "step": 150,
+      "ppl": 4.7621
+    },
+    {
+      "step": 200,
+      "ppl": 4.0045
+    },
+    {
+      "step": 250,
+      "ppl": 3.6547
+    },
+    {
+      "step": 300,
+      "ppl": 3.4425
+    },
+    {
+      "step": 350,
+      "ppl": 3.3026
+    },
+    {
+      "step": 387,
+      "ppl": 3.2098
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 1240,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5237817,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}

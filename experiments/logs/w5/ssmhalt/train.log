@@ -1,0 +1,29 @@
+[18:10:12] data: train=94371840B valid=16777216B (0.0s)
+[18:10:12] idea=ssmhalt params=5,224,192 control=5,184,000 ratio=1.0078
+[18:10:34] step=25 loss=3.5759 lr=1.50e-04
+[18:10:56] step=50 loss=2.6757 lr=3.00e-04
+[18:10:58] eval step=50 val_ppl=13.905
+[18:11:20] step=75 loss=2.3009 lr=2.99e-04
+[18:11:42] step=100 loss=2.0495 lr=2.94e-04
+[18:11:44] eval step=100 val_ppl=7.187
+[18:12:05] step=125 loss=1.7769 lr=2.87e-04
+[18:12:26] step=150 loss=1.5833 lr=2.77e-04
+[18:12:28] eval step=150 val_ppl=4.762
+[18:12:49] step=175 loss=1.4959 lr=2.65e-04
+[18:13:11] step=200 loss=1.4378 lr=2.51e-04
+[18:13:12] eval step=200 val_ppl=4.004
+[18:13:35] step=225 loss=1.3758 lr=2.34e-04
+[18:13:56] step=250 loss=1.3813 lr=2.16e-04
+[18:13:58] eval step=250 val_ppl=3.655
+[18:14:20] step=275 loss=1.3566 lr=1.97e-04
+[18:14:41] step=300 loss=1.3116 lr=1.76e-04
+[18:14:43] eval step=300 val_ppl=3.442
+[18:15:04] step=325 loss=1.3152 lr=1.56e-04
+[18:15:25] step=350 loss=1.2238 lr=1.35e-04
+[18:15:27] eval step=350 val_ppl=3.303
+[18:15:48] step=375 loss=1.2601 lr=1.15e-04
+[18:15:59] deadline hit at step 387
+[18:16:01] final step=387 val_ppl=3.210 train_s=345.4
+[18:16:01] exported 36 records -> experiments/logs/w5/ssmhalt/model.bin (5.2 MB)
+[18:16:02] quantized eval (20 tensors): val_ppl_q=3.210
+[18:16:02] DONE val_ppl=3.210 val_ppl_q=3.210 steps=387

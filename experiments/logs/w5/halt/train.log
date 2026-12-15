@@ -1,0 +1,28 @@
+[18:10:03] data: train=94371840B valid=16777216B (0.0s)
+[18:10:03] idea=route-halt params=5,313,024 control=5,184,000 ratio=1.0249
+[18:10:26] step=25 loss=3.9015 lr=1.50e-04
+[18:10:48] step=50 loss=2.8087 lr=3.00e-04
+[18:10:50] eval step=50 val_ppl=16.146
+[18:11:13] step=75 loss=2.4044 lr=2.99e-04
+[18:11:35] step=100 loss=2.1143 lr=2.94e-04
+[18:11:37] eval step=100 val_ppl=7.905
+[18:12:00] step=125 loss=1.8691 lr=2.87e-04
+[18:12:23] step=150 loss=1.6449 lr=2.77e-04
+[18:12:25] eval step=150 val_ppl=4.978
+[18:12:47] step=175 loss=1.5420 lr=2.65e-04
+[18:13:10] step=200 loss=1.4472 lr=2.51e-04
+[18:13:12] eval step=200 val_ppl=4.009
+[18:13:35] step=225 loss=1.3683 lr=2.34e-04
+[18:13:57] step=250 loss=1.3513 lr=2.16e-04
+[18:14:00] eval step=250 val_ppl=3.609
+[18:14:22] step=275 loss=1.3584 lr=1.97e-04
+[18:14:45] step=300 loss=1.2808 lr=1.76e-04
+[18:14:47] eval step=300 val_ppl=3.367
+[18:15:09] step=325 loss=1.2847 lr=1.56e-04
+[18:15:32] step=350 loss=1.1827 lr=1.35e-04
+[18:15:34] eval step=350 val_ppl=3.223
+[18:15:49] deadline hit at step 367
+[18:15:51] final step=367 val_ppl=3.177 train_s=345.6
+[18:15:51] exported 41 records -> experiments/logs/w5/route-halt/model.bin (5.3 MB)
+[18:15:54] quantized eval (31 tensors): val_ppl_q=3.176
+[18:15:54] DONE val_ppl=3.177 val_ppl_q=3.176 steps=367
