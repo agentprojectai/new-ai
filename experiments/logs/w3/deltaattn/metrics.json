@@ -1,0 +1,75 @@
+{
+  "idea": "deltaattn",
+  "params": 5164032,
+  "control_params": 5184000,
+  "params_ratio": 0.9961,
+  "steps_done": 222,
+  "tokens_trained": 909312,
+  "train_time_s": 346.1,
+  "val_ppl": 6.9532,
+  "val_ppl_q": 6.9869,
+  "best_val_ppl": 6.9532,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 13.8544
+    },
+    {
+      "step": 100,
+      "ppl": 10.72
+    },
+    {
+      "step": 150,
+      "ppl": 8.2011
+    },
+    {
+      "step": 200,
+      "ppl": 7.4332
+    },
+    {
+      "step": 222,
+      "ppl": 6.9532
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 2976,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5172740,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 4643.58,
+    "prefill_ms_avg": 13.7,
+    "peak_rss_kb": 15508,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      4654.17,
+      4641.59,
+      4630.76,
+      4647.85
+    ]
+  },
+  "coherence": {
+    "n_samples": 4,
+    "distinct2_mean": 0.297,
+    "repeat4_max": 4,
+    "words_mean": 12.5,
+    "terminal_punct_ratio": 0.0,
+    "gate_repetition": true,
+    "gate_distinct2": false,
+    "gate_sentences": false
+  }
+}

@@ -1,0 +1,19 @@
+[16:30:44] data: train=94371840B valid=16777216B (0.0s)
+[16:30:44] idea=deltaattn params=5,164,032 control=5,184,000 ratio=0.9961
+[16:31:23] step=25 loss=3.5868 lr=1.50e-04
+[16:32:01] step=50 loss=2.6725 lr=3.00e-04
+[16:32:03] eval step=50 val_ppl=13.854
+[16:32:40] step=75 loss=2.3889 lr=2.99e-04
+[16:33:19] step=100 loss=2.3015 lr=2.94e-04
+[16:33:22] eval step=100 val_ppl=10.720
+[16:34:00] step=125 loss=2.1835 lr=2.87e-04
+[16:34:37] step=150 loss=2.1168 lr=2.77e-04
+[16:34:40] eval step=150 val_ppl=8.201
+[16:35:18] step=175 loss=2.0479 lr=2.65e-04
+[16:35:55] step=200 loss=2.0262 lr=2.51e-04
+[16:35:58] eval step=200 val_ppl=7.433
+[16:36:31] deadline hit at step 222
+[16:36:34] final step=222 val_ppl=6.953 train_s=346.1
+[16:36:34] exported 23 records -> experiments/logs/w3/deltaattn/model.bin (5.2 MB)
+[16:36:37] quantized eval (11 tensors): val_ppl_q=6.987
+[16:36:37] DONE val_ppl=6.953 val_ppl_q=6.987 steps=222

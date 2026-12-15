@@ -1,0 +1,28 @@
+[16:30:50] data: train=94371840B valid=16777216B (0.0s)
+[16:30:50] idea=headroute params=5,184,000 control=5,184,000 ratio=1.0000
+[16:31:13] step=25 loss=3.8080 lr=1.50e-04
+[16:31:35] step=50 loss=2.7363 lr=3.00e-04
+[16:31:37] eval step=50 val_ppl=14.894
+[16:32:00] step=75 loss=2.3605 lr=2.99e-04
+[16:32:22] step=100 loss=2.1000 lr=2.94e-04
+[16:32:24] eval step=100 val_ppl=7.710
+[16:32:46] step=125 loss=1.8251 lr=2.87e-04
+[16:33:08] step=150 loss=1.5914 lr=2.77e-04
+[16:33:10] eval step=150 val_ppl=4.726
+[16:33:32] step=175 loss=1.4870 lr=2.65e-04
+[16:33:54] step=200 loss=1.4124 lr=2.51e-04
+[16:33:57] eval step=200 val_ppl=3.903
+[16:34:19] step=225 loss=1.3416 lr=2.34e-04
+[16:34:40] step=250 loss=1.3357 lr=2.16e-04
+[16:34:43] eval step=250 val_ppl=3.540
+[16:35:05] step=275 loss=1.3195 lr=1.97e-04
+[16:35:27] step=300 loss=1.2595 lr=1.76e-04
+[16:35:29] eval step=300 val_ppl=3.282
+[16:35:51] step=325 loss=1.2704 lr=1.56e-04
+[16:36:13] step=350 loss=1.1594 lr=1.35e-04
+[16:36:16] eval step=350 val_ppl=3.141
+[16:36:37] deadline hit at step 374
+[16:36:39] final step=374 val_ppl=3.086 train_s=345.8
+[16:36:39] exported 57 records -> experiments/logs/w3/headroute/model.bin (5.2 MB)
+[16:36:42] quantized eval (31 tensors): val_ppl_q=3.087
+[16:36:42] DONE val_ppl=3.086 val_ppl_q=3.087 steps=374

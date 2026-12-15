@@ -1,0 +1,28 @@
+[16:30:51] data: train=94371840B valid=16777216B (0.0s)
+[16:30:51] idea=commonskip params=5,184,000 control=5,184,000 ratio=1.0000
+[16:31:14] step=25 loss=3.9468 lr=1.50e-04
+[16:31:36] step=50 loss=3.0677 lr=3.00e-04
+[16:31:38] eval step=50 val_ppl=21.005
+[16:32:00] step=75 loss=2.6114 lr=2.99e-04
+[16:32:22] step=100 loss=2.2590 lr=2.94e-04
+[16:32:25] eval step=100 val_ppl=9.435
+[16:32:47] step=125 loss=2.0622 lr=2.87e-04
+[16:33:09] step=150 loss=1.8365 lr=2.77e-04
+[16:33:11] eval step=150 val_ppl=6.321
+[16:33:33] step=175 loss=1.7364 lr=2.65e-04
+[16:33:55] step=200 loss=1.6380 lr=2.51e-04
+[16:33:57] eval step=200 val_ppl=4.904
+[16:34:19] step=225 loss=1.5484 lr=2.34e-04
+[16:34:41] step=250 loss=1.5063 lr=2.16e-04
+[16:34:44] eval step=250 val_ppl=4.235
+[16:35:06] step=275 loss=1.5148 lr=1.97e-04
+[16:35:28] step=300 loss=1.4499 lr=1.76e-04
+[16:35:30] eval step=300 val_ppl=3.874
+[16:35:52] step=325 loss=1.4377 lr=1.56e-04
+[16:36:14] step=350 loss=1.3323 lr=1.35e-04
+[16:36:16] eval step=350 val_ppl=3.641
+[16:36:37] deadline hit at step 374
+[16:36:39] final step=374 val_ppl=3.598 train_s=345.2
+[16:36:39] exported 57 records -> experiments/logs/w3/commonskip/model.bin (5.2 MB)
+[16:36:42] quantized eval (31 tensors): val_ppl_q=3.599
+[16:36:42] DONE val_ppl=3.598 val_ppl_q=3.599 steps=374
