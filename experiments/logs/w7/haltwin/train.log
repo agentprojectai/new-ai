@@ -1,0 +1,46 @@
+[19:07:10] data: train=94371840B valid=16777216B (0.0s)
+[19:07:10] idea=haltwin params=5,310,976 control=5,184,000 ratio=1.0245
+[19:07:23] step=25 loss=3.7599 lr=1.50e-04
+[19:07:35] step=50 loss=2.7103 lr=3.00e-04
+[19:07:36] eval step=50 val_ppl=14.375
+[19:07:49] step=75 loss=2.3054 lr=2.99e-04
+[19:08:01] step=100 loss=2.0052 lr=2.94e-04
+[19:08:02] eval step=100 val_ppl=6.786
+[19:08:15] step=125 loss=1.7266 lr=2.87e-04
+[19:08:27] step=150 loss=1.5267 lr=2.77e-04
+[19:08:28] eval step=150 val_ppl=4.431
+[19:08:41] step=175 loss=1.4483 lr=2.65e-04
+[19:08:53] step=200 loss=1.3845 lr=2.51e-04
+[19:08:54] eval step=200 val_ppl=3.764
+[19:09:06] step=225 loss=1.3051 lr=2.34e-04
+[19:09:19] step=250 loss=1.3052 lr=2.16e-04
+[19:09:20] eval step=250 val_ppl=3.424
+[19:09:32] step=275 loss=1.3084 lr=1.97e-04
+[19:09:45] step=300 loss=1.2470 lr=1.76e-04
+[19:09:46] eval step=300 val_ppl=3.230
+[19:09:58] step=325 loss=1.2528 lr=1.56e-04
+[19:10:10] step=350 loss=1.1494 lr=1.35e-04
+[19:10:12] eval step=350 val_ppl=3.107
+[19:10:24] step=375 loss=1.1826 lr=1.15e-04
+[19:10:37] step=400 loss=1.1507 lr=9.55e-05
+[19:10:38] eval step=400 val_ppl=3.014
+[19:10:50] step=425 loss=1.1188 lr=7.73e-05
+[19:11:03] step=450 loss=1.1391 lr=6.07e-05
+[19:11:04] eval step=450 val_ppl=2.941
+[19:11:16] step=475 loss=1.1408 lr=4.60e-05
+[19:11:28] step=500 loss=1.0879 lr=3.35e-05
+[19:11:30] eval step=500 val_ppl=2.901
+[19:11:42] step=525 loss=1.0773 lr=2.34e-05
+[19:11:54] step=550 loss=1.1063 lr=1.61e-05
+[19:11:55] eval step=550 val_ppl=2.868
+[19:12:08] step=575 loss=1.1339 lr=1.16e-05
+[19:12:20] step=600 loss=1.1336 lr=1.00e-05
+[19:12:21] eval step=600 val_ppl=2.856
+[19:12:33] step=625 loss=1.0822 lr=1.00e-05
+[19:12:46] step=650 loss=1.1670 lr=1.00e-05
+[19:12:47] eval step=650 val_ppl=2.852
+[19:12:56] deadline hit at step 668
+[19:12:57] final step=668 val_ppl=2.845 train_s=345.0
+[19:12:57] exported 39 records -> experiments/logs/w7/haltwin/model.bin (5.3 MB)
+[19:12:58] quantized eval (29 tensors): val_ppl_q=2.846
+[19:12:58] DONE val_ppl=2.845 val_ppl_q=2.846 steps=668
