@@ -331,7 +331,8 @@ struct Runner {
         hf.assign(d, 0); logits.assign(m.V, 0);
         xq.assign(3 * d, 0); xq2.assign(m.ffn, 0);
         int M = 4;
-        Xb.assign((size_t)M * d, 0); Yb.assign((size_t)M * d, 0);
+        Xb.assign((size_t)M * d, 0);
+        Yb.assign((size_t)M * 3 * d, 0);  // qkv gemm writes M*3d floats
         Xqa.assign((size_t)M * 3 * d, 0); Xqb.assign((size_t)M * m.ffn, 0);
         sxA.assign(M, 0); sxB.assign(M, 0); sxb.assign(M, 0);
         attb.assign((size_t)M * d, 0);

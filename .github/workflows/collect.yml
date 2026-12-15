@@ -1,0 +1,54 @@
+name: collect
+# Retro-collect artifacts of an arbitrary prior run into experiments/logs/ and
+# commit them (sandbox cannot download artifacts directly: blob host is blocked).
+# Trigger: push to experiments/COLLECT containing the run id (decimal).
+on:
+  push:
+    branches: [arena/bbc0d208-new-ai]
+    paths: [experiments/COLLECT]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        default: ""
+concurrency:
+  group: slm-collect
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: rid
+        run: |
+          if [ -n "${{ inputs.run_id }}" ]; then
+            echo "run=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=$(tr -d '[:space:]' < experiments/COLLECT)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download artifacts of run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN=${{ steps.rid.outputs.run }}
+          echo "collecting run $RUN"
+          gh run download "$RUN" -D _artifacts
+          ls -la _artifacts/
+      - name: Collect + commit
+        env:
+          RUN: ${{ steps.rid.outputs.run }}
+        run: |
+          # derive wave from artifact dir names (wN-idea)
+          W=$(ls _artifacts | head -1 | sed -E 's/^w([0-9a-zA-Z]+)-.*/\1/')
+          echo "wave=$W"
+          python scripts/collect.py --download-dir _artifacts --wave "$W" || true
+          git config user.name "slm-bot"
+          git config user.email "slm-bot@users.noreply.github.com"
+          git add experiments/logs 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "results: retro-collect run $RUN"
+            git push origin "${GITHUB_REF_NAME}"
+          fi

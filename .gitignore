@@ -4,5 +4,3 @@ __pycache__/
 data/
 runner/slm_bench
 experiments/logs/**/*.bin
-experiments/logs/**/*.log
-/tmp/

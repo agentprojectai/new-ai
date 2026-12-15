@@ -6,6 +6,10 @@ on:
         description: "wave id (takes precedence over experiments/WAVE)"
         required: false
         default: ""
+      ideas:
+        description: 'JSON array of ideas, e.g. ["mtp"] (default: all five)'
+        required: false
+        default: ""
   push:
     branches: [arena/bbc0d208-new-ai]
     paths: [experiments/WAVE]
@@ -32,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        idea: [dense, ternary, ssm, conv, mtp]
+        idea: ${{ fromJSON(inputs.ideas || '["dense","ternary","ssm","conv","mtp"]') }}
     env:
       WAVE: ${{ inputs.wave || needs.meta.outputs.wave }}
       IDEA: ${{ matrix.idea }}
@@ -109,3 +113,33 @@ jobs:
           path: experiments/logs/w${{ env.WAVE }}/${{ matrix.idea }}
           retention-days: 7
           if-no-files-found: warn
+  report:
+    needs: [meta, experiment]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      WAVE: ${{ inputs.wave || needs.meta.outputs.wave }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: w${{ env.WAVE }}-*
+          path: _artifacts
+          if-no-artifacts-found: ignore
+      - name: Collect + summarize
+        run: |
+          python scripts/collect.py --download-dir _artifacts --wave "$WAVE" || true
+          echo "## Wave $WAVE results" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/collect.py --download-dir _artifacts --wave "$WAVE" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Commit results (serialized)
+        run: |
+          git config user.name "slm-bot"
+          git config user.email "slm-bot@users.noreply.github.com"
+          git add experiments/logs/w${WAVE} experiments/LEADERBOARD.md 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to commit"; else
+            git commit -m "results: wave ${WAVE}"
+            git push origin "${GITHUB_REF_NAME}"
+          fi
