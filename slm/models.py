@@ -35,14 +35,23 @@ def _ce(logits: torch.Tensor, targets: torch.Tensor):
 
 
 class TernaryLinear(nn.Module):
-    """A1: forward uses per-output-channel ternary weights (STE backward)."""
+    """A1: forward uses per-output-channel ternary weights (STE backward).
+
+    After an export/reload round-trip the stored weight IS the reconstruction
+    (codes x alpha, exactly what runner/main.cpp computes), so dequant_records
+    flips `prequantized` and forward becomes a plain linear — otherwise the
+    STE re-quantization would rescale everything by 1/alpha (~62x).
+    """
 
     def __init__(self, d_in: int, d_out: int):
         super().__init__()
         self.weight = nn.Parameter(torch.empty(d_out, d_in))
         nn.init.normal_(self.weight, mean=0.0, std=0.02)
+        self.prequantized = False
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.prequantized:
+            return F.linear(x, self.weight)
         w = self.weight
         alpha = w.abs().mean(dim=1, keepdim=True).clamp_min(1e-8)
         w_q = (w / alpha).round().clamp_(-1, 1)
@@ -88,6 +97,7 @@ class DenseBlock(nn.Module):
         self.commonskip = spec.commonskip
         self.windowskip = spec.windowskip
         self.layerroute = spec.layerroute
+        self.attroute = spec.attroute
         self.ln1 = LN(d)
         if spec.kvfree:
             self.q = _linear(d, d, spec.ternary)
@@ -131,6 +141,12 @@ class DenseBlock(nn.Module):
             active = hd.view(1, 1, H) == b.unsqueeze(-1)  # [B,T,H]
             y = y * active.transpose(1, 2).unsqueeze(-1)   # [B,H,T,1]
         y = y.transpose(1, 2).reshape(B, T, d)
+        if self.attroute and tok_ids is not None:
+            # A54: skip attention for ~50% of (token, layer) pairs; the hash
+            # mixes POSITION so no static fixed point can form (layerroute lesson)
+            skip = ((hash32(tok_ids) ^ hash32(pos + 1)) >> self.idx) & 1
+            h_new = h + self.attn_o(y)
+            return torch.where(skip.bool().unsqueeze(-1), h, h_new)
         return h + self.attn_o(y)
 
     def ffn_once(self, h):
@@ -182,7 +198,7 @@ class MoEBlock(nn.Module):
 
     def moe_ffn(self, h, tok_ids):
         xe = self.ln2(h)
-        b = hash_bucket(tok_ids)  # [B,T]
+        b = (hash32(tok_ids) >> 16) & (self.E - 1)  # [B,T] — power-of-2 E
         out = torch.zeros_like(xe)
         for e in range(self.E):
             m = b == e
@@ -205,19 +221,12 @@ class MoEBlock(nn.Module):
         if self.router:
             # A8m: learned router — softmax weights, hard top-2 membership
             # (membership is straight-through; weights carry the router grad)
-            xe = self.ln2(h)
-            p = self.gate(x).softmax(-1)              # [B, T, E]
-            w, idx2 = p.topk(2, dim=-1)               # [B, T, 2]
-            w = w / w.sum(-1, keepdim=True)
-            out = torch.zeros_like(xe)
-            for slot in range(2):
-                e_idx = idx2[..., slot]               # [B, T]
-                wgt = w[..., slot].unsqueeze(-1)      # [B, T, 1]
-                for e in range(self.E):
-                    m = e_idx == e
-                    if bool(m.any()):
-                        out[m] = out[m] + wgt[m] * self.experts[e](xe[m])
-            return h + out
+            h1 = self._router_ffn(h)
+            if self.halting:
+                h2 = self._router_ffn(h1)
+                k_ = hash_iters(tok_ids).unsqueeze(-1)  # [B,T,1]
+                return torch.where(k_ == 2, h2, h1)
+            return h1
         if self.halting:
             # A6xA8: expert bank re-applied for hash-selected tokens (cumulative)
             h1 = self.moe_ffn(h, tok_ids)
@@ -226,6 +235,21 @@ class MoEBlock(nn.Module):
             h = torch.where(k_ == 2, h2, h1)
             return h
         return self.moe_ffn(h, tok_ids)
+
+    def _router_ffn(self, h):
+        xe = self.ln2(h)
+        p = self.gate(xe).softmax(-1)               # [B, T, E]
+        w, idx2 = p.topk(2, dim=-1)                 # [B, T, 2]
+        w = w / w.sum(-1, keepdim=True)
+        out = torch.zeros_like(xe)
+        for slot in range(2):
+            e_idx = idx2[..., slot]                 # [B, T]
+            wgt = w[..., slot].unsqueeze(-1)        # [B, T, 1]
+            for e in range(self.E):
+                m = e_idx == e
+                if bool(m.any()):
+                    out[m] = out[m] + wgt[m] * self.experts[e](xe[m])
+        return h + out
 
 
 @torch.jit.script
@@ -327,6 +351,7 @@ class SSMBlock(nn.Module):
         self.register_buffer("omega0", omega, persistent=False)
         self.ln2 = LN(d)
         self.ffn = SwiGLU(d, spec.ffn, False)
+        self.halting = spec.halting
 
     def forward(self, h, pos=None, tok_ids=None):
         x = self.ln1(h)
@@ -335,8 +360,13 @@ class SSMBlock(nn.Module):
         gain = torch.sigmoid(self.a_g * x + self.b_g)
         y = _osc_scan(delta, gain, u, self.omega0, self.bd)
         h = h + self.w_o(y)
-        h = h + self.ffn(self.ln2(h))
-        return h
+        if self.halting and tok_ids is not None:
+            h1 = h + self.ffn(self.ln2(h))
+            h2 = h1 + self.ffn(self.ln2(h1))
+            k = hash_iters(tok_ids).unsqueeze(-1)  # [B,T,1]
+            h = torch.where(k == 2, h2, h1)
+            return h
+        return h + self.ffn(self.ln2(h))
 
 
 class ConvBlock(nn.Module):

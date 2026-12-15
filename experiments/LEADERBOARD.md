@@ -93,3 +93,35 @@ Wave-4 learnings: (1) learned top-2 routing > fixed hash at equal compute
 (0.926 vs 0.904 with 33% less data); (2) ssm's slow-step problem is cured
 by pairing with a cheap MoE layer (592 steps, survives gate); (3) survivor
 coherence: routelearn joins moe-halt in passing the sentences gate.
+
+## Wave 5 — dispatch plan (ideas pushed, WAVE=5)
+
+- Slots: `dense` + **route-halt** (fusion: MoE-expert halting over router-experts),
+  **ssmhalt** (fusion: MoE halting over SSM), **attroute** (wild: position-mixed
+  per-token attention skip — layerroute lesson applied: skip hash mixes position,
+  `hash32(tok)^hash32(t+1)`; C++/torch gate verified bit-identical). Tested but
+  not dispatched: `moe8` (E=8 passes all gates — ready if a slot opens).
+- Gates: param ±5% (route-halt 1.0249, ssmhalt 1.0078, attroute 1.0000, moe8 1.0008),
+  parity MATCH at n=4 (tiny) and n=32 — all four verified locally; ppl ≤1.02× ctrl,
+  ≥35 tok/s, ≥3/5 coherent, d2 ≥0.75, NLL ≤2.5×. Report ppl at equal tokens,
+  equal wall-clock, equal bytes/token. Wins <3% → second seed next wave.
+
+## Reporting calibration (new rules — from w3/w4 metrics; 4096 tok/step, 345 s deadline)
+
+- Harness: dense = **905 ms/step, ~140 train GFLOPS** (6·params·B·T rule-of-thumb);
+  cheap-step families: moe2 321 ms / 406 GFLOPS, moe-halt 511 ms / 256 GFLOPS,
+  routelearn 600 ms / 218 GFLOPS. The flywheel is step time, not FLOPs.
+- **Equal tokens (@1.5M, interpolated from eval_history)** — ratios vs dense 3.211:
+  moe-halt **0.962** (>3% win holds at equal data), headroute (w3) **0.964**,
+  routelearn 0.983 (**<3% → second seed required for sample-efficiency claims**;
+  its equal-wall-clock win is real), ssmmoe 1.021 (its 0.967 final = more-data
+  effect, NOT sample efficiency), windowskip 1.000, commonskip 1.122.
+- Equal wall-clock = final ppl (all runs hit 345 s). Inference bytes all
+  5.17–5.33 M (±3% → effectively tied).
+- Champion standing, honest three-view lens: **moe-halt = only arch beating dense
+  by >3% at BOTH equal-wall-clock (0.900) and equal-tokens (0.962)**; headroute
+  qualifies on tokens (0.968/0.964) but failed the champion floor (NLL 2.99, d2 .652).
+- Ternary parity bug found & fixed this session: TernaryLinear re-quantized
+  record-loaded weights (1/alpha ≈ 62× error) — `prequantized` pass-through in
+  dequant_records. Tiny-test (n=4) caught it; n=64 had been passing on argmax
+  coincidence. Lesson: tiny-n + value-level checks, not just top1.

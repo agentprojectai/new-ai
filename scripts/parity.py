@@ -83,6 +83,12 @@ def dequant_records(binpath):
     if unexpected:
         raise AssertionError(f"records not matching any model param: {sorted(unexpected)[:6]}")
     model.load_state_dict(sd, strict=False)
+    # record weights are already the codes x alpha reconstruction the runner
+    # uses — disable TernaryLinear's STE re-quantization for parity
+    from slm.models import TernaryLinear
+    for mod in model.modules():
+        if isinstance(mod, TernaryLinear):
+            mod.prequantized = True
     # omega0 is a non-persistent buffer: take from record if present
     for i, blk in enumerate(model.blocks):
         rk = f"blocks.{i}.omega0"

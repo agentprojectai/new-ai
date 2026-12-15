@@ -111,6 +111,7 @@ class Spec:
     router: bool = False     # A8m: learned top-2 softmax router over experts (vs id hash)
     windowskip: bool = False  # A27: frequent bytes attend only the last 64 positions
     layerroute: bool = False  # A37: per token per layer skip when (hash32(tok)>>l)&1
+    attroute: bool = False   # A54: skip ATTENTION (keep FFN) when pos-mixed hash bit set
 
     @property
     def L(self) -> int:
@@ -176,6 +177,20 @@ SPECS: dict[str, Spec] = {
     # A37 layerroute: dense trunk; per token per layer 50% skip by id hash
     "layerroute": Spec("layerroute", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
                        layerroute=True),
+    # wave 5 -------------------------------------------------------------
+    # route-halt: learned router x hash-gated expert reapplication (fusion)
+    "route-halt": Spec("route-halt", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4,
+                       moe_e=4, router=True, halting=True),
+    # ssmhalt: ssmmoe x halting — hash-gated ffn reapplication on both blocks
+    "ssmhalt": Spec("ssmhalt", ("ssm", "attn"), d=256, ffn=1240, heads=4, kv=4,
+                    moe_e=4, halting=True),
+    # A54 attroute: dense trunk; attention skipped per token/layer with a
+    # POSITION-MIXED hash (breaks the layerroute static-attractor failure mode)
+    "attroute": Spec("attroute", ("attn",) * 6, d=256, ffn=768, heads=4, kv=4,
+                     attroute=True),
+    # moe8: champion mutation — 8 narrower experts (ffn=374 -> 1.0008 params)
+    "moe8": Spec("moe8", ("attn",) * 2, d=256, ffn=374, heads=4, kv=4,
+                 moe_e=8, halting=True),
 }
 
 # A9: bytes whose FFN is skipped under commonskip. FIXED constant — must be

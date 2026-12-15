@@ -270,11 +270,11 @@ struct LPar {
     float sg = 0.f, su = 0.f, sd = 0.f;
     const uint8_t *fg_t = nullptr, *fu_t = nullptr, *fd_t = nullptr;
     const float *fg_a = nullptr, *fu_a = nullptr, *fd_a = nullptr;
-    // moe experts (max 4)
-    const int8_t *eg[4] = {nullptr, nullptr, nullptr, nullptr};
-    const int8_t *eu[4] = {nullptr, nullptr, nullptr, nullptr};
-    const int8_t *ed[4] = {nullptr, nullptr, nullptr, nullptr};
-    float esg[4] = {0, 0, 0, 0}, esu[4] = {0, 0, 0, 0}, esd[4] = {0, 0, 0, 0};
+    // moe experts (max 8 — moe8)
+    const int8_t *eg[8] = {};
+    const int8_t *eu[8] = {};
+    const int8_t *ed[8] = {};
+    float esg[8] = {}, esu[8] = {}, esd[8] = {};
     // ssm
     const int8_t *wu = nullptr, *wo = nullptr; float swu = 0.f, swo = 0.f;
     const float *a_d = nullptr, *b_d = nullptr, *a_g = nullptr, *b_g = nullptr,
@@ -286,8 +286,8 @@ struct LPar {
     // deltaattn: elementwise beta vector (int8, dequant on the fly)
     const int8_t *beta = nullptr;
     float sbeta = 0.f;
-    // wave-4 flags
-    bool router = false, windowskip = false, layerroute = false;
+    // wave-4/5 flags
+    bool router = false, windowskip = false, layerroute = false, attroute = false;
     const float *rw = nullptr;  // learned router [E, d] fp32
 };
 
@@ -321,12 +321,15 @@ struct Runner {
         krot.resize((size_t)tmax * m.d);
         dS.resize((size_t)m.L * m.heads * (m.d / std::max(1, m.heads)) * (m.d / std::max(1, m.heads)), 0.f);
         beta_.resize(m.d);
-        bool is_halting = (mm.idea == "halting" || mm.idea == "moe-halt");
+        bool is_halting = (mm.idea == "halting" || mm.idea == "moe-halt" ||
+                           mm.idea == "route-halt" || mm.idea == "ssmhalt" ||
+                           mm.idea == "moe8");
         bool is_headroute = (mm.idea == "headroute");
         bool is_commonskip = (mm.idea == "commonskip");
-        bool is_router = (mm.idea == "routelearn");
+        bool is_router = (mm.idea == "routelearn" || mm.idea == "route-halt");
         bool is_windowskip = (mm.idea == "windowskip");
         bool is_layerroute = (mm.idea == "layerroute");
+        bool is_attroute = (mm.idea == "attroute");
         for (int l = 0; l < m.L; l++) {
             char p[64]; snprintf(p, sizeof p, "blocks.%d.", l);
             std::string P = p;
@@ -345,6 +348,7 @@ struct Runner {
                 q.fg = m.get(P + "ffn.gate.weight").i8(); q.sg = m.get(P + "ffn.gate.weight").scale;
                 q.fu = m.get(P + "ffn.up.weight").i8();   q.su = m.get(P + "ffn.up.weight").scale;
                 q.fd = m.get(P + "ffn.down.weight").i8(); q.sd = m.get(P + "ffn.down.weight").scale;
+                q.halting = is_halting;  // ssmhalt: hash-gated ffn reapply
             } else if (m.has(P + "a")) {
                 q.type = T_CONV;
                 q.ca = m.get(P + "a").f32();
@@ -372,9 +376,15 @@ struct Runner {
                     q.qkv = m.get(P + "qkv.weight").i8();    q.qkv_s = m.get(P + "qkv.weight").scale;
                     q.o_w = m.get(P + "attn_o.weight").i8(); q.o_s = m.get(P + "attn_o.weight").scale;
                 }
-                if (m.has(P + "e0.gate.weight")) {  // moe experts
-                    q.moe_e = 4;
-                    for (int e = 0; e < 4; e++) {
+                if (m.has(P + "e0.gate.weight")) {  // moe experts (4 or 8)
+                    q.moe_e = 0;
+                    while (q.moe_e < 8) {
+                        char chk[80];
+                        snprintf(chk, sizeof chk, "blocks.%d.e%d.gate.weight", l, q.moe_e);
+                        if (!m.has(chk)) break;
+                        q.moe_e++;
+                    }
+                    for (int e = 0; e < q.moe_e; e++) {
                         char ep[80];
                         snprintf(ep, sizeof ep, "blocks.%d.e%d.", l, e);
                         std::string E = ep;
@@ -397,6 +407,7 @@ struct Runner {
                 q.router = is_router;
                 q.windowskip = is_windowskip;
                 q.layerroute = is_layerroute;
+                q.attroute = is_attroute;
                 if (m.has(P + "router.weight"))
                     q.rw = m.get(P + "router.weight").f32();
                 if (m.has(P + "beta")) {  // A22 deltaattn
@@ -534,6 +545,10 @@ struct Runner {
         // A37 layerroute: ~50% of tokens skip this layer entirely
         if (q.layerroute && ((idhash(tok_id) >> (l & 7)) & 1u)) return;
         int d = m.d, H = m.heads;
+        // A54 attroute: skip ATTENTION (not the FFN) with a position-mixed hash
+        bool askip = q.attroute &&
+                     (((idhash(tok_id) ^ idhash(t + 1)) >> (l & 7)) & 1u);
+        if (!askip) {
         ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
         if (q.kvfree) {
             float sx;
@@ -587,9 +602,11 @@ struct Runner {
             else       gemv_i8(q.o_w, q.o_s, xq.data(), sxa, d, d, x2.data());
         }
         for (int i = 0; i < d; i++) h[i] += x2[i];
-        if (getenv("SLM_DEBUG")) fprintf(stderr, "  attn-only L%d: %.5f %.5f %.5f %.5f (tok=%d bucket=%d)\n",
+        }  // !askip
+        if (getenv("SLM_DEBUG")) fprintf(stderr, "  attn-only L%d: %.5f %.5f %.5f %.5f (tok=%d bucket=%d askip=%d xor=%x)\n",
                                          l, h[0], h[1], h[2], h[3], tok_id,
-                                         q.moe_e ? (int)((idhash(tok_id) >> 16) & 3u) : -1);
+                                         q.moe_e ? (int)((idhash(tok_id) >> 16) & (unsigned)(q.moe_e - 1)) : -1,
+                                         (int)askip, (int)(idhash(tok_id) ^ idhash(t + 1)));
 
         // A9 commonskip: no FFN for high-frequency bytes (integer-exact gate)
         if (q.commonskip && common_byte(tok_id)) return;
@@ -598,13 +615,13 @@ struct Runner {
         int iters = 1;
         if (q.halting) iters = 1 + ((idhash(tok_id) >> 16) & 1u);
         int bucket = -1;
-        if (q.moe_e) bucket = (int)((idhash(tok_id) >> 16) & 3u);
+        if (q.moe_e && !q.router) bucket = (int)((idhash(tok_id) >> 16) & (unsigned)(q.moe_e - 1));
         for (int it = 0; it < iters; it++) {
             ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
             float sx;
             if (q.router) {
                 // A8m: learned top-2 softmax router — rw is fp32, exact vs torch
-                float lg[4], mx = -1e30f;
+                float lg[8], mx = -1e30f;
                 for (int e = 0; e < q.moe_e; e++) {
                     lg[e] = dot_f(q.rw + (size_t)e * d, x.data(), d);
                     if (lg[e] > mx) mx = lg[e];
@@ -699,7 +716,7 @@ struct Runner {
     }
 
     // ---- oscillatory SSM layer body ----
-    void body_ssm(int l) {
+    void body_ssm(int l, int tok_id) {
         const LPar& q = lp[l];
         int d = m.d;
         ln_fp(h.data(), d, q.ln1w, q.ln1b, x.data());
@@ -726,14 +743,19 @@ struct Runner {
         quantize(rvec_.data(), d, xq.data(), sx);
         gemv_i8(q.wo, q.swo, xq.data(), sx, d, d, x2.data());
         for (int i = 0; i < d; i++) h[i] += x2[i];
-        ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
-        quantize(x.data(), d, xq.data(), sx);
-        gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
-        gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
-        silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
-        quantize(f1.data(), m.ffn, xq2.data(), sx);
-        gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
-        for (int i = 0; i < d; i++) h[i] += x2[i];
+        // ssmhalt: hash-gated ffn reapplication (cumulative, mirrors torch)
+        int iters = 1;
+        if (q.halting) iters = 1 + ((idhash(tok_id) >> 16) & 1u);
+        for (int it = 0; it < iters; it++) {
+            ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+            quantize(x.data(), d, xq.data(), sx);
+            gemv_i8(q.fg, q.sg, xq.data(), sx, d, m.ffn, f1.data());
+            gemv_i8(q.fu, q.su, xq.data(), sx, d, m.ffn, f2.data());
+            silu_mul(f1.data(), f2.data(), m.ffn, f1.data());
+            quantize(f1.data(), m.ffn, xq2.data(), sx);
+            gemv_i8(q.fd, q.sd, xq2.data(), sx, m.ffn, d, x2.data());
+            for (int i = 0; i < d; i++) h[i] += x2[i];
+        }
     }
 
     // ---- temporal circulant conv layer body ----
@@ -772,7 +794,7 @@ struct Runner {
         static const bool dbg = getenv("SLM_DEBUG") != nullptr;
         if (dbg) fprintf(stderr, "h emb:  %.5f %.5f %.5f %.5f\n", h[0], h[1], h[2], h[3]);
         for (int l = 0; l < m.L; l++) {
-            if (lp[l].type == T_SSM) body_ssm(l);
+            if (lp[l].type == T_SSM) body_ssm(l, id);
             else if (lp[l].type == T_CONV) body_conv(l, t);
             else if (lp[l].type == T_DELTA) body_delta(l, t);
             else body_attn(l, t, id);
