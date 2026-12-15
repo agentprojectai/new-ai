@@ -3,64 +3,68 @@
   "params": 5310976,
   "control_params": 5184000,
   "params_ratio": 1.0245,
-  "steps_done": 627,
-  "tokens_trained": 2568192,
+  "steps_done": 668,
+  "tokens_trained": 2736128,
   "train_time_s": 345.0,
-  "val_ppl": 2.8579,
-  "val_ppl_q": 2.8581,
-  "best_val_ppl": 2.8579,
+  "val_ppl": 2.8454,
+  "val_ppl_q": 2.8455,
+  "best_val_ppl": 2.8454,
   "eval_history": [
     {
       "step": 50,
-      "ppl": 14.5441
+      "ppl": 14.3747
     },
     {
       "step": 100,
-      "ppl": 7.0872
+      "ppl": 6.7857
     },
     {
       "step": 150,
-      "ppl": 4.5109
+      "ppl": 4.431
     },
     {
       "step": 200,
-      "ppl": 3.7941
+      "ppl": 3.7645
     },
     {
       "step": 250,
-      "ppl": 3.447
+      "ppl": 3.4241
     },
     {
       "step": 300,
-      "ppl": 3.2434
+      "ppl": 3.2298
     },
     {
       "step": 350,
-      "ppl": 3.1209
+      "ppl": 3.1074
     },
     {
       "step": 400,
-      "ppl": 3.0205
+      "ppl": 3.0144
     },
     {
       "step": 450,
-      "ppl": 2.9509
+      "ppl": 2.9412
     },
     {
       "step": 500,
-      "ppl": 2.9089
+      "ppl": 2.9014
     },
     {
       "step": 550,
-      "ppl": 2.8741
+      "ppl": 2.8679
     },
     {
       "step": 600,
-      "ppl": 2.8626
+      "ppl": 2.856
     },
     {
-      "step": 627,
-      "ppl": 2.8579
+      "step": 650,
+      "ppl": 2.8522
+    },
+    {
+      "step": 668,
+      "ppl": 2.8454
     }
   ],
   "deadline_s": 380.0,
@@ -80,26 +84,26 @@
   "torch": "2.15.0+cpu",
   "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
   "bench": {
-    "decode_tps": 7673.66,
-    "prefill_ms_avg": 7.1,
-    "peak_rss_kb": 15640,
+    "decode_tps": 9127.08,
+    "prefill_ms_avg": 6.2,
+    "peak_rss_kb": 15632,
     "gen_tokens": 1024,
     "prompt_len": 1024,
     "gen": 256,
     "prompts": 4,
     "tps_per_prompt": [
-      7555.07,
-      7610.36,
-      7818.92,
-      7715.6
+      9113.01,
+      9169.15,
+      9176.42,
+      9050.89
     ]
   },
   "coherence": {
     "n_samples": 4,
-    "distinct2_mean": 0.917,
+    "distinct2_mean": 0.966,
     "repeat4_max": 1,
-    "words_mean": 42.2,
-    "terminal_punct_ratio": 0.041,
+    "words_mean": 37.5,
+    "terminal_punct_ratio": 0.073,
     "gate_repetition": true,
     "gate_distinct2": true,
     "gate_sentences": true
