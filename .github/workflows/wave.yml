@@ -52,6 +52,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Resolve idea/seed (supports idea@seed matrix entries)
+        run: |
+          I="$IDEA"
+          if [[ "$I" == *@* ]]; then
+            echo "SEED=${I##*@}" >> "$GITHUB_ENV"
+            echo "IDEA=${I%@*}" >> "$GITHUB_ENV"
+            echo "resolved idea=${I%@*} seed=${I##*@}"
+          else
+            echo "SEED=1234" >> "$GITHUB_ENV"
+            echo "resolved idea=$I seed=1234"
+          fi
+          echo "IDEA_ART=$(printf '%s' "$I" | tr '@' '_')" >> "$GITHUB_ENV"
+
       - name: System info
         run: |
           echo "wave=$WAVE idea=$IDEA"
@@ -97,7 +110,7 @@ jobs:
             --deadline-s 380 \
             --batch 32 --seq 128 \
             --eval-tokens 32768 --eval-every 50 \
-            --threads 4 --seed 1234
+            --threads 4 --seed "${SEED:-1234}"
 
       - name: Benchmark (C++ NEON runner)
         run: |
@@ -116,8 +129,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: w${{ env.WAVE }}-${{ matrix.idea }}
-          path: experiments/logs/w${{ env.WAVE }}/${{ matrix.idea }}
+          name: w${{ env.WAVE }}-${{ env.IDEA_ART }}
+          path: experiments/logs/w${{ env.WAVE }}/${{ env.IDEA }}
           retention-days: 7
           if-no-files-found: warn
   report:

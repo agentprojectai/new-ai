@@ -186,6 +186,7 @@ class MoEBlock(nn.Module):
         self.E = spec.moe_e
         self.halting = spec.halting
         self.router = spec.router
+        self.gatehalting = spec.gatehalting
         self.ln1 = LN(d)
         self.qkv = _linear(d, 3 * d, spec.ternary)
         self.attn_o = _linear(d, d, spec.ternary)
@@ -221,6 +222,14 @@ class MoEBlock(nn.Module):
         if self.router:
             # A8m: learned router — softmax weights, hard top-2 membership
             # (membership is straight-through; weights carry the router grad)
+            if self.gatehalting:
+                # A55: confidence-gated halting — top-1 router prob < 0.5 means
+                # the router is unsure, so reapply the expert bank once. Confidence
+                # is read from the PRE-loop ln2(h), mirroring runner/main.cpp.
+                conf = self.gate(self.ln2(h)).softmax(-1).max(-1).values  # [B,T]
+                h1 = self._router_ffn(h)
+                h2 = self._router_ffn(h1)
+                return torch.where((conf < 0.5).unsqueeze(-1), h2, h1)
             h1 = self._router_ffn(h)
             if self.halting:
                 h2 = self._router_ffn(h1)

@@ -125,3 +125,40 @@ coherence: routelearn joins moe-halt in passing the sentences gate.
   record-loaded weights (1/alpha ≈ 62× error) — `prequantized` pass-through in
   dequant_records. Tiny-test (n=4) caught it; n=64 had been passing on argmax
   coincidence. Lesson: tiny-n + value-level checks, not just top1.
+
+## Wave 5 — run 49611324776 (all 6 jobs green)
+
+| idea | steps | tokens | ppl | ratio | tps | @1.5M tok | sentences | verdict |
+|---|---|---|---|---|---|---|---|---|
+| dense | 396 | 1.62M | 3.152 | ctrl | 3693 | 1.000 | ✗ (ctrl) | control |
+| route-halt | 367 | 1.50M | 3.176 | 1.003 | 5418 (+47%) | 0.988 | ✓ | speed-at-parity; strictly dominated by moe-halt |
+| ssmhalt | 387 | 1.59M | 3.211 | 1.013 | 5575 (+51%) | 1.014 | ✗ | dominated by ssmmoe (0.967/8361) |
+| attroute | 381 | 1.56M | 3.898 | 1.230 | 4206 (+14%) | 1.230 | ✗ | **SCRAP** — attention is load-bearing |
+
+Post-mortems (they seed wave 6):
+- **route-halt**: hash-gated halting TRUNCATES learned-router specialization
+  (routelearn 0.926 → 1.003). Halting pays only when the skipped compute is
+  REDUNDANT (hash experts re-apply the same bank — moe-halt 0.895 < moe2 0.904)
+  — not when it is SPECIFIC (a router's per-layer choice, an SSM's state step).
+  → routegate: let the ROUTER's confidence decide the second iteration (wild).
+- **ssmhalt**: halving SSM iterations cuts state quality (0.967 → 1.013);
+  sequential state needs all its steps. ssmmoe stays the chimera survivor.
+- **attroute**: whole-attention positional skip costs +23% ppl at only +14% tps;
+  only span caps (windowskip) are marginally viable → haltwin tests span-cap
+  on the champion instead.
+- Champion standing unchanged: **moe-halt** (0.900 wall-clock / 0.962 equal-token,
+  sentences ✓) — the only >3% two-view winner.
+
+## Wave 6 — dispatch plan (second seeds + 3 novel; WAVE=6)
+
+- Slots (6): `dense`, **moe-halt@4321** (champion second seed),
+  **routelearn@4321** (REQUIRED: equal-token win 1.7% <3%),
+  **routegate** (wild — confidence-gated halting: top-1 router prob <0.5 →
+  2 expert iters), **haltwin** (moe-halt × windowskip — span-cap speed compound),
+  **ssmroute** (ssmroute = ssmmoe × learned router — chimera + learned routing).
+- Novel share: 3/5 candidates = 60% ✓; one wild slot ✓; workflow now supports
+  `idea@seed` matrix entries (Resolve step + `--seed ${SEED:-1234}`).
+- Local verification (new-rule tiny tests): param gates routegate 1.0249,
+  haltwin 1.0245, ssmroute 1.0080 ✓; parity MATCH at n=4 AND n=32 for all three
+  ✓; smokes exported (routegate 2.627, haltwin 2.161, ssmroute 2.415);
+  regression n=4 on routelearn/route-halt/moe-halt/dense/ssmmoe all MATCH ✓.

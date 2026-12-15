@@ -288,6 +288,7 @@ struct LPar {
     float sbeta = 0.f;
     // wave-4/5 flags
     bool router = false, windowskip = false, layerroute = false, attroute = false;
+    bool gatehalting = false;
     const float *rw = nullptr;  // learned router [E, d] fp32
 };
 
@@ -323,11 +324,13 @@ struct Runner {
         beta_.resize(m.d);
         bool is_halting = (mm.idea == "halting" || mm.idea == "moe-halt" ||
                            mm.idea == "route-halt" || mm.idea == "ssmhalt" ||
-                           mm.idea == "moe8");
+                           mm.idea == "moe8" || mm.idea == "haltwin");
         bool is_headroute = (mm.idea == "headroute");
         bool is_commonskip = (mm.idea == "commonskip");
-        bool is_router = (mm.idea == "routelearn" || mm.idea == "route-halt");
-        bool is_windowskip = (mm.idea == "windowskip");
+        bool is_router = (mm.idea == "routelearn" || mm.idea == "route-halt" ||
+                          mm.idea == "routegate" || mm.idea == "ssmroute");
+        bool is_gatehalting = (mm.idea == "routegate");
+        bool is_windowskip = (mm.idea == "windowskip" || mm.idea == "haltwin");
         bool is_layerroute = (mm.idea == "layerroute");
         bool is_attroute = (mm.idea == "attroute");
         for (int l = 0; l < m.L; l++) {
@@ -405,6 +408,7 @@ struct Runner {
                 q.headroute = is_headroute;
                 q.commonskip = is_commonskip;
                 q.router = is_router;
+                q.gatehalting = is_gatehalting;
                 q.windowskip = is_windowskip;
                 q.layerroute = is_layerroute;
                 q.attroute = is_attroute;
@@ -616,6 +620,19 @@ struct Runner {
         if (q.halting) iters = 1 + ((idhash(tok_id) >> 16) & 1u);
         int bucket = -1;
         if (q.moe_e && !q.router) bucket = (int)((idhash(tok_id) >> 16) & (unsigned)(q.moe_e - 1));
+        if (q.gatehalting && q.router) {
+            // A55: confidence-gated halting — top-1 router prob = 1/sum(exp(lg-mx))
+            // on the PRE-loop ln2(h); below 0.5 the router is unsure -> 2 iters.
+            ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
+            float lgc[8], mxc = -1e30f;
+            for (int e = 0; e < q.moe_e; e++) {
+                lgc[e] = dot_f(q.rw + (size_t)e * d, x.data(), d);
+                if (lgc[e] > mxc) mxc = lgc[e];
+            }
+            float denc = 0.f;
+            for (int e = 0; e < q.moe_e; e++) denc += std::exp(lgc[e] - mxc);
+            if (1.f / denc < 0.5f) iters = 2;
+        }
         for (int it = 0; it < iters; it++) {
             ln_fp(h.data(), d, q.ln2w, q.ln2b, x.data());
             float sx;

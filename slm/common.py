@@ -112,6 +112,7 @@ class Spec:
     windowskip: bool = False  # A27: frequent bytes attend only the last 64 positions
     layerroute: bool = False  # A37: per token per layer skip when (hash32(tok)>>l)&1
     attroute: bool = False   # A54: skip ATTENTION (keep FFN) when pos-mixed hash bit set
+    gatehalting: bool = False  # A55: iters from ROUTER CONFIDENCE (top-1 p<0.5) not hash
 
     @property
     def L(self) -> int:
@@ -181,6 +182,16 @@ SPECS: dict[str, Spec] = {
     # route-halt: learned router x hash-gated expert reapplication (fusion)
     "route-halt": Spec("route-halt", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4,
                        moe_e=4, router=True, halting=True),
+    # A55 routegate (wild): routelearn x confidence-gated halting — the learned
+    # router decides where compute matters (skip only low-confidence tokens)
+    "routegate": Spec("routegate", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4,
+                      moe_e=4, router=True, gatehalting=True),
+    # haltwin: moe-halt x windowskip — span-capped attention over halting MoE
+    "haltwin": Spec("haltwin", ("attn",) * 2, d=256, ffn=768, heads=4, kv=4,
+                    moe_e=4, halting=True, windowskip=True),
+    # ssmroute: ssmmoe x learned router (chimera + learned routing)
+    "ssmroute": Spec("ssmroute", ("ssm", "attn"), d=256, ffn=1240, heads=4, kv=4,
+                     moe_e=4, router=True),
     # ssmhalt: ssmmoe x halting — hash-gated ffn reapplication on both blocks
     "ssmhalt": Spec("ssmhalt", ("ssm", "attn"), d=256, ffn=1240, heads=4, kv=4,
                     moe_e=4, halting=True),
