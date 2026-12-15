@@ -1,0 +1,62 @@
+{
+  "idea": "layerroute",
+  "params": 5184000,
+  "control_params": 5184000,
+  "params_ratio": 1.0,
+  "steps_done": 366,
+  "tokens_trained": 1499136,
+  "train_time_s": 345.9,
+  "val_ppl": 3.4996,
+  "val_ppl_q": 3.5009,
+  "best_val_ppl": 3.4996,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 16.1576
+    },
+    {
+      "step": 100,
+      "ppl": 8.3322
+    },
+    {
+      "step": 150,
+      "ppl": 5.4194
+    },
+    {
+      "step": 200,
+      "ppl": 4.4516
+    },
+    {
+      "step": 250,
+      "ppl": 3.9703
+    },
+    {
+      "step": 300,
+      "ppl": 3.7186
+    },
+    {
+      "step": 350,
+      "ppl": 3.5605
+    },
+    {
+      "step": 366,
+      "ppl": 3.4996
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 6,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5206530,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}

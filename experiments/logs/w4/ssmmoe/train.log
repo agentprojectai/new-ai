@@ -1,0 +1,41 @@
+[16:53:43] data: train=94371840B valid=16777216B (0.0s)
+[16:53:43] idea=ssmmoe params=5,224,192 control=5,184,000 ratio=1.0078
+[16:53:59] step=25 loss=3.5868 lr=1.50e-04
+[16:54:13] step=50 loss=2.6820 lr=3.00e-04
+[16:54:14] eval step=50 val_ppl=13.961
+[16:54:28] step=75 loss=2.3031 lr=2.99e-04
+[16:54:42] step=100 loss=2.0224 lr=2.94e-04
+[16:54:43] eval step=100 val_ppl=6.973
+[16:54:57] step=125 loss=1.7483 lr=2.87e-04
+[16:55:11] step=150 loss=1.5468 lr=2.77e-04
+[16:55:12] eval step=150 val_ppl=4.596
+[16:55:27] step=175 loss=1.4799 lr=2.65e-04
+[16:55:41] step=200 loss=1.4230 lr=2.51e-04
+[16:55:42] eval step=200 val_ppl=3.942
+[16:55:56] step=225 loss=1.3618 lr=2.34e-04
+[16:56:10] step=250 loss=1.3638 lr=2.16e-04
+[16:56:11] eval step=250 val_ppl=3.622
+[16:56:25] step=275 loss=1.3628 lr=1.97e-04
+[16:56:39] step=300 loss=1.3273 lr=1.76e-04
+[16:56:40] eval step=300 val_ppl=3.420
+[16:56:54] step=325 loss=1.3122 lr=1.56e-04
+[16:57:08] step=350 loss=1.2205 lr=1.35e-04
+[16:57:10] eval step=350 val_ppl=3.310
+[16:57:24] step=375 loss=1.2622 lr=1.15e-04
+[16:57:38] step=400 loss=1.2224 lr=9.55e-05
+[16:57:39] eval step=400 val_ppl=3.216
+[16:57:53] step=425 loss=1.1986 lr=7.73e-05
+[16:58:07] step=450 loss=1.1970 lr=6.07e-05
+[16:58:08] eval step=450 val_ppl=3.158
+[16:58:22] step=475 loss=1.2055 lr=4.60e-05
+[16:58:36] step=500 loss=1.1699 lr=3.35e-05
+[16:58:37] eval step=500 val_ppl=3.110
+[16:58:51] step=525 loss=1.1673 lr=2.34e-05
+[16:59:05] step=550 loss=1.1871 lr=1.61e-05
+[16:59:07] eval step=550 val_ppl=3.079
+[16:59:21] step=575 loss=1.2226 lr=1.16e-05
+[16:59:30] deadline hit at step 592
+[16:59:31] final step=592 val_ppl=3.064 train_s=345.3
+[16:59:31] exported 36 records -> experiments/logs/w4/ssmmoe/model.bin (5.2 MB)
+[16:59:32] quantized eval (20 tensors): val_ppl_q=3.063
+[16:59:32] DONE val_ppl=3.064 val_ppl_q=3.063 steps=592

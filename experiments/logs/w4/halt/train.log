@@ -1,0 +1,47 @@
+[16:53:28] data: train=94371840B valid=16777216B (0.0s)
+[16:53:28] idea=moe-halt params=5,310,976 control=5,184,000 ratio=1.0245
+[16:53:41] step=25 loss=3.7581 lr=1.50e-04
+[16:53:53] step=50 loss=2.7269 lr=3.00e-04
+[16:53:55] eval step=50 val_ppl=14.544
+[16:54:07] step=75 loss=2.3303 lr=2.99e-04
+[16:54:19] step=100 loss=2.0374 lr=2.94e-04
+[16:54:20] eval step=100 val_ppl=7.087
+[16:54:32] step=125 loss=1.7520 lr=2.87e-04
+[16:54:45] step=150 loss=1.5452 lr=2.77e-04
+[16:54:46] eval step=150 val_ppl=4.511
+[16:54:58] step=175 loss=1.4647 lr=2.65e-04
+[16:55:10] step=200 loss=1.3894 lr=2.51e-04
+[16:55:11] eval step=200 val_ppl=3.794
+[16:55:24] step=225 loss=1.3139 lr=2.34e-04
+[16:55:36] step=250 loss=1.3084 lr=2.16e-04
+[16:55:37] eval step=250 val_ppl=3.447
+[16:55:49] step=275 loss=1.3182 lr=1.97e-04
+[16:56:01] step=300 loss=1.2511 lr=1.76e-04
+[16:56:03] eval step=300 val_ppl=3.243
+[16:56:15] step=325 loss=1.2615 lr=1.56e-04
+[16:56:27] step=350 loss=1.1547 lr=1.35e-04
+[16:56:29] eval step=350 val_ppl=3.121
+[16:56:41] step=375 loss=1.1842 lr=1.15e-04
+[16:56:53] step=400 loss=1.1578 lr=9.55e-05
+[16:56:54] eval step=400 val_ppl=3.021
+[16:57:06] step=425 loss=1.1264 lr=7.73e-05
+[16:57:19] step=450 loss=1.1443 lr=6.07e-05
+[16:57:20] eval step=450 val_ppl=2.951
+[16:57:32] step=475 loss=1.1449 lr=4.60e-05
+[16:57:44] step=500 loss=1.0925 lr=3.35e-05
+[16:57:45] eval step=500 val_ppl=2.909
+[16:57:57] step=525 loss=1.0793 lr=2.34e-05
+[16:58:10] step=550 loss=1.1135 lr=1.61e-05
+[16:58:11] eval step=550 val_ppl=2.874
+[16:58:23] step=575 loss=1.1440 lr=1.16e-05
+[16:58:35] step=600 loss=1.1372 lr=1.00e-05
+[16:58:36] eval step=600 val_ppl=2.863
+[16:58:49] step=625 loss=1.0852 lr=1.00e-05
+[16:59:01] step=650 loss=1.1703 lr=1.00e-05
+[16:59:02] eval step=650 val_ppl=2.857
+[16:59:14] step=675 loss=1.1501 lr=1.00e-05
+[16:59:15] deadline hit at step 676
+[16:59:16] final step=676 val_ppl=2.849 train_s=345.4
+[16:59:16] exported 39 records -> experiments/logs/w4/moe-halt/model.bin (5.3 MB)
+[16:59:17] quantized eval (29 tensors): val_ppl_q=2.850
+[16:59:17] DONE val_ppl=2.849 val_ppl_q=2.850 steps=676

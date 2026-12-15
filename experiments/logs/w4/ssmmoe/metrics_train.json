@@ -1,0 +1,78 @@
+{
+  "idea": "ssmmoe",
+  "params": 5224192,
+  "control_params": 5184000,
+  "params_ratio": 1.0078,
+  "steps_done": 592,
+  "tokens_trained": 2424832,
+  "train_time_s": 345.3,
+  "val_ppl": 3.0638,
+  "val_ppl_q": 3.0635,
+  "best_val_ppl": 3.0638,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 13.9611
+    },
+    {
+      "step": 100,
+      "ppl": 6.973
+    },
+    {
+      "step": 150,
+      "ppl": 4.5958
+    },
+    {
+      "step": 200,
+      "ppl": 3.9425
+    },
+    {
+      "step": 250,
+      "ppl": 3.6215
+    },
+    {
+      "step": 300,
+      "ppl": 3.4198
+    },
+    {
+      "step": 350,
+      "ppl": 3.3098
+    },
+    {
+      "step": 400,
+      "ppl": 3.2158
+    },
+    {
+      "step": 450,
+      "ppl": 3.158
+    },
+    {
+      "step": 500,
+      "ppl": 3.1105
+    },
+    {
+      "step": 550,
+      "ppl": 3.0789
+    },
+    {
+      "step": 592,
+      "ppl": 3.0638
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 1240,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5237817,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39"
+}

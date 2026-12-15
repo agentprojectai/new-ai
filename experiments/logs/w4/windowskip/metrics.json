@@ -1,0 +1,91 @@
+{
+  "idea": "windowskip",
+  "params": 5184000,
+  "control_params": 5184000,
+  "params_ratio": 1.0,
+  "steps_done": 400,
+  "tokens_trained": 1638400,
+  "train_time_s": 347.7,
+  "val_ppl": 3.1237,
+  "val_ppl_q": 3.1242,
+  "best_val_ppl": 3.1237,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 17.5339
+    },
+    {
+      "step": 100,
+      "ppl": 8.7974
+    },
+    {
+      "step": 150,
+      "ppl": 5.392
+    },
+    {
+      "step": 200,
+      "ppl": 4.2313
+    },
+    {
+      "step": 250,
+      "ppl": 3.6944
+    },
+    {
+      "step": 300,
+      "ppl": 3.4456
+    },
+    {
+      "step": 350,
+      "ppl": 3.2513
+    },
+    {
+      "step": 400,
+      "ppl": 3.1237
+    },
+    {
+      "step": 400,
+      "ppl": 3.1237
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 6,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5206530,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 4807.46,
+    "prefill_ms_avg": 11.3,
+    "peak_rss_kb": 26128,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      4821.36,
+      4795.79,
+      4808.54,
+      4804.23
+    ]
+  },
+  "coherence": {
+    "n_samples": 4,
+    "distinct2_mean": 0.644,
+    "repeat4_max": 1,
+    "words_mean": 55.8,
+    "terminal_punct_ratio": 0.022,
+    "gate_repetition": true,
+    "gate_distinct2": false,
+    "gate_sentences": false
+  }
+}

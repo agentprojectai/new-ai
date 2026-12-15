@@ -1,0 +1,31 @@
+[16:53:23] data: train=94371840B valid=16777216B (0.0s)
+[16:53:23] idea=windowskip params=5,184,000 control=5,184,000 ratio=1.0000
+[16:53:45] step=25 loss=3.9582 lr=1.50e-04
+[16:54:05] step=50 loss=2.8930 lr=3.00e-04
+[16:54:08] eval step=50 val_ppl=17.534
+[16:54:28] step=75 loss=2.4776 lr=2.99e-04
+[16:54:49] step=100 loss=2.2319 lr=2.94e-04
+[16:54:51] eval step=100 val_ppl=8.797
+[16:55:12] step=125 loss=1.9535 lr=2.87e-04
+[16:55:32] step=150 loss=1.7116 lr=2.77e-04
+[16:55:34] eval step=150 val_ppl=5.392
+[16:55:55] step=175 loss=1.5876 lr=2.65e-04
+[16:56:16] step=200 loss=1.4927 lr=2.51e-04
+[16:56:18] eval step=200 val_ppl=4.231
+[16:56:38] step=225 loss=1.3975 lr=2.34e-04
+[16:56:59] step=250 loss=1.3886 lr=2.16e-04
+[16:57:02] eval step=250 val_ppl=3.694
+[16:57:22] step=275 loss=1.3721 lr=1.97e-04
+[16:57:43] step=300 loss=1.3170 lr=1.76e-04
+[16:57:45] eval step=300 val_ppl=3.446
+[16:58:05] step=325 loss=1.3045 lr=1.56e-04
+[16:58:26] step=350 loss=1.2043 lr=1.35e-04
+[16:58:28] eval step=350 val_ppl=3.251
+[16:58:49] step=375 loss=1.2415 lr=1.15e-04
+[16:59:09] step=400 loss=1.2087 lr=9.55e-05
+[16:59:12] eval step=400 val_ppl=3.124
+[16:59:12] deadline hit at step 400
+[16:59:14] final step=400 val_ppl=3.124 train_s=347.7
+[16:59:14] exported 57 records -> experiments/logs/w4/windowskip/model.bin (5.2 MB)
+[16:59:16] quantized eval (31 tensors): val_ppl_q=3.124
+[16:59:16] DONE val_ppl=3.124 val_ppl_q=3.124 steps=400

@@ -1,0 +1,103 @@
+{
+  "idea": "routelearn",
+  "params": 5313024,
+  "control_params": 5184000,
+  "params_ratio": 1.0249,
+  "steps_done": 576,
+  "tokens_trained": 2359296,
+  "train_time_s": 345.3,
+  "val_ppl": 2.931,
+  "val_ppl_q": 2.9338,
+  "best_val_ppl": 2.931,
+  "eval_history": [
+    {
+      "step": 50,
+      "ppl": 15.4506
+    },
+    {
+      "step": 100,
+      "ppl": 7.3514
+    },
+    {
+      "step": 150,
+      "ppl": 4.7055
+    },
+    {
+      "step": 200,
+      "ppl": 3.8881
+    },
+    {
+      "step": 250,
+      "ppl": 3.5286
+    },
+    {
+      "step": 300,
+      "ppl": 3.3254
+    },
+    {
+      "step": 350,
+      "ppl": 3.1883
+    },
+    {
+      "step": 400,
+      "ppl": 3.0869
+    },
+    {
+      "step": 450,
+      "ppl": 3.0082
+    },
+    {
+      "step": 500,
+      "ppl": 2.9772
+    },
+    {
+      "step": 550,
+      "ppl": 2.9434
+    },
+    {
+      "step": 576,
+      "ppl": 2.931
+    }
+  ],
+  "deadline_s": 380.0,
+  "batch": 32,
+  "seq": 128,
+  "seed": 1234,
+  "spec": {
+    "L": 2,
+    "d": 256,
+    "ffn": 768,
+    "heads": 4,
+    "kv": 4,
+    "K": 0,
+    "mtp_k": 0
+  },
+  "model_bytes": 5328766,
+  "torch": "2.15.0+cpu",
+  "host": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "bench": {
+    "decode_tps": 6117.4,
+    "prefill_ms_avg": 7.6,
+    "peak_rss_kb": 15628,
+    "gen_tokens": 1024,
+    "prompt_len": 1024,
+    "gen": 256,
+    "prompts": 4,
+    "tps_per_prompt": [
+      6132.22,
+      6064.41,
+      6126.5,
+      6147.11
+    ]
+  },
+  "coherence": {
+    "n_samples": 4,
+    "distinct2_mean": 1.0,
+    "repeat4_max": 1,
+    "words_mean": 34.5,
+    "terminal_punct_ratio": 0.051,
+    "gate_repetition": true,
+    "gate_distinct2": true,
+    "gate_sentences": true
+  }
+}

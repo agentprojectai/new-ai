@@ -1,0 +1,41 @@
+[16:53:38] data: train=94371840B valid=16777216B (0.0s)
+[16:53:38] idea=routelearn params=5,313,024 control=5,184,000 ratio=1.0249
+[16:53:53] step=25 loss=3.9305 lr=1.50e-04
+[16:54:08] step=50 loss=2.7706 lr=3.00e-04
+[16:54:09] eval step=50 val_ppl=15.451
+[16:54:24] step=75 loss=2.3569 lr=2.99e-04
+[16:54:38] step=100 loss=2.0677 lr=2.94e-04
+[16:54:40] eval step=100 val_ppl=7.351
+[16:54:54] step=125 loss=1.8022 lr=2.87e-04
+[16:55:08] step=150 loss=1.5903 lr=2.77e-04
+[16:55:10] eval step=150 val_ppl=4.706
+[16:55:24] step=175 loss=1.4867 lr=2.65e-04
+[16:55:38] step=200 loss=1.4116 lr=2.51e-04
+[16:55:40] eval step=200 val_ppl=3.888
+[16:55:54] step=225 loss=1.3323 lr=2.34e-04
+[16:56:08] step=250 loss=1.3332 lr=2.16e-04
+[16:56:10] eval step=250 val_ppl=3.529
+[16:56:25] step=275 loss=1.3450 lr=1.97e-04
+[16:56:39] step=300 loss=1.2798 lr=1.76e-04
+[16:56:40] eval step=300 val_ppl=3.325
+[16:56:54] step=325 loss=1.2762 lr=1.56e-04
+[16:57:09] step=350 loss=1.1715 lr=1.35e-04
+[16:57:10] eval step=350 val_ppl=3.188
+[16:57:24] step=375 loss=1.2180 lr=1.15e-04
+[16:57:38] step=400 loss=1.1804 lr=9.55e-05
+[16:57:40] eval step=400 val_ppl=3.087
+[16:57:54] step=425 loss=1.1468 lr=7.73e-05
+[16:58:08] step=450 loss=1.1673 lr=6.07e-05
+[16:58:10] eval step=450 val_ppl=3.008
+[16:58:24] step=475 loss=1.1597 lr=4.60e-05
+[16:58:39] step=500 loss=1.1108 lr=3.35e-05
+[16:58:40] eval step=500 val_ppl=2.977
+[16:58:54] step=525 loss=1.1066 lr=2.34e-05
+[16:59:08] step=550 loss=1.1301 lr=1.61e-05
+[16:59:10] eval step=550 val_ppl=2.943
+[16:59:24] step=575 loss=1.1675 lr=1.16e-05
+[16:59:24] deadline hit at step 576
+[16:59:26] final step=576 val_ppl=2.931 train_s=345.3
+[16:59:26] exported 41 records -> experiments/logs/w4/routelearn/model.bin (5.3 MB)
+[16:59:27] quantized eval (31 tensors): val_ppl_q=2.934
+[16:59:27] DONE val_ppl=2.931 val_ppl_q=2.934 steps=576
