@@ -2,10 +2,10 @@
 __pycache__/
 *.pyc
 data/
+!data/README.md
 runner/slm_bench
 experiments/logs/**/*.bin
 /bench.json
 /samples.txt
 /prompts.txt
 /metrics*.json
-!data/README.md
