@@ -187,6 +187,7 @@ class MoEBlock(nn.Module):
         self.halting = spec.halting
         self.router = spec.router
         self.gatehalting = spec.gatehalting
+        self.windowskip = spec.windowskip
         self.ln1 = LN(d)
         self.qkv = _linear(d, 3 * d, spec.ternary)
         self.attn_o = _linear(d, d, spec.ternary)
@@ -215,7 +216,17 @@ class MoEBlock(nn.Module):
         q = rope(qkv[:, :, 0].transpose(1, 2), pos)
         k = rope(qkv[:, :, 1].transpose(1, 2), pos)
         v = qkv[:, :, 2].transpose(1, 2)
-        y = attention(q, k, v).transpose(1, 2).reshape(B, T, d)
+        wmask = None
+        if self.windowskip and tok_ids is not None:
+            # A27 (MoE variant): a common byte may only see the last 64
+            # positions — same semantics as DenseBlock/runner attend_at j0.
+            common = is_common(tok_ids)  # [B, T_q]
+            i = torch.arange(T, device=h.device)
+            dist = i.view(T, 1) - i.view(1, T)
+            far = common.view(B, 1, T, 1) & (dist.view(1, 1, T, T) >= 64)
+            wmask = torch.zeros(B, 1, T, T, device=h.device)
+            wmask.masked_fill_(far, float("-inf"))
+        y = attention(q, k, v, wmask).transpose(1, 2).reshape(B, T, d)
         h = h + self.attn_o(y)
         if tok_ids is None:
             raise ValueError("moe block requires token ids for routing")

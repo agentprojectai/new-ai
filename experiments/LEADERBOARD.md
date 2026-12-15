@@ -202,3 +202,19 @@ Post-mortems:
   log2(3.168)=0.91× (≤2.5 ✓). Equal-token 0.962 ✓ >3% both views.
 - Stop rules met → wave loop ends; final packaging next (best_model/, demo,
   BENCHMARKS.md, final report).
+
+## Wave 7 — corrective retrain of haltwin (WAVE=7)
+
+Bug found while packaging the champion: **MoEBlock never implemented
+windowskip** — torch trained/evaluated haltwin WITHOUT the span cap while the
+C++ runner applied it (j0=t-63 for common bytes) during benchmarks → the
+bench function ≠ the trained function (structural, beyond act-quant). Fix:
+MoEBlock now builds the same `dist >= 64` mask as DenseBlock/attend_at
+(semantics verified: n=70 parity MATCH with the window active). The shipped
+w6 model's numbers stand as measured (ppl is torch-self-consistent, tps/samples
+are C++-self-consistent) but the two views described slightly different
+functions — wave 7 re-enters haltwin so all three (train/eval/bench) share one
+function. Parity note: the w6 model also shows weight-dependent
+softmax-amplified act-quant drift (t=0 diff 0.001 → t=2 0.21, top1 flips at
+some n) — same accepted class as attroute/commonskip (decisions, buckets and
+iters verified identical both sides).
