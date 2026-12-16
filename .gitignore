@@ -9,3 +9,8 @@ experiments/logs/**/*.bin
 /samples.txt
 /prompts.txt
 /metrics*.json
+
+# agentic track
+data_agent/
+agent_model/
+agent_model_train.log

@@ -451,6 +451,23 @@ struct Runner {
         u_.assign(d, 0); delta_.assign(d, 0); gain_.assign(d, 0); rvec_.assign(d, 0);
     }
 
+    // step_dense_batch supports ONLY the plain-dense int8 trunk: no kvfree,
+    // ternary qkv, moe/halting/router, commonskip/attroute/layerroute/
+    // windowskip/headroute, or ssm/conv/delta layers. Anything else must
+    // stay on the per-token step() path (bit-identical to legacy behavior).
+    bool batchable() const {
+        for (const auto& q : lp) {
+            if (q.type != T_ATTN) return false;
+            if (q.kvfree || q.halting || q.moe_e || q.router || q.commonskip ||
+                q.attroute || q.layerroute || q.windowskip || q.gatehalting ||
+                q.headroute)
+                return false;
+            if (q.qkv_t || q.o_t || q.q_only || q.fg_t || q.q_only_t)
+                return false;
+        }
+        return true;
+    }
+
     void reset() {
         std::fill(ck.begin(), ck.end(), 0.f);
         std::fill(cv.begin(), cv.end(), 0.f);
@@ -909,7 +926,7 @@ struct Runner {
 // ------------------------------ main ---------------------------------------
 int main(int argc, char** argv) {
     std::string model_path, prompts_path, out_path = "bench.json", samples_path = "samples.txt";
-    int prompt_len = 256, gen = 128, dump_top = 0;
+    int prompt_len = 256, gen = 128, dump_top = 0, prefill_chunk = 1;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { return (i + 1 < argc) ? argv[++i] : ""; };
@@ -918,6 +935,7 @@ int main(int argc, char** argv) {
         else if (a == "--out") out_path = next();
         else if (a == "--samples") samples_path = next();
         else if (a == "--prompt-len") prompt_len = atoi(next().c_str());
+        else if (a == "--prefill-chunk") prefill_chunk = atoi(next().c_str());
         else if (a == "--gen") gen = atoi(next().c_str());
         else if (a == "--dump-top") dump_top = atoi(next().c_str());
         else { fprintf(stderr, "unknown arg %s\n", a.c_str()); return 2; }
@@ -960,9 +978,24 @@ int main(int argc, char** argv) {
         int t = 0;
         double tp0 = now_s();
         int n_pre = std::min(prompt_len, (int)P.size());
-        for (int i = 0; i < n_pre; i++) {
-            R.step(P[i], t);
-            t++;
+        if (prefill_chunk > 1 && R.batchable()) {
+            // Chunked prefill: step_dense_batch streams weights once per M
+            // positions (gemm_i8) instead of once per position (gemv_i8).
+            int pc = std::min(prefill_chunk, 4);
+            for (int i = 0; i < n_pre; ) {
+                std::vector<int> batch;
+                batch.reserve(pc);
+                for (int j = 0; j < pc && i + j < n_pre; j++)
+                    batch.push_back(P[i + j]);
+                R.step_dense_batch(batch, t);
+                t += (int)batch.size();
+                i += (int)batch.size();
+            }
+        } else {
+            for (int i = 0; i < n_pre; i++) {
+                R.step(P[i], t);
+                t++;
+            }
         }
         double tp1 = now_s();
         prefill_sum += (tp1 - tp0);

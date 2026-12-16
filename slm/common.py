@@ -202,6 +202,13 @@ SPECS: dict[str, Spec] = {
     # moe8: champion mutation — 8 narrower experts (ffn=374 -> 1.0008 params)
     "moe8": Spec("moe8", ("attn",) * 2, d=256, ffn=374, heads=4, kv=4,
                  moe_e=8, halting=True),
+    # ---- agentic track (MiniCPM5-2B comparison) ------------------------
+    # agent: dense L=8, d=384, ffn=1152, MHA 6/6 (r=1) -> 15,446,784 params
+    # (~16 MB int8; vs MiniCPM5-2B 2.52B / ~1.4 GB int4 — 90x smaller).
+    # Sized for BFCL single-turn: schema mapping needs capacity + long
+    # context (trained at seq 4096 bytes; kv=heads because the GQA path
+    # (kv != heads) was never exercised on either side of the stack).
+    "agent": Spec("agent", ("attn",) * 8, d=384, ffn=1152, heads=6, kv=6),
 }
 
 # A9: bytes whose FFN is skipped under commonskip. FIXED constant — must be
@@ -250,8 +257,17 @@ def attention(q, k, v, mask=None):
 
     mask: optional additive [B, 1, T, T] (0 or -inf) applied before softmax —
     used by windowskip to cap the attention span of frequent bytes.
+
+    Long sequences (T >= 2048, no custom mask) route through fused CPU SDPA:
+    it does not materialize the T x T matrix (peak RSS stays ~0.6 GB at
+    T=4096 vs OOM with the explicit matrix) and differs from the manual
+    path by <= 1e-6 — the accepted act-drift class. T < 2048 keeps the
+    exact legacy path so wave parity stays bit-identical.
     """
     B, H, T, dh = q.shape
+    if T >= 2048 and mask is None:
+        return torch.nn.functional.scaled_dot_product_attention(
+            q, k, v, is_causal=True)
     att = (q @ k.transpose(-2, -1)) / math.sqrt(dh)
     m = torch.full((T, T), float("-inf"), device=q.device).triu(1)
     att = att + m

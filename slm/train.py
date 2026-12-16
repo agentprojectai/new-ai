@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--eval-tokens", type=int, default=32768)
     ap.add_argument("--eval-every", type=int, default=50)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--allow-param-ratio", action="store_true",
+                    help="skip the +/-5%% param gate vs dense (agentic track)")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -82,8 +84,8 @@ def main():
     ctrl = param_count(SPECS["dense"])
     ratio = P / ctrl
     log(f"idea={args.idea} params={P:,} control={ctrl:,} ratio={ratio:.4f}")
-    if abs(ratio - 1.0) > 0.05:
-        # Gate: param-match vs dense control within +/-5%
+    if abs(ratio - 1.0) > 0.05 and not args.allow_param_ratio:
+        # Gate: param-match vs dense control within +/-5% (waves)
         raise SystemExit(f"PARAM GATE FAIL: {args.idea} ratio {ratio:.4f}")
 
     decay = [p for p in model.parameters() if p.dim() >= 2]

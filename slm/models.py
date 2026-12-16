@@ -452,8 +452,17 @@ class SLM(nn.Module):
         B, T = ids.shape
         pos = torch.arange(T, device=ids.device)
         h = self.emb(ids)
-        for blk in self.blocks:
-            h = blk(h, pos, ids)
+        if torch.is_grad_enabled() and T >= 2048:
+            # Long-seq training: recompute each block in backward so only ONE
+            # block's activations (incl. its T x T attention matrix) live at a
+            # time. Peak memory ~1 layer instead of L layers. Short sequences
+            # (waves, parity, eval) keep the exact original path.
+            from torch.utils.checkpoint import checkpoint
+            for blk in self.blocks:
+                h = checkpoint(blk, h, pos, ids, use_reentrant=False)
+        else:
+            for blk in self.blocks:
+                h = blk(h, pos, ids)
         return self.ln_f(h)
 
     def forward(self, ids: torch.Tensor, targets: torch.Tensor):
