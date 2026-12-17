@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/user/new-ai/eval/run_battery.py", line 173, in <module>
+    main()
+  File "/home/user/new-ai/eval/run_battery.py", line 146, in main
+    for task in load_battery():
+                ^^^^^^^^^^^^^^
+  File "/home/user/new-ai/eval/datasets.py", line 136, in load_battery
+    tasks.append(load_mmlu_redux(limit=300))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/new-ai/eval/datasets.py", line 35, in load_mmlu_redux
+    for row in csv.DictReader(f):
+  File "/usr/lib/python3.11/csv.py", line 111, in __next__
+    row = next(self.reader)
+          ^^^^^^^^^^^^^^^^^
+  File "<frozen codecs>", line 322, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd5 in position 5408: invalid continuation byte
