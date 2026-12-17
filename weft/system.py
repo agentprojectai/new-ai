@@ -31,9 +31,11 @@ class WeftSystem:
 
     # ---------------- training on raw data ----------------
 
-    def train(self, docs: List[str]) -> float:
+    def train(self, docs: List[str], prune: bool = True) -> float:
         t0 = time.time()
         self.lm.observe_docs(docs)
+        if prune:
+            self.lm.prune(min_count=2)
         self.mem.add_many(docs)
         return time.time() - t0
 
@@ -45,7 +47,8 @@ class WeftSystem:
     def answer_gen(self, task: str, demos: List[dict], inp: str) -> str:
         key = (task, tuple((d["input"], d["target"]) for d in demos))
         if key not in self._solutions:
-            sol = induce([(d["input"], d["target"]) for d in demos])
+            sol = induce([(d["input"], d["target"]) for d in demos],
+                         cost_fn=self.lm.token_bits)
             self._solutions[key] = sol
             self._program_log.append(
                 {"task": task, "program": describe(sol),

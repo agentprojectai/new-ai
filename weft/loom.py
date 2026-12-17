@@ -206,12 +206,19 @@ OPS: Dict[str, Callable] = {
 # MDL code length of programs
 # --------------------------------------------------------------------------
 
+_ENUM_PARAMS = {"lex", "ci", "len", "intv", "has", "digit", "alpha",
+                "leneq", "lenge", "eq", "odd", "even"}
+
+
 def stage_cost(stage: Stage, pool: "ConstPool") -> float:
     op, p = stage
     cost = 2.0  # ~log2(#ops)
     for x in p:
         if isinstance(x, str):
-            cost += pool.cost(x)
+            if x in _ENUM_PARAMS:
+                cost += 1.5   # finite alphabet parameter (ISA enum)
+            else:
+                cost += pool.cost(x)   # data constant
         elif isinstance(x, int):
             cost += 2.5
     return cost
@@ -228,9 +235,16 @@ def prog_cost(prog: Sequence[Stage], pool: "ConstPool") -> float:
 class ConstPool:
     """Constants observed in raw demonstrations. Nothing is hard-coded:
     quoted strings, target strings, short tokens and small ints are all
-    harvested from the data itself."""
+    harvested from the data itself.
 
-    def __init__(self, demos: List[Tuple[str, str]]):
+    `cost_fn` (optional) returns the bits required to code a constant in
+    the agent's shared language (the trained compressor). This unifies the
+    Loom's currency with the compressor's: rare names cost more than common
+    words, so programs that latch onto spurious rare tokens are MDL-heavier
+    than semantic ones (THEORY §2.3)."""
+
+    def __init__(self, demos: List[Tuple[str, str]], cost_fn=None):
+        self.cost_fn = cost_fn
         toks: Dict[str, int] = {}
         strs: Dict[str, int] = {}
         quoted: Dict[str, int] = {}
@@ -251,7 +265,10 @@ class ConstPool:
     def cost(self, x: str) -> float:
         import math
         n = 16 + len(self.tokens) + len(self.quoted) + len(self.target_strs) + 8
-        return math.log2(max(n, 2))
+        base = math.log2(max(n, 2))
+        if self.cost_fn is not None:
+            return min(max(base, float(self.cost_fn(x))), 32.0)
+        return base
 
 
 # --------------------------------------------------------------------------
@@ -312,10 +329,11 @@ def candidates(pool: ConstPool, st: Optional[State] = None) -> List[Stage]:
     cands.append(("out_int", ()))
     for a in pool.target_strs[:8]:
         for b in pool.target_strs[:8]:
-            if a < b:
+            if a != b:
                 cands.append(("out_if", ("odd", 1, a, b)))
                 cands.append(("out_if", ("eq", 1, a, b)))
                 cands.append(("out_if", ("eq", 0, a, b)))
+                cands.append(("out_if", ("even", 1, a, b)))
     for t in pool.tokens[:10]:
         for a in pool.target_strs[:4]:
             for b in pool.target_strs[:4]:
@@ -340,7 +358,7 @@ class Solution:
 
 
 def _beam_search(demos: List[Tuple[str, str]], pool: ConstPool,
-                 depth: int = 6, beam: int = 40,
+                 depth: int = 6, beam: int = 128,
                  max_cands: int = 4000) -> Optional[Solution]:
     import math
     n = len(demos)
@@ -368,22 +386,146 @@ def _beam_search(demos: List[Tuple[str, str]], pool: ConstPool,
                         hits == best.coverage and ncost < best.cost):
                     best = Solution(prog=nprog, coverage=hits,
                                     cost=ncost + 1.0)
-        if best is not None and best.coverage == n:
-            return best
-        # keep beam: rank by demo coverage first, then MDL cost
-        ranked = sorted(nxt.values(), key=lambda cv: (-cv[2], cv[0]))[:beam]
-        frontier = [(c, p) for c, p, _h in ranked]
+        # NOTE: no early return on full coverage — MDL requires the
+        # *cheapest* consistent program, which may be deeper than the
+        # first consistent one (see docs/ITERATIONS.md I-8).
+        # Dual-quota beam: half ranked by (coverage, cost), half by cost
+        # alone so cheap intermediate programs survive to grow deeper.
+        ranked = sorted(nxt.values(), key=lambda cv: (-cv[2], cv[0]))
+        ranked_cost = sorted(nxt.values(), key=lambda cv: cv[0])
+        # depth-decaying quota: wide early (so multi-stage programs can
+        # grow through zero-hit intermediates), tight late
+        quota = [800, 600, 400, 200, 100, 64][min(d, 5)]
+        half = max(quota // 2, 8)
+        keep = ranked[:half] + ranked_cost[:half]
+        seen_keep = set()
+        frontier = []
+        for c, p, h in keep:
+            if id(p) not in seen_keep:
+                seen_keep.add(id(p))
+                frontier.append((c, p))
+        frontier = frontier[:quota]
+    return best
+
+
+def _refine(demos: List[Tuple[str, str]], pool: ConstPool,
+            sol: Optional[Solution], rounds: int = 4) -> Optional[Solution]:
+    """
+    Generic local-search refinement over the MDL objective: try inserting,
+    replacing, or deleting single stages; accept improvements in
+    (coverage, -cost). Finds programs the beam pruned mid-growth.
+    """
+    if sol is None:
+        return None
+    best = sol
+    cands = candidates(pool)
+    n = len(demos)
+    for _ in range(rounds):
+        improved = False
+        prog = best.prog
+        for i in range(len(prog)):
+            p2 = prog[:i] + prog[i + 1:]
+            hits = sum(1 for inp, tgt in demos if run_program(inp, p2) == tgt)
+            cost = prog_cost(p2, pool)
+            if (hits, -cost) > (best.coverage, -best.cost):
+                best = Solution(prog=p2, coverage=hits, cost=cost)
+                improved = True
+        for pos in range(len(best.prog) + 1):
+            for cand in cands:
+                p2 = best.prog[:pos] + [cand] + best.prog[pos:]
+                hits = sum(1 for inp, tgt in demos
+                           if run_program(inp, p2) == tgt)
+                cost = prog_cost(p2, pool)
+                if (hits, -cost) > (best.coverage, -best.cost):
+                    best = Solution(prog=p2, coverage=hits, cost=cost)
+                    improved = True
+        if not improved:
+            break
+    return best
+
+
+def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solution]:
+    """
+    Phase-grammar enumeration of complete programs:
+        [segmentation] -> [0..1 processing] -> [accumulator] -> [int-mod] -> [output]
+    Enumerating *complete* programs by ISA class (rather than growing
+    prefixes) guarantees that multi-stage compositions whose intermediate
+    outputs never match targets are still evaluated. Signature dedup keeps
+    it tractable. Domain-agnostic: the phases are the machine's own types.
+    """
+    n = len(demos)
+    best: Optional[Solution] = None
+    cands = candidates(pool)
+    segs = [c for c in cands if c[0] in ("words", "chars", "sentences",
+                                          "numbers", "lines", "after_token",
+                                          "split_on")]
+    procs = [c for c in cands if c[0] in ("lower", "upper", "rev", "strip",
+                                           "swapends", "sort", "revlist",
+                                           "take", "tail", "filter", "replace")]
+    accs = [c for c in cands if c[0] in ("count", "count_filter", "sum_int",
+                                          "sum_len", "parse_at")]
+    intmods = [("mod2", ()), ("addmod2", (1,))]
+    outs = [c for c in cands if c[0] in ("out_if", "out_const_if_units",
+                                          "out_join", "out_int", "repjoin")]
+
+    def evaluate(prog):
+        nonlocal best
+        sig = signature(prog, demos, "")
+        hits = sum(1 for k, (_, tgt) in enumerate(demos) if sig[k] == tgt)
+        cost = prog_cost(prog, pool)
+        if best is None or (hits, -cost) > (best.coverage, -best.cost):
+            best = Solution(prog=list(prog), coverage=hits, cost=cost)
+        return hits
+
+    # unit-register signatures after seg -> proc
+    unit_states: Dict[Tuple, List[Stage]] = {}
+    for s in segs:
+        unit_states[signature([s], demos, "")] = [s]
+        for p in procs:
+            prog = [s, p]
+            sig = signature(prog, demos, "")
+            cur = unit_states.get(sig)
+            cost = prog_cost(prog, pool)
+            if cur is None or cost < prog_cost(cur, pool):
+                unit_states[sig] = prog
+    # constant-output route
+    for prog in unit_states.values():
+        for o in outs:
+            if o[0] in ("out_if", "out_int", "repjoin"):
+                continue
+            evaluate(prog + [o])
+    # int-output route (repjoin consumes the int register as repeat count)
+    int_states: Dict[Tuple, List[Stage]] = {}
+    for prog in unit_states.values():
+        for a in accs:
+            p2 = prog + [a]
+            sig = signature(p2, demos, "")
+            cur = int_states.get(sig)
+            cost = prog_cost(p2, pool)
+            if cur is None or cost < prog_cost(cur, pool):
+                int_states[sig] = p2
+    for prog in int_states.values():
+        for m in [()] + intmods:
+            p2 = prog + [m] if m else prog
+            for o in outs:
+                if o[0] in ("out_if", "out_int", "repjoin"):
+                    evaluate(p2 + [o])
     return best
 
 
 def induce(demos: List[Tuple[str, str]], depth: int = 6,
-           beam: int = 40) -> Optional[Solution]:
+           beam: int = 128, cost_fn=None) -> Optional[Solution]:
     """
     Induce a (possibly decision-list) program from raw demonstrations.
     Returns a Solution whose `prog` runs on the raw input string.
     """
-    pool = ConstPool(demos)
+    pool = ConstPool(demos, cost_fn=cost_fn)
     sol = _beam_search(demos, pool, depth=depth, beam=beam)
+    sol2 = _enum_phased(demos, pool)
+    if sol2 is not None and (sol is None or (sol2.coverage, -sol2.cost) >
+                             (sol.coverage, -sol.cost)):
+        sol = sol2
+    sol = _refine(demos, pool, sol)
     if sol is not None and sol.coverage == len(demos):
         return sol
 
@@ -400,7 +542,7 @@ def induce(demos: List[Tuple[str, str]], depth: int = 6,
         if sL is None or sR is None:
             continue
         cov = sL.coverage + sR.coverage
-        cost = sL.cost + sR.cost + 3.0
+        cost = sL.cost + sR.cost + 8.0   # two programs + predicate: real premium
         dl = Solution(prog=[], coverage=cov, cost=cost, is_decision_list=True,
                       predicate=w, branch=sL, default=sR)
         if best_dl is None or cov > best_dl.coverage or (
