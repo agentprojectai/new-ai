@@ -103,20 +103,55 @@ def int_value(u: str) -> int:
 _SKEL_TOKEN = re.compile(r"'[^']*'|(?<![\w.])-?\d+(?![\w.])")
 
 
-def skeleton_of(target: str):
-    """Generalise a demo target into (template, slot sources): quoted strings
-    become {q1},{q2}... in appearance order; standalone numbers become
-    {n1}... Nothing task-specific: pure string-shape abstraction, so the
-    Loom can learn *structured output composition* (ITERATIONS I-13)."""
+def skeleton_of(target: str, inp: str = None):
+    """Generalise a demo target into (template, slot sources).
+
+    Every quoted string / number in the target is traced to its origin in
+    the demonstration input (I-14 value-source attribution):
+      - quoted in the instruction region -> {q1},{q2}... (index among the
+        instruction's own quotes; equal values share one slot)
+      - found in observation segment k -> {obsk} (cross-turn value flow, B6)
+      - number in the instruction -> {n1}...
+      - otherwise the value stays a literal constant.
+    Pure data-flow inference from the demonstration; domain-agnostic."""
+    instr_region = inp or ""
+    obs_segments = []
+    if inp and "OBS:" in inp:
+        instr_region, obs_region = inp.split("OBS:", 1)
+        obs_segments = [seg.strip() for seg in obs_region.split("|")]
+    instr_quotes = quoted_of(instr_region)
+    instr_nums = numbers_of(instr_region)
+    q_index = {}   # value -> slot name
+    for i, v in enumerate(instr_quotes):
+        q_index.setdefault(v, "q%d" % (i + 1))
+    n_index = {}
+    for i, v in enumerate(instr_nums):
+        n_index.setdefault(v, "n%d" % (i + 1))
     srcs: List[str] = []
 
     def _r(m):
         t = m.group(0)
         if t.startswith("'"):
-            srcs.append("q%d" % (sum(1 for s in srcs if s[0] == "q") + 1))
+            val = t[1:-1]
+            if val in q_index:
+                slot = q_index[val]
+            else:
+                slot = None
+                for k, seg in enumerate(obs_segments):
+                    if val and val in seg:
+                        slot = "obs%d" % (k + 1)
+                        break
+                if slot is None:
+                    return t  # literal constant: unknown origin
         else:
-            srcs.append("n%d" % (sum(1 for s in srcs if s[0] == "n") + 1))
-        return "{%s}" % srcs[-1]
+            val = t
+            if val in n_index:
+                slot = n_index[val]
+            else:
+                return t
+        if slot not in srcs:
+            srcs.append(slot)
+        return "{%s}" % slot
 
     return _SKEL_TOKEN.sub(_r, target), srcs
 
@@ -228,13 +263,17 @@ def _op_out_const_if_units(st, p):
 
 def _op_out_slots(st, p):
     """Structured output composition: fill a template's slots from generic
-    extractions over the raw input — qN = N-th quoted string, nN = N-th
-    number, obs = the observation region (I-13)."""
+    extractions over the raw input — qN = N-th quoted string of the
+    instruction region, nN = N-th number there, obsK = K-th observation
+    segment (I-13/I-14)."""
     skel = p[0]
-    quoted = quoted_of(st.s)
-    nums = numbers_of(st.s)
-    obs_region = st.s.split("OBS:", 1)[1].strip() if "OBS:" in st.s else ""
-    obs_val = obs_region.split("|")[0].strip()[:80] if obs_region else ""
+    instr_region = st.s
+    obs_segments: List[str] = []
+    if "OBS:" in st.s:
+        instr_region, obs_region = st.s.split("OBS:", 1)
+        obs_segments = [seg.strip() for seg in obs_region.split("|")]
+    quoted = quoted_of(instr_region)
+    nums = numbers_of(instr_region)
     out = skel
     for src in p[1:]:
         if src[0] == "q":
@@ -243,8 +282,12 @@ def _op_out_slots(st, p):
         elif src[0] == "n":
             i = int(src[1:]) - 1
             v = nums[i] if i < len(nums) else "0"
+        elif src.startswith("obs"):
+            i = int(src[3:] or "1") - 1
+            seg = obs_segments[i] if i < len(obs_segments) else ""
+            v = "'%s'" % seg[:200] if seg else "''"
         else:
-            v = "'%s'" % obs_val if obs_val else "''"
+            v = "''"
         out = out.replace("{%s}" % src, v)
     st.out = out
 
@@ -274,7 +317,8 @@ OPS: Dict[str, Callable] = {
 
 _ENUM_PARAMS = {"lex", "ci", "len", "intv", "has", "digit", "alpha",
                 "leneq", "lenge", "eq", "odd", "even",
-                "q1", "q2", "q3", "n1", "n2", "obs"}
+                "q1", "q2", "q3", "n1", "n2",
+                "obs", "obs1", "obs2", "obs3", "obs4", "obs5"}
 
 
 def stage_cost(stage: Stage, pool: "ConstPool") -> float:
@@ -331,12 +375,17 @@ class ConstPool:
         # output skeletons abstracted from demo targets (I-13)
         self.skeletons: List[Tuple[str, Tuple[str, ...]]] = []
         seen_sk = set()
-        for _, tgt in demos:
-            sk, srcs = skeleton_of(tgt)
-            if sk not in seen_sk and len(sk) < 120:
+        for inp, tgt in demos:
+            sk, srcs = skeleton_of(tgt, inp)
+            if sk not in seen_sk and len(sk) < 320:
                 seen_sk.add(sk)
                 self.skeletons.append((sk, tuple(srcs)))
         self.skeletons = self.skeletons[:16]
+        # single-slot variants for every skeleton (obs-flow included)
+        for sk, srcs in list(self.skeletons):
+            for alt in ("obs1", "obs2", "obs3", "q1", "n1"):
+                if len(srcs) == 1 and alt not in srcs:
+                    self.skeletons.append((sk, (alt,)))
 
     def cost(self, x: str) -> float:
         import math
@@ -441,6 +490,7 @@ class Solution:
     default: Optional["Solution"] = None
     routes: Optional[List[Tuple[str, "Solution"]]] = None
     _route_specs: Optional[dict] = None
+    library: Optional[List[Tuple[Tuple[Tuple[str, float], ...], "Solution"]]] = None
 
 
 def _final_pair(st: State, last_out: str) -> str:
@@ -671,8 +721,8 @@ def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
             continue
         # purity: a routing keyword is good if its subset is target-homogeneous
         sk_counts: Dict[str, int] = {}
-        for _, t in sub:
-            sk, _ = skeleton_of(t)
+        for di, t in sub:
+            sk, _sr = skeleton_of(t, di)
             sk_counts[sk] = sk_counts.get(sk, 0) + 1
         purity = max(sk_counts.values()) / len(sub)
         if purity < 0.5:
@@ -744,6 +794,64 @@ def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
                                   if w in {r[0] for r in routes}})
 
 
+def _library(demos: List[Tuple[str, str]], pool: ConstPool,
+             depth: int, beam: int) -> Optional[Solution]:
+    """Library learning (I-14): group demos by output-skeleton, induce one
+    fragment per group (each with the full search budget on a small set),
+    and route at run time by idf-weighted discriminative keywords. This is
+    wake-sleep reuse of induced fragments at the granularity a flat or
+    12-branch search cannot reach."""
+    import math
+    groups: Dict[str, List[Tuple[str, str]]] = {}
+    for i, t in demos:
+        sk, _ = skeleton_of(t, i)
+        groups.setdefault(sk, []).append((i, t))
+    if len(groups) < 2:
+        return None
+    # document frequency over all demo instructions
+    df: Dict[str, int] = {}
+    for i, _ in demos:
+        for w in set(words_of(i.lower())):
+            if len(w) >= 3:
+                df[w] = df.get(w, 0) + 1
+    n = len(demos)
+    entries = []
+    for sk, grp in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        s = _flat(grp, pool, depth=min(depth, 4), beam=beam)
+        if s is None:
+            s = Solution(prog=[], coverage=0, cost=8.0)
+        tf: Dict[str, int] = {}
+        for i, _ in grp:
+            for w in set(words_of(i.lower())):
+                if len(w) >= 3:
+                    tf[w] = tf.get(w, 0) + 1
+        scored = sorted(
+            tf.items(),
+            key=lambda kv: -(kv[1] * math.log((n + 1) / (df.get(kv[0], 1) + 1))))
+        kws = tuple(
+            (w, math.log((n + 1) / (df.get(w, 1) + 1)))
+            for w, _ in scored[:4] if df.get(w, 1) < n)
+        if not kws:
+            kws = tuple((w, 0.5) for w, _ in scored[:2])
+        entries.append((kws, s))
+    # best-match dispatch simulation for coverage
+    total_cov = 0
+    for i, t in demos:
+        low = i.lower()
+        best = None
+        for kws, s in entries:
+            score = sum(w for kw, w in kws if kw in low)
+            if best is None or score > best[0]:
+                best = (score, s)
+        if best is not None and run_solution(best[1], i) == t:
+            total_cov += 1
+    cost = sum(s.cost for _, s in entries) + 4.0 * len(entries)
+    return Solution(prog=[], coverage=total_cov, cost=cost,
+                    library=entries,
+                    default=entries[0][1] if entries else
+                    Solution(prog=[], coverage=0, cost=8.0))
+
+
 def induce(demos: List[Tuple[str, str]], depth: int = 6,
            beam: int = 128, cost_fn=None,
            budget: float = 240.0) -> Optional[Solution]:
@@ -780,12 +888,28 @@ def induce(demos: List[Tuple[str, str]], depth: int = 6,
             (route_sol.coverage, -route_sol.cost) >
             (best_dl.coverage, -best_dl.cost)):
         best_dl = route_sol
+    # library learning for heterogeneous output shapes (I-14)
+    lib_sol = _library(demos, pool, depth=depth, beam=beam)
+    if lib_sol is not None and (best_dl is None or
+            (lib_sol.coverage, -lib_sol.cost) >
+            (best_dl.coverage, -best_dl.cost)):
+        best_dl = lib_sol
     return best_dl
 
 
 def run_solution(sol: Solution, inp: str) -> str:
     if sol is None:
         return ""
+    if sol.library:
+        low = inp.lower()
+        best = None
+        for kws, sub in sol.library:
+            score = sum(w for kw, w in kws if kw in low)
+            if best is None or score > best[0]:
+                best = (score, sub)
+        if best is not None and best[0] > 0:
+            return run_solution(best[1], inp)
+        return run_solution(sol.default, inp)
     if sol.routes:
         low = inp.lower()
         specs = getattr(sol, "_route_specs", None) or {}
@@ -804,6 +928,11 @@ def run_solution(sol: Solution, inp: str) -> str:
 def describe(sol: Solution) -> str:
     if sol is None:
         return "<no program found>"
+    if sol.library:
+        parts = " | ".join(
+            f"[{','.join(k for k, _ in kws)}] -> [{describe(s)}]"
+            for kws, s in sol.library)
+        return f"LIBRARY: {parts} | else [{describe(sol.default)}]"
     if sol.routes:
         parts = " | ".join(f"if '{w}' -> [{describe(s)}]" for w, s in sol.routes)
         return f"ROUTE: {parts} | else [{describe(sol.default)}]"

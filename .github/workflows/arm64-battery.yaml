@@ -76,18 +76,21 @@ jobs:
         run: |
           mkdir -p baselogs
           python3 eval/run_battery.py --backend llama \
-            --out baselogs/llm_direct.json
+            --out baselogs/llm_direct.json > /tmp/bat1.log 2>&1 ||
+            { echo "=== LLMBATLOG ==="; tr '\n' '~' < /tmp/bat1.log | head -c 4000 | tr '~' '\n'; exit 1; }
 
       - name: Baseline battery (MiniCPM5-2B, deep-thinking exhibition subset)
         run: |
           python3 eval/run_battery.py --backend llama --thinking \
             --max-items 6 --tasks word_sorting,gsm8k \
-            --out baselogs/llm_think.json
+            --out baselogs/llm_think.json > /tmp/bat2.log 2>&1 ||
+            { echo "=== LLMTHINKLOG ==="; tr '\n' '~' < /tmp/bat2.log | head -c 4000 | tr '~' '\n'; exit 1; }
 
       - name: Train + evaluate WEFT (weightless machine)
         run: |
           python3 eval/run_battery.py --backend weft \
-            --out baselogs/weft.json
+            --out baselogs/weft.json > /tmp/bat3.log 2>&1 ||
+            { echo "=== WEFTBATLOG ==="; tr '\n' '~' < /tmp/bat3.log | head -c 4000 | tr '~' '\n'; exit 1; }
 
       - name: Speed/memory profile (llama-bench)
         run: |

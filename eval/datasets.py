@@ -21,7 +21,10 @@ import os
 import random
 import re
 
-DEPS = os.environ.get("WEFT_DEPS", "/home/user/new-ai/work/deps")
+DEPS = os.environ.get(
+    "WEFT_DEPS",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                 "work", "deps"))
 
 
 def load_mmlu_redux(limit: int = 300, seed: int = 42) -> dict:
