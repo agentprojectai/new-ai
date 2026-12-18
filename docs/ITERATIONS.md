@@ -151,3 +151,61 @@ contents>)). B6 (value flow) and router scale are the honest barriers.
 **Next iteration (I-14).** library learning / wake-sleep: store induced
 slot-program fragments as reusable library entries, route at finer
 granularity; observation-region slots for value flow.
+
+## I-14 — Value attribution, turn-level sequences, and library learning
+(motivated by T-3/B6; the BFCL multi-turn zero had three structural causes)
+
+**Diagnosis (from v2 artifacts).** (1) The step-level act format gave the
+machine the one-call-per-turn structure and still scored 0: turns needing
+two calls could never pass. (2) `_op_out_slots` filled `qN` slots from
+quotes counted over the WHOLE input including observation echoes (B6
+confound). (3) A real agentic demo load (24 pairs, ~20 call shapes) is far
+beyond one flat program or a 12-branch route — v2 degenerated to a
+constant program.
+
+**Evolutions (all domain-agnostic; no tool names enter the machine).**
+1. **Value-source attribution** — `skeleton_of(target, input)` traces each
+   output value to its demonstration origin: quoted span k of the
+   instruction region -> `{qk}`; observation segment k -> `{obsk}`; number
+   -> `{nk}`; otherwise a literal constant. Slot sharing falls out
+   automatically: equal values map to one slot. Verified on BFCL gold:
+   `mkdir(dir_name={q2})\nmv(source={q1}, destination={q2})` — one folder
+   name at two syntactic positions; `post_tweet(content={obs1}, ...)`
+   — value flowed from an observation segment.
+2. **Turn-level sequence outputs** — one act per turn (max_substeps=1 for
+   BOTH systems, fairer and ~10x faster for the LLM), target =
+   "\n".join(gold calls) or DONE. Demo observations are the real
+   execution results of the gold calls (last 5 segments).
+3. **Library learning** — group demos by sequence skeleton; induce one
+   fragment per group (each small subset gets beam+refine under the full
+   budget); run-time dispatch by idf-weighted discriminative input
+   keywords (purity x idf ranking for the greedy route's branches too).
+
+**Controlled check.** The 5-class synthetic suite still fits 10/10 with
+4/5 held-out transfer in 116s (the 'show me the list' phrasing still
+misses its ls class — known pitfall unchanged).
+
+**Real-load check (BFCL multi_turn_base demos, 19 turn-pairs).** flat
+cov=2 -> route cov=10 (after the purity x idf keyword fix; the earlier
+count-based ranking starved discriminative words and the route was empty)
+-> **library cov=13/19**, with genuinely compositional fragments
+(`cd(folder='document')\nmkdir(dir_name={q2})\nmv(source={q1},
+destination={q2})`). The mechanisms now engage on the real agentic load.
+
+**BFCL v3 result (12 held-out, official checker, WEFT only).** Still
+**0/12** — but the failure mode transformed: zero empty turns (v2 had 2),
+every scenario emits 2-5 well-formed calls addressing every turn, 23.9s
+per scenario (train 49.9s). Diagnostics (new decoded/gold logging):
+selection errors, not format errors — e.g. scenario 4 turn 0 emits
+`find(path='.',name='test')` where gold is `ls(a=True)`: a library entry
+matches the wrong shape on the scored input. Next frontier (I-15):
+library dispatch must use input-VERB/argument features, not input-token
+overlap alone.
+
+**CI (arm64-battery).** The fetch chain is green end-to-end; the build
+phase exposed four more sandbox-only assumptions (llama.cpp source
+missing on runners; datasets.py/run_battery.py/system.py hardcoding
+`/home/user/new-ai`), each fixed portably; battery-step failures now
+surface as `::error::` annotations (the runner-log channel is
+unreachable). Run at this entry's commit is through fetch/build/server
+and executing the LLM battery.
