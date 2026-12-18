@@ -56,12 +56,13 @@ if [ ! -f work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/task.j
     https://github.com/google/BIG-bench.git work/deps/bigbench_src
   cd work/deps/bigbench_src
   git sparse-checkout init --cone
-  git sparse-checkout set benchmark_tasks/simple_text_editing benchmark_tasks/repeat_copy_logic
+  git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing \
+    bigbench/benchmark_tasks/repeat_copy_logic
   git checkout
   cd ../..
   mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
-  cp -r work/deps/bigbench_src/benchmark_tasks/simple_text_editing \
-        work/deps/bigbench_src/benchmark_tasks/repeat_copy_logic \
+  cp -r work/deps/bigbench_src/bigbench/benchmark_tasks/simple_text_editing \
+        work/deps/bigbench_src/bigbench/benchmark_tasks/repeat_copy_logic \
         work/deps/bigbench/bigbench/benchmark_tasks/
 fi
 

@@ -26,6 +26,7 @@ can induce depth-1 decision lists over generic text predicates
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -481,7 +482,10 @@ def _beam_search(demos: List[Tuple[str, str]], pool: ConstPool,
     else:
         schedule = [800, 600, 400, 200, 100, 64]
 
+    deadline = getattr(_beam_search, "_deadline", None)
     for d in range(depth):
+        if deadline and time.time() > deadline:
+            break
         nxt: Dict[Tuple, Tuple[float, List[Stage], int, list]] = {}
         for cost, prog, pairs in frontier:
             for cand in cands[:max_cands]:
@@ -584,8 +588,12 @@ def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solu
     outs = ([c for c in outs if c[0] == "out_slots"][:40] +
             [c for c in outs if c[0] != "out_slots"][:24])
 
+    deadline = getattr(_enum_phased, "_deadline", None)
+
     def evaluate(prog):
         nonlocal best
+        if deadline and time.time() > deadline:
+            return -1
         sig = signature(prog, demos, "")
         hits = sum(1 for k, (_, tgt) in enumerate(demos) if sig[k] == tgt)
         cost = prog_cost(prog, pool)
@@ -629,6 +637,13 @@ def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solu
     return best
 
 
+def _set_deadline(sec):
+    dl = time.time() + sec if sec else None
+    _beam_search._deadline = dl
+    _enum_phased._deadline = dl
+    _refine._deadline = dl
+
+
 def _flat(demos: List[Tuple[str, str]], pool: ConstPool,
           depth: int, beam: int) -> Optional[Solution]:
     sol = _beam_search(demos, pool, depth=depth, beam=beam)
@@ -650,7 +665,7 @@ def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
     # one flat induction per candidate keyword subset (the only costly part)
     branches = []  # (keyword, Solution, subset, purity)
     subset_cache = {}
-    for w in pool.tokens[:24]:
+    for w in pool.tokens[:12]:
         sub = [(i, t) for i, t in demos if w in i.lower()]
         if len(sub) < 2:
             continue
@@ -666,7 +681,10 @@ def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
         key = frozenset(id(d) for d in sub)
         s = subset_cache.get(key)
         if s is None:
-            s = _flat(sub, pool, depth=min(depth, 4), beam=beam)
+            # subsets: beam+refine only (enum is the slow phase; depth-1
+            # slot programs are found by the beam directly)
+            s = _beam_search(sub, pool, depth=min(depth, 4), beam=beam)
+            s = _refine(sub, pool, s)
             subset_cache[key] = s
         if s is not None and s.coverage > 0:
             branches.append((w, s, sub, (purity, len(w))))
@@ -727,12 +745,14 @@ def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
 
 
 def induce(demos: List[Tuple[str, str]], depth: int = 6,
-           beam: int = 128, cost_fn=None) -> Optional[Solution]:
+           beam: int = 128, cost_fn=None,
+           budget: float = 240.0) -> Optional[Solution]:
     """
     Induce a (possibly decision-list) program from raw demonstrations.
     Returns a Solution whose `prog` runs on the raw input string.
     """
     pool = ConstPool(demos, cost_fn=cost_fn)
+    _set_deadline(budget)  # bounded-rationality search budget (I-13)
     sol = _flat(demos, pool, depth=depth, beam=beam)
     best_dl = sol
     if sol is not None and sol.coverage == len(demos):
