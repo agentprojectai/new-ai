@@ -62,7 +62,7 @@ if [ ! -f work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/task.j
     > ../bigbench/bigbench/benchmark_tasks/simple_text_editing/task.json
   retry git show HEAD:bigbench/benchmark_tasks/repeat_copy_logic/task.json \
     > ../bigbench/bigbench/benchmark_tasks/repeat_copy_logic/task.json
-  cd ../..
+  cd ../../..
   ls -la work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/
 fi
 
