@@ -18,13 +18,19 @@ import re
 import sys
 import pickle
 from collections import defaultdict, deque
+from functools import lru_cache
 from typing import Dict, List, Tuple
 
 _TOKEN_RE = re.compile(r"[a-z]+|\d+|[^\sa-z\d]", re.IGNORECASE)
 
 
+@lru_cache(maxsize=16384)
+def _tokenize_cached(text: str) -> tuple:
+    return tuple(sys.intern(t.lower()) for t in _TOKEN_RE.findall(text))
+
+
 def tokenize(text: str) -> List[str]:
-    return [sys.intern(t.lower()) for t in _TOKEN_RE.findall(text)]
+    return list(_tokenize_cached(text))
 
 
 class InterpolatedNGram:

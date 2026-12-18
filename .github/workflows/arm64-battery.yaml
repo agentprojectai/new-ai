@@ -32,15 +32,37 @@ jobs:
           key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
 
       - name: Fetch baseline model + benchmark datasets
-        run: bash scripts/fetch_baseline.sh
+        run: |
+          set +e
+          bash -x scripts/fetch_baseline.sh > fetch.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            # emit trace as annotations (log storage is not reachable from
+            # every debugging environment; annotations API is)
+            tail -40 fetch.log | while IFS= read -r line; do
+              echo "::error::FETCH: ${line}"
+            done
+            exit $rc
+          fi
+          tail -5 fetch.log
 
       - name: Build llama.cpp (CPU, ARM)
         run: |
-          cd work/deps/llama.cpp
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DGGML_NATIVE=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \
-            -DLLAMA_BUILD_SERVER=ON
-          cmake --build build -j 4
+          set +e
+          (
+            cd work/deps/llama.cpp
+            cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \
+              -DLLAMA_BUILD_SERVER=ON
+            cmake --build build -j 4
+          ) > build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            tail -40 build.log | while IFS= read -r line; do
+              echo "::error::BUILD: ${line}"
+            done
+            exit $rc
+          fi
 
       - name: Start MiniCPM5-2B server
         run: |
