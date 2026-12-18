@@ -96,7 +96,8 @@ def build_system(corpus_paths: List[str] = None):
     sys_ = WeftSystem()
     if corpus_paths is None:
         corpus_paths = [
-            "/home/user/new-ai/work/corpus/raw.txt",
+            os.path.join(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), "work", "corpus", "raw.txt"),
         ]
     docs = load_raw_corpus(corpus_paths)
     if not docs:

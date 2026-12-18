@@ -165,10 +165,12 @@ class BFCL:
         """decoded: list[turn][substep][calls]; gold: list[turn][calls]."""
         res = self.multi_turn_checker(decoded, gold, entry, entry["id"], model_name)
         if not res.get("valid"):
-            return False, res.get("error_type", "?")
+            return False, json.dumps(res.get("error_type", "?")) + " " + json.dumps(
+                res.get("error_message", ""))[-200:] + " " + json.dumps(
+                res.get("metadata", ""))[-260:]
         res2 = self.multi_turn_irrelevance_checker(decoded, gold)
         if not res2.get("valid"):
-            return False, res2.get("error_type", "?")
+            return False, json.dumps(res2.get("error_type", "?"))
         return True, "ok"
 
 

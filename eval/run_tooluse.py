@@ -169,6 +169,7 @@ def run_multi_turn(args):
         dt = time.time() - t0
         n_calls = sum(len(c) for ss in decoded for c in ss)
         results.append({"id": e["id"], "ok": ok, "err": err,
+                        "decoded": decoded, "gold": g,
                         "secs": round(dt, 3), "n_calls": n_calls,
                         "turns": len(e["question"])})
         logf.write(json.dumps(results[-1]) + "\n")
