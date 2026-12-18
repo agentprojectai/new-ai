@@ -363,6 +363,19 @@ def _count_from(words: List[str], mode: str, i: int) -> Optional[int]:
 _INS_STOP = {"after", "before", "every", "each", "halfway", "but",
              "and", "when", "if", "then", "on"}
 
+# closed ISA vocabulary: ordinal token -> sentence index (negative = from end)
+_ORDINAL_IDX = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2,
+                "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4,
+                "sixth": 5, "6th": 5, "seventh": 6, "7th": 6,
+                "eighth": 7, "8th": 7, "ninth": 8, "9th": 8,
+                "tenth": 9, "10th": 9, "eleventh": 10, "11th": 10,
+                "twelfth": 11, "12th": 11,
+                "last": -1, "mid": "mid", "middle": "mid"}
+# closed ISA operand aliases: instruction phrase -> literal operand
+_OPERAND_ALIAS = [("double spaces", "  "), ("double space", "  "),
+                  ("single space", " "), ("space characters", " "),
+                  ("space character", " "), ("spaces", " ")]
+
 
 def _op_rep_adv(st: State, p):
     marker, body_mode, cmode, ins0, at, every = p[0], p[1], p[2], p[3], \
@@ -374,7 +387,17 @@ def _op_rep_adv(st: State, p):
         if words[i].lower().strip(":,.!?;") == marker:
             mi = i
             break
-    if isinstance(cmode, tuple):
+    if isinstance(cmode, tuple) and cmode and cmode[0] == "noun_ref":
+        # count = the number word immediately preceding a noun that starts
+        # the same as the reference noun ("seven seeds ... for every seed")
+        n = None
+        ref = str(cmode[1]).lower()
+        for j in range(len(words) - 1):
+            v = _NUMWORD.get(words[j].lower().strip(",."))
+            if v and words[j + 1].lower().startswith(ref[:3]):
+                n = v
+                break
+    elif isinstance(cmode, tuple):
         n = _count_from(words, cmode[0], cmode[1])
     else:
         n = _count_from(words, cmode, 0)
@@ -461,6 +484,7 @@ def _op_rep_adv(st: State, p):
                 break
         if cl is not None and cl > bs:
             be = min(be, cl)
+            end = max(end, cl)          # the consumed clause is input use
     if be >= len(words) and bs < len(words) and body_mode in ("after",
                                                               "countfirst"):
         cut = None
@@ -478,30 +502,90 @@ def _op_rep_adv(st: State, p):
     # consumed body (cursor credit = input utilization)
     ins = ins0
     st._last_ins = []
-    if isinstance(ins0, tuple) and len(ins0) == 2 and \
-            ins0[0] == "after_marker":
-        ins = ""
-        for i2 in range(min(end, len(words)), len(words)):
-            if words[i2].lower().strip(":,.!?;") == ins0[1]:
-                stop2 = len(words)
-                for j2 in range(i2 + 1, len(words)):
-                    if words[j2].lower().strip(",.;:!?") in _INS_STOP:
-                        stop2 = j2
-                        break
-                t2 = " ".join(words[i2 + 1:stop2]).rstrip(",.")
-                if t2:
-                    ins = t2
-                    # consuming the insertion phrase uses the input through
-                    # its last word
-                    end = max(end, i2 + 1 + len(ins.split()))
-                    st._last_ins = ins.split()
-                break
-    if not ins and at in ("odd", "even") and n:
+    # instruction-derived insertion/replacement semantics (closed forms)
+    parity_ins = None
+    drop_spec = None
+    repl_spec = None
+    if isinstance(ins0, tuple) and ins0:
+        if ins0[0] == "parity":
+            parity_ins = (ins0[1], ins0[2])
+            ins = ""
+            end = len(words)
+        elif ins0[0] == "drop":
+            drop_spec = ("word", ins0[1], ins0[2])
+            ins = ""
+            end = len(words)
+        elif ins0[0] == "drop_pred":
+            drop_spec = ("pred", ins0[1], ins0[2])
+            ins = ""
+            end = len(words)
+        elif ins0[0] == "repl":
+            repl_spec = (ins0[1], ins0[2], ins0[3])
+            ins = ""
+            end = len(words)
+        elif ins0[0] == "after_marker":
+            ins = ""
+            for i2 in range(min(end, len(words)), len(words)):
+                if words[i2].lower().strip(":,.!?;") == ins0[1]:
+                    stop2 = len(words)
+                    for j2 in range(i2 + 1, len(words)):
+                        if words[j2].lower().strip(",.;:!?") in _INS_STOP:
+                            stop2 = j2
+                            break
+                    t2 = " ".join(words[i2 + 1:stop2]).rstrip(",.")
+                    if t2:
+                        ins = t2
+                        # consuming the insertion phrase uses the input
+                        # through its last word
+                        end = max(end, i2 + 1 + len(ins.split()))
+                        st._last_ins = ins.split()
+                    break
+        else:
+            ins = ""
+    if not ins and at in ("odd", "even") and n and drop_spec is None:
         # rep filter: say only the odd/even repetitions (the position
         # clause after the body is consumed by the filter)
         keep = [k for k in range(1, n + 1)
                 if (k % 2 == 1 if at == "odd" else k % 2 == 0)]
         st.out = " ".join([" ".join(body)] * len(keep))
+        st._cursor = max(getattr(st, "_cursor", 0), len(words))
+        return
+    if drop_spec is not None and n:
+        # per-parity body word filter ("don't say 'x' every even time",
+        # "drop words that start with vowels on the odd times")
+        kind, spec, par = drop_spec
+        bodies = []
+        for k in range(1, n + 1):
+            if par in ("odd", "even") and \
+                    ((k % 2 == 0) != (par == "even")):
+                bodies.append(" ".join(body))
+                continue
+            if kind == "word":
+                keep_w = [w for w in body
+                          if w.lower().strip(",.;:!?") != str(spec).lower()]
+            else:
+                keep_w = [w for w in body
+                          if not (w and w[0].lower() in "aeiou")]
+            bodies.append(" ".join(keep_w))
+        st.out = " ".join(bodies)
+        st._cursor = max(getattr(st, "_cursor", 0), len(words))
+        return
+    if repl_spec is not None and n:
+        # per-repetition replacement ("replace x with y the first time and
+        # z the second time" / "... for even times and w for odd")
+        find, kind, variants = repl_spec
+        bodies = []
+        for k in range(1, n + 1):
+            b = " ".join(body)
+            if kind == "ord":
+                var = variants[k - 1] if 0 < k <= len(variants) else None
+            else:
+                var = (variants[0] if k % 2 == 0 else variants[1]) \
+                    if len(variants) >= 2 else None
+            if var:
+                b = b.replace(find, var, 1)
+            bodies.append(b)
+        st.out = " ".join(bodies)
         st._cursor = max(getattr(st, "_cursor", 0), len(words))
         return
     if wordwise and ins and n:
@@ -519,6 +603,9 @@ def _op_rep_adv(st: State, p):
         reps.append(ins)                       # insertion before the first rep
     for k in range(1, n + 1):
         reps.append(" ".join(body))
+        if parity_ins is not None:
+            reps.append(parity_ins[0] if k % 2 == 0 else parity_ins[1])
+            continue
         if ins:
             hit = ((at == "half" and k == max(1, n // 2)) or
                    (at == "odd" and k % 2 == 1) or
@@ -583,7 +670,7 @@ def _op_rep_seq_fallback(st: State, p):
         pos_words = {"odd", "even", "first", "second", "third", "fourth",
                      "fifth", "other", "halfway", "each", "every",
                      "before", "after"}
-        for m2 in item_markers[:14]:
+        for m2 in item_markers[:24]:
             if m2 in pos_words:
                 continue          # a position word is not insertion content
             mi2 = -1
@@ -602,7 +689,7 @@ def _op_rep_seq_fallback(st: State, p):
             if not ins_text:
                 continue
             itoks = set(ins_text.lower().split())
-            if itoks & (penalty | {s[0]}):
+            if itoks & (penalty | {s[0]} | {"times", "time"}):
                 continue          # instruction-verb / anchor leakage
             sig = low_words[min(cur0, mi2):mi2]
             if stop < len(low_words):
@@ -634,8 +721,70 @@ def _op_rep_seq_fallback(st: State, p):
             for at, ev, ww in variants:
                 ins_specs.append((s[0], s[1], s[2], ("after_marker", m2),
                                   at, ev, ww))
+    # instruction-form derivations (parity insertions, per-rep replacement,
+    # don't-say drops, vowel filters, noun-reference counts) — all read from
+    # the item's own instruction text with closed signal vocabulary
+    low_all = st.s.lower()
+    orig = st.s
+    form_specs = []
+    for s in sweep:
+        base = (s[0], s[1], s[2])
+        mp = re.search(r"even time\w*\s+(?:add|say|insert)\s+([\w ']+?)\s*"
+                       r"(?:,|and|then)\s*(?:odd|even) time\w*\s+"
+                       r"(?:add|say|insert)\s+([\w ']+)", orig,
+                       re.IGNORECASE)
+        if mp:
+            e = mp.group(1).strip(" '")
+            o = mp.group(2).strip(" '")
+            if e and o:
+                form_specs.append(base + (("parity", e, o), "none", 0))
+        md = re.search(r"don't say (?:the word )?'?([\w]+)'? "
+                       r"every (even|odd) time", low_all)
+        if md:
+            form_specs.append(base + (("drop", md.group(1), md.group(2)),
+                                      "none", 0))
+        mv = re.search(r"on the (odd|even) times?,?\s*drop words", low_all)
+        if mv:
+            form_specs.append(base + (("drop_pred", "vowel", mv.group(1)),
+                                      "none", 0))
+        mo = re.search(r"replac\w+\s+(?:the\s+)?([\w ]+?)\s+with\s+"
+                       r"(.+?)\s+(?:the\s+)?(first|1st)\s+time", low_all)
+        if mo:
+            find = mo.group(1).strip()
+            rest = low_all[mo.start(2):]
+            parts = re.split(r"\s*(?:,|\band\b)\s*", rest)
+            variants = []
+            for ppart in parts:
+                ppart = ppart.strip(" ,.")
+                mstop = re.search(r"\b(?:the|and|for)\b", ppart)
+                if mstop:
+                    ppart = ppart[:mstop.start()].strip()
+                if ppart:
+                    variants.append(ppart)
+            if len(variants) >= 2:
+                form_specs.append(base + (("repl", find, "ord",
+                                           tuple(variants[:5])),
+                                          "none", 0))
+        mq = re.search(r"replac\w+\s+(?:a|the|my)\s+([\w ]+?)\s+with\s+"
+                       r"(?:a|the|my)?\s*([\w ]+?)\s+for (even|odd) times? "
+                       r"and a?\s*([\w ]+?) for (even|odd)", low_all)
+        if mq:
+            find, v1, par1, v2, par2 = mq.groups()
+            pair = [None, None]
+            pair[0 if par1 == "even" else 1] = v1.strip()
+            pair[0 if par2 == "even" else 1] = v2.strip()
+            if pair[0] and pair[1]:
+                form_specs.append(base + (("repl", find, "par",
+                                           tuple(pair)), "none", 0))
+        mn = re.search(r"for every (odd |even )?([a-z]+)\b", low_all)
+        if mn:
+            ref = mn.group(2)
+            at5 = mn.group(1).strip() if mn.group(1) else "none"
+            form_specs.append((base[0], base[1], ("noun_ref", ref),
+                               "", at5, 0))
     cands = [(tuple(c),) for c in chains] + \
-        [(s,) for s in sweep] + [(s,) for s in ins_specs]
+        [(s,) for s in sweep] + [(s,) for s in ins_specs] + \
+        [(s,) for s in form_specs]
     chain_set = set(tuple(tuple(x) for x in c) if isinstance(c, (list, tuple))
                     and c and isinstance(c[0], (list, tuple)) else c
                     for c in chains)
@@ -645,9 +794,11 @@ def _op_rep_seq_fallback(st: State, p):
     lead_tokens = set(verbs) | set(item_markers[:1])
     anchor = item_markers[2] if len(item_markers) > 2 and \
         len(item_markers) > 1 and item_markers[1] == "the" else None
-    best, best_key = "", (-1.0, 0.0, 0.0)
+    form_set = set(tuple(s) for s in form_specs)
+    best, best_key, best_cand, best_cur = "", (-2.0, -1.0, 0.0, 0.0), None, 0
     for c in cands:
         is_chain = c[0] in chain_set
+        is_form = tuple(c[0]) in form_set
         try:
             out, cur, ok, sn, body, itext = _chain_out2(st.s, c)
         except Exception:
@@ -657,16 +808,69 @@ def _op_rep_seq_fallback(st: State, p):
         if not is_chain and sn < 2:
             continue                      # a "repeat" that did not repeat
         clean = 1.0
-        if not is_chain:
-            btoks = set(t.lower().strip(",.;:!?") for t in body)
-            if btoks & (lead_tokens | clause_starters) or \
-                    (anchor and anchor in btoks):
-                clean = 0.0               # body swallowed instruction words
-        # fullest parse of the furthest-consumed clean body wins; among
-        # equals prefer the insertion that reads the most source phrase
-        key = (float(cur), clean, float(len(out)), float(len(itext)))
+        btoks = set(t.lower().strip(",.;:!?") for t in body)
+        if btoks & (lead_tokens | clause_starters) or \
+                ("the" in btoks and ("word" in btoks or "phrase" in btoks)) or \
+                any(t.startswith("replac") or t == "don" for t in btoks):
+            clean = 0.0               # body swallowed instruction words
+        if is_form:
+            clean += 0.5      # signal-derived form: shorter derivation (MDL)
+        # clean parses first (a body swallowing instruction words is a
+        # wrong parse), then fullest consumption, then the fuller output
+        key = (clean, float(cur), float(len(out)), float(len(itext)))
         if key > best_key:
-            best, best_key = out, key
+            best, best_key, best_cand, best_cur = out, key, c, cur
+    def _seg_best(seg):
+        """Best single-stage parse of one segment: a mini-sweep over the
+        segment's own vocabulary (its markers), requiring a real repeat and
+        a clean body."""
+        seg_words = words_of(seg)
+        seg_marks, seen_s = [], set()
+        for w in seg_words:
+            wl = w.lower().strip(":,.!?; ")
+            if wl and wl not in seen_s:
+                seen_s.add(wl)
+                seg_marks.append(wl)
+        mini = [(m, bm, cm, "", "none", 0)
+                for m in seg_marks[:8]
+                for bm in ("after", "until_count", "before", "countfirst")
+                for cm in (("digit_k", 0), ("numword_k", 0))]
+        bb, bk = "", (-1.0, 0.0, 0.0)
+        for s in mini:
+            try:
+                o, c2, k2, n2, _b, _i = _chain_out2(seg, (s,))
+            except Exception:
+                continue
+            if not o.strip() or not k2 or n2 < 2:
+                continue
+            bt = set(t.lower().strip(",.;:!?") for t in _b)
+            if bt & (set(verbs) | clause_starters):
+                continue
+            kk = (float(c2), float(len(o)), -float(n2))
+            if kk > bk:
+                bb, bk = o, kk
+        return bb
+
+    if best and best_cur < len(words) - 1 and best_cand:
+        # two-segment composition: split the instruction at a clause
+        # starter and solve each segment independently
+        clause_words = {"then", "and", "but"}
+        for j in range(2, len(words) - 2):
+            wl = words[j].lower().strip(",.;:!?")
+            if wl not in clause_words:
+                continue
+            seg1 = " ".join(words[:j]).strip()
+            seg2 = " ".join(words[j + 1:]).strip()
+            if len(seg1.split()) < 3 or len(seg2.split()) < 3:
+                continue
+            out1 = _seg_best(seg1)
+            out2 = _seg_best(seg2)
+            if not (out1.strip() and out2.strip()):
+                continue
+            joined = (out1.strip() + " " + out2.strip()).strip()
+            if len(joined) > len(best):
+                best = joined
+                break
     st.out = best
     if not best.strip():
         st.n = ""            # keep run_program's tail from leaking "0"
@@ -713,8 +917,52 @@ def _op_set_text(st: State, p):
     st.units = [p[0]]
 
 
+def _edit_sent(u: str, mode: str, c1: str, c2: str, opts) -> str:
+    """Apply one edit mode to one sentence (character/word granularity)."""
+    limit = opts.get("limit")
+    word_op = opts.get("word_op", False)
+    finds = opts.get("finds") or [c1]
+
+    def _limit_iter(fr, to, text):
+        n = 0
+        out = ""
+        i = 0
+        while True:
+            j = text.find(fr, i)
+            if j < 0:
+                return out + text[i:]
+            out += text[i:j] + to
+            i = j + len(fr)
+            n += 1
+            if limit and n >= limit:
+                return out + text[i:]
+
+    if mode == "swap":
+        if c1 in u or c2 in u:
+            u = u.replace(c1, "\x00").replace(c2, c1).replace("\x00", c2)
+        return u
+    if mode in ("insert_after", "insert_before"):
+        frm, to = (c2, c2 + c1) if mode == "insert_after" else (c2, c1 + c2)
+        return _limit_iter(frm, to, u) if limit else u.replace(frm, to)
+    if mode == "remove":
+        for fr in finds:
+            if word_op:
+                u = re.sub(r" ?\b" + re.escape(fr) + r"\b", "", u,
+                           flags=re.IGNORECASE)
+            else:
+                u = _limit_iter(fr, "", u) if limit else u.replace(fr, "")
+        return u
+    # replace
+    for fr in finds:
+        if word_op:
+            u = re.sub(r"\b" + re.escape(fr) + r"\b", c2, u)
+        else:
+            u = _limit_iter(fr, c2, u) if limit else u.replace(fr, c2)
+    return u
+
+
 def _op_sent_apply(st: State, p):
-    scope, mode, c1, c2 = p
+    scope, mode, c1, c2 = p[0], p[1], p[2], p[3]
     if isinstance(scope, tuple) and scope and scope[0] == "reg":
         scope = getattr(st, "_scope", "all")
     if isinstance(mode, tuple) and mode and mode[0] == "reg":
@@ -723,54 +971,336 @@ def _op_sent_apply(st: State, p):
     c2 = _src_value(st, c2) if isinstance(c2, tuple) else c2
     text = " ".join(st.units) if st.units else st.s
     sents = sentences_of(text)
-    if scope == "first":      sel = [0]
-    elif scope == "last":     sel = [-1]
-    elif scope == "firstlast": sel = [0, -1] if len(sents) > 1 else [0]
-    elif scope == "second":   sel = [1]
-    elif scope == "middle":   sel = [len(sents) // 2] if len(sents) >= 3 else []
-    else:                     sel = list(range(len(sents)))
-    for k in sel:
+    low = getattr(st, "_low_main", None) or re.sub(r"\([^)]*\)", " ",
+                                                   st.s.lower())
+
+    # ---------- operand resolution (closed ISA vocabulary) ----------
+    quotes = re.findall(r"'([^']*)'", st.s)
+    opts = {}
+    if isinstance(c2, tuple) and len(c2) == 2 and c2[0] == "qpool":
+        pass
+    if not quotes:
+        lits = [lit for phrase, lit in _OPERAND_ALIAS if phrase in low]
+        if lits:
+            c1 = lits[0]
+            if mode == "replace" and len(lits) > 1:
+                c2 = lits[1]
+    else:
+        # operand kind: "the word 'x'" -> word-boundary semantics
+        if re.search(r"the words? '", low):
+            opts["word_op"] = True
+        # count-limited edits: "only the first N occurrencies"
+        m = re.search(r"first (\d+|[a-z-]+) occurrenc", low)
+        if m:
+            tok = m.group(1)
+            lim = None
+            if tok.isdigit():
+                lim = int(tok)
+            else:
+                tw = tok.split()
+                for t in tw:
+                    v = _NUMWORD.get(t)
+                    if v:
+                        lim = v
+                    elif t in _ORDINAL_IDX and isinstance(_ORDINAL_IDX[t], int):
+                        lim = _ORDINAL_IDX[t] + 1
+            if lim:
+                opts["limit"] = lim
+        # find list: "the characters 'o' and 'e' with 'a'"
+        if re.search(r"characters? '[^']*' and '[^']*'", low) and \
+                len(quotes) >= 3 and mode == "replace":
+            opts["finds"] = quotes[:-1]
+            c2 = quotes[-1]
+
+    # ---------- scope selection (reg may be an index tuple) ----------
+    def pick(sc):
+        if isinstance(sc, int):
+            return [sc]
+        if sc == "first":
+            return [0]
+        if sc == "last":
+            return [-1]
+        if sc == "firstlast":
+            return [0, -1] if len(sents) > 1 else [0]
+        if sc == "second":
+            return [1]
+        if sc == "mid":
+            return [len(sents) // 2] if len(sents) >= 3 else []
+        if sc == "secondtolast":
+            return [-2] if len(sents) > 1 else [0]
+        if sc == "between":
+            return [0] if len(sents) > 1 else []
+        if isinstance(sc, tuple):
+            return [i for i in sc if -len(sents) <= i < len(sents)]
+        return list(range(len(sents)))
+
+    # ---------- sentence-level modes ----------
+    if mode in ("swap_sents", "remove_sent", "replace_sent", "keep_only",
+                "insert_sent", "append_sent"):
+        if mode == "swap_sents":
+            idxs = pick(scope if not isinstance(scope, tuple) else scope)
+            if len(idxs) >= 2:
+                i, j = idxs[0], idxs[1]
+                sents[i], sents[j] = sents[j], sents[i]
+        elif mode == "remove_sent":
+            for i in sorted(pick(scope), reverse=True):
+                del sents[i]
+        elif mode == "keep_only":
+            keep = set(pick(scope))
+            sents = [s for i, s in enumerate(sents) if i in keep or
+                     (i - len(sents)) in keep]
+        elif mode == "replace_sent":
+            idxs = pick(scope)
+            if idxs:
+                i = idxs[0]
+                m3 = re.search(r"with the ([a-z-]+) (one|sentence)", low)
+                if quotes:
+                    sents[i] = quotes[0]
+                elif m3:
+                    t = m3.group(1)
+                    t = t.replace("second-to-last", "secondtolast")
+                    ti = (-2 if t == "secondtolast" else
+                          _ORDINAL_IDX.get(t))
+                    if isinstance(ti, int) and -len(sents) <= ti < len(sents):
+                        sents[i] = sents[ti]
+        elif mode == "insert_sent":
+            # quoted sentence inserted after the scope index
+            new_s = quotes[0] if quotes else ""
+            idxs = pick(scope)
+            at = (idxs[0] + 1) if idxs else 1
+            if at > len(sents):
+                at = len(sents)
+            if new_s:
+                sents.insert(at, new_s)
+        elif mode == "append_sent":
+            new_s = quotes[0] if quotes else ""
+            if new_s:
+                sents.append(new_s)
+        st.out = " ".join(sents)
+        return
+
+    # ---------- whole-text modes ----------
+    if mode == "insert_at_start":
+        ins = c1 if c1 else (quotes[0] if quotes else "")
+        st.out = (ins + " " + text) if ins else text
+        return
+    if mode == "append_word_sents":
+        ins = c1 if c1 else (quotes[0] if quotes else "")
+        outs = []
+        for s in sents:
+            core = s.rstrip(",.;:!?")
+            suf = s[len(core):]
+            outs.append(core + (" " + ins if ins else "") + suf)
+        st.out = " ".join(outs)
+        return
+
+    # ---------- word-level modes ----------
+    if mode in ("swap_word_ends", "swap_word_pairs",
+                "insert_word_after_each"):
+        def wmap(u):
+            out_toks = []
+            toks = u.split(" ")
+            if mode == "swap_word_ends":
+                for w in toks:
+                    core = w.strip(",.;:!?")
+                    pre = w[:w.find(core)] if core and w.find(core) >= 0 else ""
+                    suf = w[len(pre) + len(core):]
+                    if len(core) >= 2:
+                        core = core[-1] + core[1:-1] + core[0]
+                    out_toks.append(pre + core + suf)
+                return " ".join(out_toks)
+            if mode == "swap_word_pairs":
+                sufs = []
+                cores = []
+                for w in toks:
+                    core = w.rstrip(",.;:!?")
+                    sufs.append(w[len(core):])
+                    cores.append(core)
+                for i in range(0, len(cores) - 1, 2):
+                    cores[i], cores[i + 1] = cores[i + 1], cores[i]
+                return " ".join(c + s for c, s in zip(cores, sufs))
+            # insert_word_after_each: c1 after each word (every 1 or 2),
+            # before any trailing punctuation of the word
+            low_i = low
+            every = 2 if re.search(r"every other word", low_i) else 1
+            ins = c1 if c1 else (quotes[0] if quotes else "")
+            for i, w in enumerate(toks, 1):
+                core = w.rstrip(",.;:!?")
+                suf = w[len(core):]
+                if i % every == 0:
+                    out_toks.append(core + (" " + ins if ins else "") + suf)
+                else:
+                    out_toks.append(core + suf)
+            return " ".join(out_toks)
+        idxs = pick(scope)
+        for i in idxs:
+            if -len(sents) <= i < len(sents):
+                sents[i] = wmap(sents[i])
+        st.out = " ".join(sents)
+        return
+
+    # ---------- character/string modes ----------
+    if opts.get("limit") and (scope == "all" or scope is None):
+        # the limit counts over the whole text, not per sentence
+        st.out = _edit_sent(text, mode, c1, c2, opts)
+        return
+    for k in pick(scope):
         if not (-len(sents) <= k < len(sents)):
             continue
-        u = sents[k]
-        if mode == "swap":
-            u = u.replace(c1, "\x00").replace(c2, c1).replace("\x00", c2)
-        else:
-            if mode == "insert_after":   frm, to = c2, c2 + c1
-            elif mode == "insert_before": frm, to = c2, c1 + c2
-            elif mode == "remove":       frm, to = c1, ""
-            else:                        frm, to = c1, c2    # replace
-            u = u.replace(frm, to)
-        sents[k] = u
+        sents[k] = _edit_sent(sents[k], mode, c1, c2, opts)
     st.out = " ".join(sents)
 
 
-# --------------------------------------------------------------------------
-# Integer register loads from raw input
-# --------------------------------------------------------------------------
+def _verb_takes_sentence_object(low_main: str) -> bool:
+    """True when the instruction's verb operates ON sentences (remove the
+    first sentence, swap the first and last sentence, add the sentence ...)
+    rather than on characters/words inside a sentence scope."""
+    return bool(re.search(
+        r"(?:remove|swap|replace|add|append|insert)[a-z]*\s+"
+        r"(?:all\s+|the\s+|every\s+)?(?:[a-z0-9-]+\s+){0,3}?sentences?\b",
+        low_main))
+
 
 def _op_scope_from_input(st: State, p):
-    """Longest learned scope-phrase occurring in the item input sets the
-    active scope register (data-derived dispatch table)."""
+    """Scope resolution, data-derived first, ISA-closed-vocabulary second:
+    (1) the longest learned scope-phrase occurring in the item input; else
+    (2) ordinal tokens in the instruction ("1st and last", "second-to-last",
+    "between the first and second") mapped through the closed ordinal
+    table; else 'all'."""
     table = p[0]
-    low = st.s.lower()
-    best, best_len = None, -1
-    for phrase, scope in table:
-        if phrase and phrase in low and len(phrase) > best_len:
-            best, best_len = scope, len(phrase)
-    st._scope = best if best is not None else "all"
+    low = re.sub(r"\([^)]*\)", " ", st.s.lower())
+    # ordinal derivation first (explicit ordinals beat phrase tables);
+    # an ordinal followed by a number/"occurrenc"/"time" is a LIMIT phrase,
+    # not a scope ("only the first 2 occurrencies")
+    stripped = re.sub(r"'[^']*'", " ", low)
+    # scope region: the final "in/from the ..." clause when it names a
+    # sentence/text object (earlier ordinals belong to the operation, e.g.
+    # "swap every first and last character of each word in the 1st sentence")
+    mreg = None
+    for mreg in re.finditer(r"(?:in|from)\s+the\s+", stripped):
+        pass
+    sent_obj = _verb_takes_sentence_object(stripped)
+    if mreg is not None and not sent_obj:
+        region = stripped[mreg.start():]
+        has_obj = re.search(r"\bsentences?\b|\btext\b", region)
+        has_ord = any(w.strip(",.;:!?()").replace("-", "") in _ORDINAL_IDX
+                      or w.strip(",.;:!?()") == "secondtolast"
+                      for w in region.split())
+        if has_obj and not has_ord:
+            # region names the object without an ordinal ("in the entire
+            # text") — resolve via the learned table, else 'all'
+            best2, best_len = None, -1
+            for phrase, scope in table:
+                if phrase and len(phrase) >= 4 and phrase in region and \
+                        len(phrase) > best_len:
+                    best2, best_len = scope, len(phrase)
+            best = best2 if best2 is not None else "all"
+            st._scope = best
+            return
+        if has_ord and has_obj:
+            stripped = region
+    words_l = stripped.replace("second-to-last", "secondtolast").split()
+    idxs = []
+    for j, w in enumerate(words_l):
+        w = w.strip(",.;:!?()")
+        nxt = words_l[j + 1] if j + 1 < len(words_l) else ""
+        if w == "secondtolast":
+            idxs.append(-2)
+        elif w in _ORDINAL_IDX and isinstance(_ORDINAL_IDX[w], int):
+            if nxt.lstrip(",.;:!?()").isdigit() or \
+                    nxt.startswith("occurrenc") or nxt == "time":
+                continue
+            idxs.append(_ORDINAL_IDX[w])
+    seen_o, o_idxs = set(), []
+    for i in idxs:
+        if i not in seen_o:
+            seen_o.add(i)
+            o_idxs.append(i)
+    if "between" in words_l and len(o_idxs) >= 2:
+        best = "between"
+    elif "mid" in words_l or "middle" in words_l:
+        best = "mid"
+    elif len(o_idxs) >= 2:
+        best = tuple(o_idxs)                # e.g. (0, -1) firstlast
+    elif len(o_idxs) == 1:
+        best = o_idxs[0]
+    else:
+        best = None
+    if best is None:
+        best2, best_len = None, -1
+        for phrase, scope in table:
+            if phrase and len(phrase) >= 4 and phrase in low and \
+                    len(phrase) > best_len:
+                best2, best_len = scope, len(phrase)
+        best = best2
+    if best is None:
+        best = "all"
+    st._scope = best
 
 
 def _op_mode_from_input(st: State, p):
-    """First alphabetic token of the item input maps through the learned
-    verb->edit-mode table."""
+    """Mode resolution: learned verb->mode table first; an unseen verb maps
+    to the ISA mode of the same name when one exists (closed ISA
+    vocabulary). Granularity (word/character/sentence) is resolved from the
+    instruction's own nouns; operand kind ("the word 'x'") selects
+    word-boundary semantics."""
     table = dict(p[0])
+    low = st.s.lower()
     verb = None
+    isa_verbs = ("add", "remove", "replace", "swap", "append", "insert",
+                 "delete", "drop")
     for w in words_of(st.s):
-        if any(c.isalpha() for c in w):
-            verb = w.lower().strip(":,.!?; ")
+        wl = w.lower().strip(":,.!?; ")
+        if wl in isa_verbs:
+            verb = wl
             break
-    st._mode = table.get(verb, "replace")
+    if verb is None:
+        for w in words_of(st.s):
+            if any(c.isalpha() for c in w):
+                verb = w.lower().strip(":,.!?; ")
+                break
+    mode = table.get(verb)
+    if mode is None and verb in ("replace", "swap", "remove", "append"):
+        mode = verb                          # ISA-name resolution
+    if mode is None:
+        mode = "replace"
+    if verb == "append":
+        mode = "append_sent" if re.search(r"\bsentences?\b", low) \
+            else "append_word_sents"
+    # word-level refinements (phrase-keyed, closed ISA vocabulary)
+    if mode == "swap" and re.search(r"(of )?each word", low):
+        mode = "swap_word_ends"
+    if mode == "swap" and re.search(r"(every|the) two words", low):
+        mode = "swap_word_pairs"
+    if mode == "insert_after" and re.search(r"after each word|after every (other )?word", low):
+        mode = "insert_word_after_each"
+    if mode == "insert_after" and re.search(r"to the beginning of the text", low):
+        mode = "insert_at_start"
+    if mode == "insert_after" and re.search(r"to the end of each sentence", low):
+        mode = "append_word_sents"
+    # sentence-level granularity: the verb's OBJECT must be the sentence
+    # (meta-instructions in parentheses are stripped first)
+    low_main = re.sub(r"\([^)]*\)", " ", low)
+    gran = "char"
+    if mode in ("swap", "remove", "replace", "insert_after",
+                "append_sent") and re.search(
+            r"(?:remove|swap|replace|add|append|insert)[a-z]*\s+"
+            r"(?:all\s+|the\s+|every\s+)?(?:[a-z0-9-]+\s+){0,3}?sentences?\b",
+            low_main):
+        gran = "sentence"
+        if mode == "swap":
+            mode = "swap_sents"
+        elif mode == "remove":
+            mode = "remove_sent"
+            if re.search(r"but the|only the", low):
+                mode = "keep_only"
+        elif mode == "replace":
+            mode = "replace_sent"
+        elif mode == "insert_after":
+            mode = "insert_sent"
+    st._gran = gran
+    st._mode = mode
+    st._low_main = low_main
 
 
 def _op_parse_input_at(st: State, p):

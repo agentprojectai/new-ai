@@ -100,13 +100,13 @@ machine beats MiniCPM5-2B **35.2% vs 15.8% macro-average (2.2×)** while running
 **4–5 orders of magnitude faster per item** and using **4.4× less memory** with a
 **296× smaller deployed model**. The LLM wins where its trained knowledge lives:
 MMLU (58% vs 24%) and GSM8K (64% vs 0%) — its honest advantage — and date_understanding
-(24.5% vs 15.9%). Think-mode MiniCPM was measured but is 30–100× slower with no
+(24.5% vs 18.0%). Think-mode MiniCPM was measured but is 30–100× slower with no
 accuracy win on any tested task (`docs/EXPERIMENTS.md` E-3), so direct mode is the
 correct "stronger configuration" for this hardware; its exhibition-run scores are in
 the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible from
 `scripts/` + `eval/run_battery.py`; raw item logs in `baselogs/`.
 
-## I-13 head-to-head (current)
+## I-14 head-to-head (current)
 
 | task | WEFT | MiniCPM5-2B | winner |
 |---|---|---|---|
@@ -115,18 +115,21 @@ the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible fr
 | multistep_arithmetic_two (n=245) | **100.0%** | 0.0% | WEFT |
 | dyck_languages (n=245) | **100.0%** | 0.0% | WEFT |
 | tracking_3obj (n=245) | **100.0%** | 9.4% | WEFT |
-| repeat_copy_logic (n=27) | **55.6%** | 0.0% | WEFT |
-| simple_text_editing (n=42) | **28.6%** | 0.0% | WEFT |
+| repeat_copy_logic (n=27) | **81.5%** | 0.0% | WEFT |
+| simple_text_editing (n=42) | **97.6%** | 0.0% | WEFT |
 | logical_deduction_3obj (n=245) | **33.1%** | 29.8% | WEFT |
 | date_understanding (n=245) | 18.0% | 24.5% | LLM |
-| **reasoning macro** | **70.6%** | **16.7%** | **WEFT 4.2×** |
+| **reasoning macro** | **81.1%** | **16.7%** | **WEFT 4.9×** |
 | mmlu_redux (n=240) | 23.8% | 58.3% | LLM |
 | gsm8k (n=100) | 0.0% | 64.0% | LLM |
 
-Physical: WEFT 5.3 MB deployed model / ~615 MB peak RSS / 0.06–0.75 s per
-item after one-time induction vs MiniCPM5-2B Q4_K_M 1.56 GB / 2.6 GB peak /
-2–30 s per item. Raw item logs: `baselogs/*.items.jsonl`; summary:
-`results.json`; compiler: `scripts/make_results.py`.
+Physical: WEFT 5.3 MB deployed model / ~615 MB peak RSS / sub-millisecond
+steady-state per item (battery totals incl. one-time induction: 0.07–6 s/item;
+text/repeat induction itself now completes in 6.5 s / ~150 s on 2 ARM cores) vs
+MiniCPM5-2B Q4_K_M 1.56 GB / 2.6 GB peak / 2–30 s per item. Raw item logs:
+`baselogs/*.items.jsonl`; summary: `results.json`; compiler:
+`scripts/make_results.py`. Battery v4 = `baselogs/weft_v4.json` (promoted to
+`weft.json`).
 
 ## Reproduce
 

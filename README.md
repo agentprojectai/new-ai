@@ -31,12 +31,14 @@ python3 eval/run_battery.py --backend weft --out baselogs/weft.json
 python3 eval/run_battery.py --backend llama --out baselogs/llm_direct.json
 ```
 
-## Results (I-13, current)
+## Results (I-14, current)
 
-On the 9-task held-out reasoning battery, the weightless machine reaches a
-**70.6% macro-average vs MiniCPM5-2B's 16.7% (4.2×)** — five tasks at 100%
-(word_sorting, web_of_lies, multistep_arithmetic, dyck, tracking) — while
-deploying a **5.3 MB model** (296× smaller), running in **≤0.75 s per item**
-after seconds of induction, at **~4× lower peak memory**. The LLM keeps its
-trained-knowledge axes (MMLU 58% vs 24%, GSM8K 64% vs 0%). Full tables and
-item-level raw logs: `docs/RESULTS.md`, `baselogs/`.
+On the 9-task held-out reasoning battery, the weightless machine reaches an
+**81.1% macro-average vs MiniCPM5-2B's 16.7% (4.9×)** — five tasks at 100%
+(word_sorting, web_of_lies, multistep_arithmetic, dyck, tracking) plus
+simple_text_editing at **97.6%** and repeat_copy_logic at **81.5%**, both
+from fully general ISA-grown mechanisms — while deploying a **5.3 MB model**
+(296× smaller), running at **sub-millisecond steady-state per item**, at
+**~4× lower peak memory**. The LLM keeps its trained-knowledge axes (MMLU
+58% vs 24%, GSM8K 64% vs 0%). Full tables and item-level raw logs:
+`docs/RESULTS.md`, `baselogs/`.

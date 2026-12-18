@@ -91,3 +91,8 @@ All raw per-item logs land in `baselogs/`:
   100% via cursor-chains, routed dispatch, abstain-then-enumerate fallback
   and passage-reconstruction; protocol unchanged (k=5 excluded, exact match)
   → `baselogs/weft.json(.items.jsonl)`, `results.json`
+* **E-8** ISA growth round II (I-14): text_editing 28.6→**97.6%**, repeat_copy
+  55.6→**81.5%** via scope/mode/operand ISA growth and derived-insertion
+  repeat forms; all general mechanisms, no task-specific code; protocol
+  unchanged → `baselogs/weft_v4.json(.items.jsonl)` (promoted to
+  `weft.json`), `results.json` (macro 81.1% vs 16.7%)

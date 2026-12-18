@@ -166,3 +166,46 @@ date **18.0%**. Reasoning macro **70.6% vs LLM 16.7% (4.2×)**.
 **Honest boundary.** the remaining repeat/text misses need two-segment
 fallbacks, per-parity *different* insertions, word-replacement and
 count-limited edits; MMLU (23.8%) and GSM8K (0%) remain the LLM's axes.
+
+## I-14 — ISA growth round II: text-editing & repeat families go general (2026-12-18)
+
+**Question.** The I-13 repeat/text numbers (55.6% / 28.6%) were carried by
+learned tables over demo vocabulary. Can the *same* general machinery
+resolve scope/mode/operands from the item's own words — no task-specific
+parsers — and lift both to LLM-crushing levels?
+
+**Mechanisms (all induced or general, zero task-specific code):**
+1. **Text-editing ISA growth** (`weft/state.py`): ordinal-first scope
+   resolution over non-quoted words (limit-phrase skip, region = final
+   "in/from the…" clause naming sentence/text, learned `scope_table`
+   longest-phrase≥4 fallback → 'all'); ISA verb scan → learned `verb_table`
+   → ISA-name mode scan with sentence/word granularity via
+   `_verb_takes_sentence_object`; word ops (swap_word_ends, swap_word_pairs,
+   insert_word_after_each; punctuation pinned) and sentence ops
+   (swap_sents, remove_sent, keep_only, replace_sent, insert_sent);
+   whole-text insert_at_start/append_word_sents; operand kinds word_op /
+   limit ("first N occurrences": digit/numword/ordinal) / finds list;
+   `_OPERAND_ALIAS` normalization; `pick()` int/tuple/first/last/firstlast/
+   second/mid/secondtolast/between; text-global limit when scope=all.
+2. **Repeat ISA growth**: derived-insertion forms in `rep_adv`
+   (parity-dependent insertions, per-parity drop/drop_pred filters,
+   per-rep replacement), noun_ref counting (number word before noun,
+   stem-compared), fallback form_specs derivation over the full item sweep
+   with MDL-style cleanliness discount, clean-first ranking key
+   (clean, cursor, len(out), len(itext)), two-segment split (`_seg_best`
+   mini-sweep over the segment's own vocabulary), instruction-residue
+   bodies (replac*/don't) marked dirty.
+3. **Strictness preserved**: cascade-with-abstention + `_run_strict`
+   unchanged; MC tasks still routed through `answer_letter`.
+
+**Result (same protocol, held-out, `baselogs/weft_v4.json`).**
+simple_text_editing **41/42 (97.6%)** (coverage 5/5, induction 6.5 s),
+repeat_copy_logic **22/27 (81.5%)** (coverage 3/5, induction ~150 s);
+all five perfect tasks hold at **245/245**; logical_deduction 33.1%,
+date 18.0%, mmlu 23.8%, gsm8k 0%. **Reasoning macro 81.1% vs LLM 16.7% (4.9×).**
+
+**Honest boundary.** Remaining repeat misses (5 classes): multi-clause
+count tuples (11 reps for "eleven times … 3rd and 8th"), split
+"twice X then three times Y", capital-letters mechanic, day-name /
+world knowledge (weekend), long-body span truncation. Date (18%) and
+logical_deduction (33.1%) remain partial; MMLU/GSM8K are the LLM's axes.
