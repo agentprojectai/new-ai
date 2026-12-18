@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 # --------------------------------------------------------------------------
@@ -57,20 +58,40 @@ _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 def words_of(s: str) -> List[str]:
     """Whitespace tokenisation keeps tokens like 'it&t' intact."""
-    return _WORD_RE.findall(s)
+    return list(_word_cached(s))
+
+
+@lru_cache(maxsize=16384)
+def _word_cached(s: str):
+    return tuple(_WORD_RE.findall(s))
 
 
 def sentences_of(s: str) -> List[str]:
+    return list(_sent_cached(s))
+
+
+@lru_cache(maxsize=16384)
+def _sent_cached(s: str):
     parts = _SENT_SPLIT_RE.split(s.strip())
-    return [p.strip() for p in parts if p.strip()]
+    return tuple(p.strip() for p in parts if p.strip())
 
 
 def numbers_of(s: str) -> List[str]:
-    return _NUM_RE.findall(s)
+    return list(_num_cached(s))
+
+
+@lru_cache(maxsize=16384)
+def _num_cached(s: str):
+    return tuple(_NUM_RE.findall(s))
 
 
 def quoted_of(s: str) -> List[str]:
-    return [a or b for a, b in _QUOTED_RE.findall(s)]
+    return list(_quoted_cached(s))
+
+
+@lru_cache(maxsize=16384)
+def _quoted_cached(s: str):
+    return tuple(a or b for a, b in _QUOTED_RE.findall(s))
 
 
 def int_value(u: str) -> int:
@@ -558,6 +579,10 @@ def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solu
     outs = [c for c in cands if c[0] in ("out_if", "out_const_if_units",
                                           "out_join", "out_int", "repjoin",
                                           "out_slots")]
+    # keep enumeration tractable: prefer data-derived slot templates (the
+    # structured-output class), then classic outs
+    outs = ([c for c in outs if c[0] == "out_slots"][:40] +
+            [c for c in outs if c[0] != "out_slots"][:24])
 
     def evaluate(prog):
         nonlocal best

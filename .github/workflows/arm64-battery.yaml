@@ -37,11 +37,10 @@ jobs:
           bash -x scripts/fetch_baseline.sh > fetch.log 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
-            # emit trace as annotations (log storage is not reachable from
-            # every debugging environment; annotations API is)
-            tail -40 fetch.log | while IFS= read -r line; do
-              echo "::error::FETCH: ${line}"
-            done
+            # ONE annotation carrying the full trace tail (the annotations
+            # API keeps only ~10 per check-run; single large message survives)
+            msg=$(tail -c 4000 fetch.log | tr '\n' '~')
+            echo "::error::FETCHLOG(${rc}): ${msg}"
             exit $rc
           fi
           tail -5 fetch.log
@@ -58,9 +57,8 @@ jobs:
           ) > build.log 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
-            tail -40 build.log | while IFS= read -r line; do
-              echo "::error::BUILD: ${line}"
-            done
+            msg=$(tail -c 4000 build.log | tr '\n' '~')
+            echo "::error::BUILDLOG(${rc}): ${msg}"
             exit $rc
           fi
 
