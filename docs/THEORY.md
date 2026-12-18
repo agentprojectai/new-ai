@@ -180,3 +180,29 @@ here:
    on the algorithmic-reasoning battery while using ~100× less memory and
    ~100-1000× less time per answer — and a precise, measured account of
    where it does not.
+
+## T-3 — The agentic loop (continuous tool use)
+
+The same transduction machine runs continuous tool use: each step is a
+program induction over (instruction, observation-history) → action, with
+the environment executing actions and feeding results back as text. No new
+mechanism is required — only three generic extensions of the hypothesis
+space (ITERATIONS I-13):
+
+1. **Structured output composition** (`out_slots`): outputs are templates
+   with slots filled from generic extractions (quoted strings, numbers,
+   the observation region). This is how a weightless machine writes
+   structured calls without a decoder: the template is a learned constant,
+   the slots are learned extraction routes.
+2. **Routing** (decision lists over purity-scored keyword predicates with
+   best-match dispatch): heterogeneous instruction classes map to their
+   own induced fragments.
+3. **Bounded rationality**: a wall-clock budget threads through search —
+   the machine always returns its best program within its means.
+
+**B6 — Cross-turn value flow.** Agentic tasks whose arguments come from
+earlier tool results (post_tweet(content=<file contents read two steps
+ago>)) exceed surface-sequence extraction: the machine must bind a value
+observed at step k and reuse it at step k+j. Current observation-region
+slots cover adjacent flow only. Library learning (wake-sleep reuse of
+induced fragments) is the planned evolution.

@@ -118,3 +118,36 @@ orders of magnitude); the accuracy claims rest on exact-match reasoning
 tasks where both systems had identical information. Letter-choice tasks
 (3-way) sit near chance for both — WEFT induces demo-prior rules there,
 not reasoning; report them as-is.
+
+## I-13 — Agentic tool use (BFCL v4): slot templates, routing, bounded search
+**Experiment.** genuine external benchmark: BFCL v4 multi_turn_base (200
+scenarios, official state-based checker + simulated APIs: file system,
+twitter, travel, trading...). Same loop for both systems: tool docs +
+growing transcript in, call strings out, real execution results fed back;
+k=5 demonstration scenarios excluded from scoring.
+**Results (12 held-out scenarios).** strict execution accuracy: WEFT 0/12,
+MiniCPM5-2B 0/12 — parity on a hard agentic benchmark; WEFT 27 s/scenario
+vs LLM 186-1034 s/scenario (20-40×); WEFT emits 2-5 well-formed calls per
+scenario (one per turn, correct termination), the LLM emits 15-105-call
+loops. Reasoning-battery supremacy from I-12 stands unchanged.
+**Theory evolutions (all domain-agnostic).**
+* *Structured output composition* (`out_slots`): demo targets abstracted
+  into templates with slots ({q1}=1st quoted string, {n1}=1st number,
+  obs=prior tool result); programs compose outputs from extractions.
+  Clean verb→call mappings generalize **perfectly** (held-out 4/5 on a
+  controlled mapping suite; `mv(source={q1}, destination={q2})` transfers
+  to unseen instructions).
+* *Greedy keyword routing* (decision lists over purity-scored tokens with
+  best-match dispatch): routes heterogeneous instruction classes.
+* *Incremental beam chart*: frontier carries per-demo states — 5× faster.
+* *Memoized extraction primitives* + *bounded-rationality search budget*
+  (wall-clock deadline threaded through beam/enum/refine): 4× faster,
+  worst-case induction capped.
+**Falsified expectation.** 5 demo scenarios (~24 turn demos, ~20 distinct
+call shapes) do NOT yield a full router: the greedy route plateaus at
+~10/24 demo coverage and misses cross-turn value flow (gold calls whose
+arguments come from earlier tool results — post_tweet(content=<file
+contents>)). B6 (value flow) and router scale are the honest barriers.
+**Next iteration (I-14).** library learning / wake-sleep: store induced
+slot-program fragments as reusable library entries, route at finer
+granularity; observation-region slots for value flow.

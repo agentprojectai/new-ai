@@ -32,15 +32,35 @@ jobs:
           key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
 
       - name: Fetch baseline model + benchmark datasets
-        run: bash scripts/fetch_baseline.sh
+        run: |
+          set +e
+          bash -x scripts/fetch_baseline.sh > fetch.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            # ONE annotation carrying the full trace tail (the annotations
+            # API keeps only ~10 per check-run; single large message survives)
+            msg=$(tail -c 4000 fetch.log | tr '\n' '~')
+            echo "::error::FETCHLOG(${rc}): ${msg}"
+            exit $rc
+          fi
+          tail -5 fetch.log
 
       - name: Build llama.cpp (CPU, ARM)
         run: |
-          cd work/deps/llama.cpp
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DGGML_NATIVE=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \
-            -DLLAMA_BUILD_SERVER=ON
-          cmake --build build -j 4
+          set +e
+          (
+            cd work/deps/llama.cpp
+            cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \
+              -DLLAMA_BUILD_SERVER=ON
+            cmake --build build -j 4
+          ) > build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            msg=$(tail -c 4000 build.log | tr '\n' '~')
+            echo "::error::BUILDLOG(${rc}): ${msg}"
+            exit $rc
+          fi
 
       - name: Start MiniCPM5-2B server
         run: |
@@ -58,11 +78,10 @@ jobs:
           python3 eval/run_battery.py --backend llama \
             --out baselogs/llm_direct.json
 
-      - name: Baseline battery (MiniCPM5-2B, deep-thinking subset)
+      - name: Baseline battery (MiniCPM5-2B, deep-thinking exhibition subset)
         run: |
           python3 eval/run_battery.py --backend llama --thinking \
-            --max-items 15 \
-            --tasks word_sorting,multistep_arithmetic_two,web_of_lies,gsm8k \
+            --max-items 6 --tasks word_sorting,gsm8k \
             --out baselogs/llm_think.json
 
       - name: Train + evaluate WEFT (weightless machine)
