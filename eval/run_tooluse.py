@@ -187,8 +187,10 @@ def run_multi_turn(args):
         summary["train_secs"] = round(agent.train_secs, 1)
         summary["model_bytes"] = agent.model_bytes
     logf.close()
+    summary["results"] = results
     json.dump(summary, open(args.out, "w"), indent=1)
-    print(json.dumps(summary), flush=True)
+    print(json.dumps({k: v for k, v in summary.items() if k != "results"}),
+          flush=True)
 
 
 def main():

@@ -62,6 +62,48 @@ def words_of(s: str) -> List[str]:
     return list(_word_cached(s))
 
 
+_STOP = frozenset(
+    "the and for you your could into then with that this from are was were "
+    "have has had not but all any can will just also than them they their "
+    "there here when what which while after before please now want need make "
+    "some more only other onto each very much such same both its let need "
+    "sure how does doing going like get got put".split())
+
+
+def _clean_words(s: str) -> List[str]:
+    """Alpha-only content words (punctuation/JSON noise stripped)."""
+    out = []
+    for w in words_of(s.lower()):
+        w = w.strip('{"\':,.[]()}!?;').strip()
+        if len(w) >= 3 and w.isalpha() and w not in _STOP:
+            out.append(w)
+    return out
+
+
+def _routing_keywords(demos: List[Tuple[str, str]]) -> List[str]:
+    """Candidate routing keywords ranked by subset-purity x idf — words
+    whose presence marks a homogeneous target shape (I-13/I-14)."""
+    import math as _m
+    df: Dict[str, int] = {}
+    for i, _t in demos:
+        for w in set(_clean_words(i)):
+            df[w] = df.get(w, 0) + 1
+    N = len(demos)
+    scored = []
+    for w, c in df.items():
+        if c < 2:
+            continue
+        sub = [(i, t) for i, t in demos if w in i.lower()]
+        sk: Dict[str, int] = {}
+        for di, t in sub:
+            s, _sr = skeleton_of(t, di)
+            sk[s] = sk.get(s, 0) + 1
+        purity = max(sk.values()) / len(sub) if sub else 0.0
+        scored.append((purity * _m.log((N + 1) / (c + 1)), w))
+    scored.sort(reverse=True)
+    return [w for _sc, w in scored]
+
+
 @lru_cache(maxsize=16384)
 def _word_cached(s: str):
     return tuple(_WORD_RE.findall(s))
@@ -715,7 +757,7 @@ def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
     # one flat induction per candidate keyword subset (the only costly part)
     branches = []  # (keyword, Solution, subset, purity)
     subset_cache = {}
-    for w in pool.tokens[:12]:
+    for w in _routing_keywords(demos)[:16]:
         sub = [(i, t) for i, t in demos if w in i.lower()]
         if len(sub) < 2:
             continue
