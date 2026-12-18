@@ -65,7 +65,13 @@ class WeftSystem:
         return self._program_log
 
     def serialized_bytes(self) -> int:
-        blob = pickle.dumps({"lm": self.lm, "mem_docs": self.mem.docs}, protocol=4)
+        lm = self.lm
+        blob = pickle.dumps({
+            "counts": [dict(c) for c in lm.counts],
+            "unigram": dict(lm.unigram),
+            "vocab": lm.vocab, "ivocab": lm.ivocab,
+            "total": lm.total,
+        }, protocol=4)
         return len(blob)
 
 

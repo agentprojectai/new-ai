@@ -60,7 +60,7 @@ class WeftBackend:
     def mc(self, item: dict) -> int:
         return self.system.answer_mc(item["input"], item["options"])
 
-    def gen(self, task: str, demos: list, inp: str) -> str:
+    def gen(self, task: str, demos: list, inp: str, max_tokens: int = None) -> str:
         return self.system.answer_gen(task, demos, inp)
 
 
@@ -84,26 +84,33 @@ class LlamaBackend:
             "max_tokens": max_tokens,
             "chat_template_kwargs": {"enable_thinking": self.enable_thinking},
         }
-        req = urllib.request.Request(
-            self.host + "/v1/chat/completions",
-            data=json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=600) as r:
-            resp = json.load(r)
-        msg = resp["choices"][0]["message"]
-        txt = msg.get("content") or ""
-        if not txt and msg.get("reasoning_content"):
-            # think-mode truncation fallback: take last non-empty line
-            txt = msg["reasoning_content"]
-        return txt
+        last_err = None
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(
+                    self.host + "/v1/chat/completions",
+                    data=json.dumps(body).encode(),
+                    headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=1800) as r:
+                    resp = json.load(r)
+                msg = resp["choices"][0]["message"]
+                txt = msg.get("content") or ""
+                if not txt and msg.get("reasoning_content"):
+                    txt = msg["reasoning_content"]
+                return txt
+            except Exception as e:  # noqa: BLE001 — resilience over purity
+                last_err = e
+                time.sleep(3 + 5 * attempt)
+        print(f"[llama-backend] giving up on request: {last_err}", flush=True)
+        return ""
 
     def mc(self, item: dict) -> int:
         txt = self._chat(format_mc_prompt(item), self.max_tokens_mc)
         return parse_letter(txt, len(item["options"]))
 
-    def gen(self, task: str, demos: list, inp: str) -> str:
+    def gen(self, task: str, demos: list, inp: str, max_tokens: int = None) -> str:
         txt = self._chat(format_gen_prompt(task, demos, inp),
-                         self.max_tokens_gen)
+                         max_tokens or self.max_tokens_gen)
         # strip deep-thinking blocks if present
         txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S)
         return txt.strip()

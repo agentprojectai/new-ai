@@ -61,6 +61,12 @@ def norm(s: str) -> str:
     return " ".join(s.strip().split())
 
 
+# per-task generation caps: enough for the expected answer length, keeps the
+# direct-mode baseline from spending minutes emitting repetition loops.
+GEN_TOKEN_CAP = {"web_of_lies": 64, "repeat_copy_logic": 96,
+                 "simple_text_editing": 64}
+
+
 def score_gen(task: str, pred: str, gold: str) -> bool:
     if task == "gsm8k":
         import re
@@ -99,7 +105,8 @@ def run_task(backend, task: dict, demo_k: int, max_items: int = None,
             ok = pred == it["answer"]
             pred_s = str(pred)
         else:
-            pred_s = backend.gen(name, demos, it["input"])
+            pred_s = backend.gen(name, demos, it["input"],
+                                 max_tokens=GEN_TOKEN_CAP.get(name, 256))
             ok = score_gen(name, pred_s, it["target"])
         dt = time.time() - t1
         correct += int(ok)

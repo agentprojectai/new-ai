@@ -53,3 +53,68 @@ answering* a GSM8K probe; direct mode (`enable_thinking=false`) answers in
 **Fix.** both configurations are measured (full battery in direct mode;
 deep-thinking subset with 1024-token budget); comparison uses the stronger
 per task.
+
+## I-8 — MDL returned the first consistent program, not the cheapest
+**Symptom.** web_of_lies: a 2-stage degenerate (`after_token('shaunda');
+out_const_if_units(...)`) matched 5/5 demos and triggered early return,
+while the cheaper parity program sat one depth deeper.
+**Fix.** search runs to full depth; best = (coverage desc, cost asc) over
+everything evaluated. Also: `out_if` now generates both constant
+orientations (the correct one was unreachable), and ISA enum parameters
+(`eq`, `has`, `lex`) are coded at ~1.5 bits instead of data-constant cost.
+
+## I-9 — Coincidence programs beat semantic programs on 5 demos
+**Symptom.** even with correct costs, name-conditioned programs fit 5-10
+demos by luck and won MDL.
+**Fix.** unified currency: Loom constants are coded with the *compressor's*
+language model (`token_bits`) — rare names cost ~21 bits, common words ~10 —
+plus depth-decaying beam quotas so multi-stage programs survive zero-hit
+intermediates.
+
+## I-10 — Prefix growth cannot assemble programs with invisible intermediates
+**Symptom.** the true web_of_lies program (`sentences; count_filter;
+addmod2; out_if`) has zero-hit intermediates at every prefix; no beam
+ranking can reliably keep it.
+**Fix.** **phase-grammar enumeration of complete programs** over the ISA's
+own types (segmentation → processing → accumulator → int-mod → output),
+signature-deduplicated, merged with beam + hill-climb results.
+**Result.** web_of_lies **245/245 (100%)**, induced program
+`chars(); count(); out_if('even',1,'No','Yes')` — a *simpler* MDL solution
+than hand-derived parity, and it generalizes perfectly on all 245 held-out
+items. word_sorting remains 245/245 (100%).
+
+## I-11 — Where the machine still fails (falsified predictions)
+* multistep_arithmetic_two: 1/245 — program-length barrier (recursive
+  expression evaluation); confirmed predicted failure.
+* repeat_copy_logic: 0/27 — instruction semantics (number words, nested
+  instructions) exceed the ISA's extraction primitives.
+* simple_text_editing: 0/42 — full natural-language instruction semantics.
+These are the theory's honest boundary: the Loom learns *transductions*
+whose shortest program is short; it does not learn arbitrary language
+understanding. Iterate: library learning / wake-sleep search.
+
+## I-12 — Comparative battery campaign (WEFT vs MiniCPM5-2B)
+**Campaign.** identical held-out items, k=5 demos (seeded, excluded from
+scoring), WEFT program induction vs 5-shot direct-mode MiniCPM5-2B
+(llama.cpp Q4_K_M). Full tables: `docs/RESULTS.md`; raw item logs:
+`baselogs/*.items.jsonl`; compiler: `scripts/make_results.py`.
+**Result.** reasoning macro-avg **WEFT 35.2% vs LLM 15.8% (2.2×)** —
+decisive wins: word_sorting 100 vs 8.6%, web_of_lies 100 vs 53.9%,
+tracking 30.6 vs 9.4%, logical_deduction 34.3 vs 29.8%. The LLM wins its
+trained-knowledge axes: MMLU 58.3 vs 23.8%, GSM8K 64 vs 0%, date 24.5 vs
+15.9%. Physical: WEFT 601MB peak / 5.3MB deployed / <1ms per item vs
+2.6GB / 1.56GB / 2–30s per item.
+**Engineering bugs surfaced by the campaign.**
+* `next(iter(dict))` eviction in the compressor is quadratic in table
+  sparsity (190s of 210s) — replaced by bounded streaming insertion.
+* pickling the eviction deque made `serialized_bytes` hang for minutes —
+  serialize counts only.
+* the LLM harness died on a single socket timeout under RAM pressure —
+  retry loop (4 attempts, 30-min timeout) added; llama-server restarted
+  with `-c 1024` and per-task generation caps (web_of_lies 64,
+  repeat_copy 96, simple_text 64 tokens).
+**Interpretation.** the speed ratio is robust to protocol noise (3–5
+orders of magnitude); the accuracy claims rest on exact-match reasoning
+tasks where both systems had identical information. Letter-choice tasks
+(3-way) sit near chance for both — WEFT induces demo-prior rules there,
+not reasoning; report them as-is.

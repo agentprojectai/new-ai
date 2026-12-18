@@ -17,7 +17,7 @@ import math
 import re
 import sys
 import pickle
-from collections import defaultdict
+from collections import defaultdict, deque
 from typing import Dict, List, Tuple
 
 _TOKEN_RE = re.compile(r"[a-z]+|\d+|[^\sa-z\d]", re.IGNORECASE)
@@ -29,7 +29,7 @@ def tokenize(text: str) -> List[str]:
 
 class InterpolatedNGram:
     def __init__(self, order: int = 5, discount: float = 0.75,
-                 max_contexts: int = 250_000):
+                 max_contexts: int = 150_000):
         self.order = order
         self.discount = discount
         self.max_contexts = max_contexts
@@ -66,13 +66,16 @@ class InterpolatedNGram:
             for k in range(1, min(order, i) + 1):
                 # ctx = the k tokens immediately before position i, in order
                 ctx = (ids[i - k],) + ctx
-                d = counts[k][ctx]
-                if tok in d:
-                    d[tok] += 1
-                else:
-                    if len(counts[k]) > self.max_contexts:
-                        counts[k].pop(next(iter(counts[k])), None)
-                    d[tok] = 1
+                d = counts[k].get(ctx)
+                if d is not None:
+                    if tok in d:
+                        d[tok] += 1
+                    else:
+                        d[tok] = 1
+                elif len(counts[k]) < self.max_contexts:
+                    # bounded streaming model: first contexts win; memory
+                    # stays O(max_contexts) (physical constraint, ITER I-4)
+                    counts[k][ctx] = {tok: 1}
         self.total = total
 
     def observe_text(self, text: str) -> None:

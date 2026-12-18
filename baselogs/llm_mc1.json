@@ -1,0 +1,43 @@
+{
+ "backend": "llama",
+ "thinking": false,
+ "peak_rss_kb": 25716,
+ "results": [
+  {
+   "task": "date_understanding",
+   "type": "gen",
+   "n": 245,
+   "correct": 60,
+   "acc": 0.2449,
+   "total_secs": 1263.8,
+   "secs_per_item": 5.158,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "logical_deduction_three_objects",
+   "type": "gen",
+   "n": 245,
+   "correct": 73,
+   "acc": 0.298,
+   "total_secs": 1311.24,
+   "secs_per_item": 5.352,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "tracking_shuffled_objects_three_objects",
+   "type": "gen",
+   "n": 245,
+   "correct": 23,
+   "acc": 0.0939,
+   "total_secs": 2783.23,
+   "secs_per_item": 11.36,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  }
+ ]
+}
