@@ -22,8 +22,22 @@ fetch() {
   return 1
 }
 
+echo "== 0. llama.cpp (source for the ARM CPU build) =="
+if [ ! -d work/deps/llama.cpp/.git ]; then
+  rm -rf work/deps/llama.cpp
+  for attempt in 1 2 3; do
+    if git clone --depth 1 https://github.com/ggml-org/llama.cpp.git work/deps/llama.cpp; then
+      break
+    fi
+    echo "  llama.cpp clone attempt $attempt failed; retrying"
+    sleep 20
+  done
+  [ -d work/deps/llama.cpp/.git ] || { echo "FATAL: llama.cpp clone failed" >&2; exit 1; }
+fi
+
 echo "== 1. MiniCPM5-2B Q4_K_M GGUF (split mirror, sha256-verified) =="
 if [ ! -f work/models/MiniCPM5-2B-Q4_K_M.gguf ]; then
+  rm -rf work/checkpay
   git clone --filter=blob:none --no-checkout --depth 1 \
     https://github.com/silviosalviati/checkpay.git work/checkpay
   cd work/checkpay

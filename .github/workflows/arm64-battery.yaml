@@ -32,10 +32,24 @@ jobs:
           path: |
             work/deps/llama.cpp/build
             work/models
-          key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
+          key: arm64-llama-minicpm5-v2
+          restore-keys: |
+            arm64-llama-minicpm5-
 
       - name: Fetch baseline model + benchmark datasets
-        run: bash scripts/fetch_baseline.sh
+        run: |
+          mkdir -p baselogs
+          bash -x scripts/fetch_baseline.sh 2>&1 | tee baselogs/fetch_step.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Commit fetch diagnostics on failure
+        if: failure()
+        run: |
+          git config user.name "arena-battery-bot"
+          git config user.email "arena-battery-bot@users.noreply.github.com"
+          git add baselogs/fetch_step.log || true
+          git commit -m "DIAG: fetch step log (failed run)" || echo "nothing to commit"
+          git push origin HEAD:${GITHUB_REF_NAME} || echo "push failed"
 
       - name: Build llama.cpp (CPU, ARM)
         run: |
