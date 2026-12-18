@@ -180,11 +180,14 @@ def build_system(corpus_paths: List[str] = None):
     (system, train_seconds, serialized_bytes)."""
     sys_ = WeftSystem()
     if corpus_paths is None:
+        _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         corpus_paths = [
-            "/home/user/new-ai/work/corpus/raw.txt",
+            os.path.join(_root, "work", "corpus", "raw.txt"),
         ]
     docs = load_raw_corpus(corpus_paths)
     if not docs:
-        docs = ["the quick brown fox jumps over the lazy dog"]
+        raise SystemExit(
+            f"FATAL: no training corpus at {corpus_paths} — run "
+            "scripts/fetch_baseline.sh first")
     secs = sys_.train(docs)
     return sys_, secs, sys_.serialized_bytes()

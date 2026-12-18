@@ -6,6 +6,11 @@ name: arm64-battery
 
 on:
   workflow_dispatch:
+    inputs:
+      weft_only:
+        description: 'Skip LLM baseline steps (reuse committed baselogs/llm_*)'
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -24,6 +29,7 @@ jobs:
           python-version: "3.11"
 
       - name: Toolchain (cmake for llama.cpp)
+        if: ${{ !inputs.weft_only }}
         run: pip install cmake ninja
 
       - name: Cache llama.cpp build and model
@@ -52,6 +58,7 @@ jobs:
           git push origin HEAD:${GITHUB_REF_NAME} || echo "push failed"
 
       - name: Build llama.cpp (CPU, ARM)
+        if: ${{ !inputs.weft_only }}
         run: |
           cd work/deps/llama.cpp
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -60,6 +67,7 @@ jobs:
           cmake --build build -j 4
 
       - name: Start MiniCPM5-2B server
+        if: ${{ !inputs.weft_only }}
         run: |
           export LD_LIBRARY_PATH=$PWD/work/deps/llama.cpp/build/bin
           nohup work/deps/llama.cpp/build/bin/llama-server \
@@ -70,12 +78,14 @@ jobs:
           curl -s http://127.0.0.1:8090/health | head -3
 
       - name: Baseline battery (MiniCPM5-2B, direct mode)
+        if: ${{ !inputs.weft_only }}
         run: |
           mkdir -p baselogs
           python3 eval/run_battery.py --backend llama \
             --out baselogs/llm_direct.json
 
       - name: Baseline battery (MiniCPM5-2B, deep-thinking subset)
+        if: ${{ !inputs.weft_only }}
         run: |
           python3 eval/run_battery.py --backend llama --thinking \
             --max-items 15 \
@@ -88,6 +98,7 @@ jobs:
             --out baselogs/weft.json
 
       - name: Speed/memory profile (llama-bench)
+        if: ${{ !inputs.weft_only }}
         run: |
           export LD_LIBRARY_PATH=$PWD/work/deps/llama.cpp/build/bin
           work/deps/llama.cpp/build/bin/llama-bench \
