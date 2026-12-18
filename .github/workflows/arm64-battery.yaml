@@ -58,11 +58,10 @@ jobs:
           python3 eval/run_battery.py --backend llama \
             --out baselogs/llm_direct.json
 
-      - name: Baseline battery (MiniCPM5-2B, deep-thinking subset)
+      - name: Baseline battery (MiniCPM5-2B, deep-thinking exhibition subset)
         run: |
           python3 eval/run_battery.py --backend llama --thinking \
-            --max-items 15 \
-            --tasks word_sorting,multistep_arithmetic_two,web_of_lies,gsm8k \
+            --max-items 6 --tasks word_sorting,gsm8k \
             --out baselogs/llm_think.json
 
       - name: Train + evaluate WEFT (weightless machine)
