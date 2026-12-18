@@ -202,7 +202,11 @@ parsers — and lift both to LLM-crushing levels?
 simple_text_editing **41/42 (97.6%)** (coverage 5/5, induction 6.5 s),
 repeat_copy_logic **22/27 (81.5%)** (coverage 3/5, induction ~150 s);
 all five perfect tasks hold at **245/245**; logical_deduction 33.1%,
-date 18.0%, mmlu 23.8%, gsm8k 0%. **Reasoning macro 81.1% vs LLM 16.7% (4.9×).**
+date 18.0%, mmlu 23.8%, gsm8k 0%. **Reasoning macro 81.1% vs LLM 16.4% (5.0×).**
+ARM-verified end-to-end (workflow runs #18/#19, ubuntu-24.04-arm): CI rebuilds
+the corpus (24,046,985 B, identical bytes), re-trains (20.9 s), re-induces and
+re-scores every task on GitHub-hosted ARM64, then commits raw logs into the
+branch (`baselogs/`, `results.json`).
 
 **Honest boundary.** Remaining repeat misses (5 classes): multi-clause
 count tuples (11 reps for "eleven times … 3rd and 8th"), split
