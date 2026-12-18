@@ -27,7 +27,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            work/deps/llama.cpp/build
+            work/deps/llama.cpp
             work/models
           key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
 

@@ -88,4 +88,9 @@ if [ ! -d work/deps/gorilla_repo/berkeley-function-call-leaderboard ]; then
   cd ../../..
 fi
 
+echo "== 8. llama.cpp source (build toolchain target) =="
+if [ ! -d work/deps/llama.cpp/CMakeLists.txt ] && [ ! -f work/deps/llama.cpp/CMakeLists.txt ]; then
+  retry git clone --depth 1 https://github.com/ggml-org/llama.cpp.git work/deps/llama.cpp
+fi
+
 echo "== done =="
