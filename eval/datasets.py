@@ -24,6 +24,30 @@ import re
 DEPS = os.environ.get("WEFT_DEPS", "/home/user/new-ai/work/deps")
 
 
+
+# --------------------------------------------------------------------------
+# Generic options-block parsing (harness rule, identical for both systems).
+# Some BBH tasks store a LETTER target ("(B)") while the option texts live in
+# the item text ("Options:\n(A) ...\n(B) ..."). The harness parses the block
+# so demos can carry the gold option VALUE alongside the letter.
+# --------------------------------------------------------------------------
+
+from weft.state import parse_options_block  # generic inline-options reader
+_LETTER_TARGET_RE = re.compile(r"^\(([A-J])\)$")
+
+
+def _attach_letter_options(item: dict) -> dict:
+    tgt = str(item.get("target", "")).strip()
+    if _LETTER_TARGET_RE.match(tgt):
+        opts = parse_options_block(item["input"])
+        if opts:
+            idx = ord(_LETTER_TARGET_RE.match(tgt).group(1)) - ord("A")
+            if 0 <= idx < len(opts):
+                item["options"] = opts
+                item["target_value"] = opts[idx]
+    return item
+
+
 def load_mmlu_redux(limit: int = 300, seed: int = 42) -> dict:
     d = os.path.join(DEPS, "mmlu_redux", "mmlu_redux")
     by_subject = {}
@@ -43,6 +67,7 @@ def load_mmlu_redux(limit: int = 300, seed: int = 42) -> dict:
                     continue
                 rows.append({"input": row["question"],
                              "options": list(choices), "answer": ans,
+                             "target_value": list(choices)[ans],
                              "subject": fn[5:-4]})
         by_subject[fn] = rows
     # stratified subsample across subjects
@@ -82,10 +107,12 @@ def load_bbh(name: str) -> dict:
         if "target_scores" in e:
             opts = list(e["target_scores"].keys())
             ans = max(range(len(opts)), key=lambda i: e["target_scores"][opts[i]])
-            items.append({"input": e["input"], "options": opts, "answer": ans})
+            items.append({"input": e["input"], "options": opts, "answer": ans,
+                          "target_value": opts[ans]})
             typ = "mc"
         else:
-            items.append({"input": e["input"], "target": e["target"]})
+            items.append(_attach_letter_options(
+                {"input": e["input"], "target": e["target"]}))
             typ = "gen"
     return {"task": name, "type": typ, "items": items}
 
@@ -101,13 +128,15 @@ def load_bigbench_task(name: str) -> dict:
         if "target_scores" in e:
             opts = list(e["target_scores"].keys())
             ans = max(range(len(opts)), key=lambda i: e["target_scores"][opts[i]])
-            items.append({"input": e["input"], "options": opts, "answer": ans})
+            items.append({"input": e["input"], "options": opts, "answer": ans,
+                          "target_value": opts[ans]})
             typ = "mc"
         else:
             t = e["target"]
             if isinstance(t, list):
                 t = t[0]
-            items.append({"input": e["input"], "target": t})
+            items.append(_attach_letter_options(
+                {"input": e["input"], "target": t}))
     return {"task": name, "type": typ, "items": items}
 
 
@@ -115,6 +144,7 @@ BBH_TASKS = [
     "word_sorting",              # algorithmic: exact-match sorting
     "web_of_lies",               # logical parity chain
     "multistep_arithmetic_two",  # exact arithmetic
+    "dyck_languages",            # stack-structured completion (protocol v2)
     "date_understanding",        # calendar reasoning (MC)
     "logical_deduction_three_objects",   # deduction (MC)
     "tracking_shuffled_objects_three_objects",  # state tracking (MC)

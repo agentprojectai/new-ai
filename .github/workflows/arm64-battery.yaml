@@ -9,6 +9,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   battery:
     runs-on: ubuntu-24.04-arm
@@ -76,6 +79,17 @@ jobs:
           work/deps/llama.cpp/build/bin/llama-bench \
             -m work/models/MiniCPM5-2B-Q4_K_M.gguf -t 4 \
             -p 512 -n 64 -r 2 | tee baselogs/llama_bench.txt
+
+      - name: Compile head-to-head results
+        run: python3 scripts/make_results.py --baselogs baselogs --out results.json
+
+      - name: Commit raw results into the branch
+        run: |
+          git config user.name "arena-battery-bot"
+          git config user.email "arena-battery-bot@users.noreply.github.com"
+          git add baselogs/ results.json
+          git commit -m "ARM64 battery results (automated run)" || echo "nothing to commit"
+          git push origin HEAD:${GITHUB_REF_NAME}
 
       - name: Upload raw logs
         uses: actions/upload-artifact@v4

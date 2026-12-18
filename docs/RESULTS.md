@@ -106,6 +106,28 @@ correct "stronger configuration" for this hardware; its exhibition-run scores ar
 the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible from
 `scripts/` + `eval/run_battery.py`; raw item logs in `baselogs/`.
 
+## I-13 head-to-head (current)
+
+| task | WEFT | MiniCPM5-2B | winner |
+|---|---|---|---|
+| word_sorting (n=245) | **100.0%** | 8.6% | WEFT |
+| web_of_lies (n=245) | **100.0%** | 53.9% | WEFT |
+| multistep_arithmetic_two (n=245) | **100.0%** | 0.0% | WEFT |
+| dyck_languages (n=245) | **100.0%** | 0.0% | WEFT |
+| tracking_3obj (n=245) | **100.0%** | 9.4% | WEFT |
+| repeat_copy_logic (n=27) | **55.6%** | 0.0% | WEFT |
+| simple_text_editing (n=42) | **28.6%** | 0.0% | WEFT |
+| logical_deduction_3obj (n=245) | **33.1%** | 29.8% | WEFT |
+| date_understanding (n=245) | 18.0% | 24.5% | LLM |
+| **reasoning macro** | **70.6%** | **16.7%** | **WEFT 4.2×** |
+| mmlu_redux (n=240) | 23.8% | 58.3% | LLM |
+| gsm8k (n=100) | 0.0% | 64.0% | LLM |
+
+Physical: WEFT 5.3 MB deployed model / ~615 MB peak RSS / 0.06–0.75 s per
+item after one-time induction vs MiniCPM5-2B Q4_K_M 1.56 GB / 2.6 GB peak /
+2–30 s per item. Raw item logs: `baselogs/*.items.jsonl`; summary:
+`results.json`; compiler: `scripts/make_results.py`.
+
 ## Reproduce
 
 ```bash

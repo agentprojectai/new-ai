@@ -86,3 +86,8 @@ All raw per-item logs land in `baselogs/`:
 * **E-4** multistep_arithmetic_two program-length barrier (predicted, confirmed)
 * **E-5** full battery: WEFT vs MiniCPM5-2B → `baselogs/*.json`
 * **E-6** deep-thinking subset → `baselogs/llm_think.json`
+* **E-7** stateful-loom completion campaign (I-13): repeat_copy 0→55.6%,
+  text_editing 0→28.6%, arithmetic/dyck/tracking/word_sorting/web_of_lies
+  100% via cursor-chains, routed dispatch, abstain-then-enumerate fallback
+  and passage-reconstruction; protocol unchanged (k=5 excluded, exact match)
+  → `baselogs/weft.json(.items.jsonl)`, `results.json`

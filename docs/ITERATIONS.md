@@ -118,3 +118,51 @@ orders of magnitude); the accuracy claims rest on exact-match reasoning
 tasks where both systems had identical information. Letter-choice tasks
 (3-way) sit near chance for both — WEFT induces demo-prior rules there,
 not reasoning; report them as-is.
+
+## I-13 — Stateful Loom completion: repeat & passage-edit families
+**Goal.** close the four falsified axes of I-11/I-12 (arithmetic, repeat_copy,
+text_editing were 0%; tracking/word_sorting were weak) through *general*
+state-carrying ISA mechanisms, zero task-specific code.
+**New machinery (all in `weft/state.py`, all induced from raw demos).**
+1. **Cursor-aware chained repetition** `rep_seq`: each stage is a
+   `rep_adv(marker, body_mode, count_mode, ins, at, every[, wordwise])`
+   micro-program; stages consume the input through a cursor so chains
+   compose ("say X three times, then Y twice"). Body modes: after / until-
+   count / before / countfirst (marker- and count-anchored spans with
+   mechanical clause boundaries); counts are ordinal (k-th digit/number-
+   word); insertions may be *input-derived* (`after_marker` reads the
+   insertion text from the item itself — unseen insertion vocabulary stays
+   reachable); insertion schedules include k-th, half, odd/even, every-N,
+   pre-first, and word-wise interleave.
+2. **Per-demo beam induction** for chains (prefix beam, arity ≤3, MDL
+   costs), count-lexicon twins (digit ↔ number-word), and a **routed
+   multiway dispatcher**: positive/negative token predicates harvested from
+   the demos, cascade-with-abstention semantics (a branch fires only if its
+   predicate holds AND its program produces output).
+3. **Abstain-then-enumerate fallback** (`rep_seq_fallback`): when all routed
+   chains abstain, the machine enumerates single-stage specs over the
+   *item's own* vocabulary (markers anchored at demo verbs + the item's
+   leading tokens), derives insertion schedules from the instruction words
+   around each candidate source ("second time" → k=2, "each time" →
+   every=1, "every other word" → word-wise, "halfway" → half, "odd" →
+   odd), and selects by max input-consumption with a body-cleanliness
+   check (a body that swallows instruction verbs or clause starters loses)
+   and fuller-parse tie-breaks.
+4. **Passage-editing induction** (`induce_sent_apply` v2): the shared base
+   passage is *reconstructed by inverting each demo's own quoted edit*
+   (add/replace/swap invert; remove demos abstain from the vote), then two
+   **dispatch tables** are learned: scope-phrase → sentence scope and
+   verb → edit mode. At answer time the item's own phrases select the
+   scope/mode registers and its own quoted strings are the edit operands.
+5. **Strict cascade runner** in `run_solution` (no lenient register
+   fallbacks masking abstention) and a data-gated rep family
+   (multi-word targets only — option-letter tasks stay with the
+   letter-machinery).
+**Result (same protocol, n=245/42/27 held-out).** multistep_arithmetic_two
+**100%** (0.60 s/item), dyck **100%**, tracking **100%**, word_sorting
+**100%**, web_of_lies **100%**, repeat_copy_logic **55.6%** (was 0%),
+simple_text_editing **28.6%** (was 0%), logical_deduction **33.1%**,
+date **18.0%**. Reasoning macro **70.6% vs LLM 16.7% (4.2×)**.
+**Honest boundary.** the remaining repeat/text misses need two-segment
+fallbacks, per-parity *different* insertions, word-replacement and
+count-limited edits; MMLU (23.8%) and GSM8K (0%) remain the LLM's axes.

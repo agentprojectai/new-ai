@@ -551,10 +551,47 @@ def induce(demos: List[Tuple[str, str]], depth: int = 6,
     return best_dl
 
 
+def _pred_holds(pred, inp: str) -> bool:
+    """A predicate is a token, or a (pos, neg) pair of token lists: the
+    branch fires when all positive tokens occur and no negative one does.
+    Tokens are generic dispatch features harvested from demonstrations."""
+    if isinstance(pred, (list, tuple)) and len(pred) == 2 and \
+            isinstance(pred[0], (list, tuple)):
+        pos, neg = pred
+        low = inp.lower()
+        return all(p in low for p in pos) and not any(n in low for n in neg)
+    return pred in inp.lower()
+
+
+def _run_strict(inp: str, prog, const: str = "") -> str:
+    """Run a program and return exactly what it produced — no lenient
+    fallbacks (register echoes, str(n)) that could mask abstention."""
+    st = State(s=inp, const=const)
+    for op, p in prog:
+        OPS[op](st, p)
+    return st.out
+
+
 def run_solution(sol: Solution, inp: str) -> str:
     if sol.is_decision_list:
-        which = sol.branch if sol.predicate in inp.lower() else sol.default
-        return run_program(inp, which.prog)
+        # cascade with abstention: take a branch only if its predicate holds
+        # AND its program produces output; otherwise keep descending
+        node = sol
+        while node is not None and node.is_decision_list:
+            if _pred_holds(node.predicate, inp):
+                try:
+                    out = _run_strict(inp, node.branch.prog)
+                except Exception:
+                    out = ""
+                if out.strip():
+                    return out
+            node = node.default
+        if node is not None:
+            try:
+                return _run_strict(inp, node.prog)
+            except Exception:
+                return ""
+        return ""
     return run_program(inp, sol.prog)
 
 
@@ -562,6 +599,20 @@ def describe(sol: Solution) -> str:
     if sol is None:
         return "<no program found>"
     if sol.is_decision_list:
-        return (f"IF contains('{sol.predicate}') THEN [{describe(sol.branch)}] "
-                f"ELSE [{describe(sol.default)}]")
-    return " ; ".join(f"{op}{p}" for op, p in sol.prog)
+        p = sol.predicate
+        if isinstance(p, (list, tuple)) and len(p) == 2 and \
+                isinstance(p[0], (list, tuple)):
+            ps = "ALL:" + ",".join(p[0]) + " NONE:" + ",".join(p[1])
+        else:
+            ps = f"contains('{p}')"
+        return f"IF {ps} THEN [{describe(sol.branch)}] ELSE [{describe(sol.default)}]"
+    parts = []
+    for op, p in sol.prog:
+        if op == "rep_seq_fallback":
+            parts.append(f"rep_seq_fallback({len(p[0])} learned chains, "
+                         "item-vocabulary enumeration)")
+        elif op == "rep_seq":
+            parts.append(f"rep_seq{list(p)}")
+        else:
+            parts.append(f"{op}{p}")
+    return " ; ".join(parts)

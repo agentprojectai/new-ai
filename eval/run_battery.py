@@ -27,25 +27,31 @@ from eval.datasets import load_battery, load_bbh, load_bigbench_task, \
 from eval.backends import WeftBackend, LlamaBackend  # noqa: E402
 
 
-def select_diverse_demos(pool_items: list, k: int = 3, window: int = 12) -> list:
+def select_diverse_demos(pool_items: list, k: int = 3, window: int = 12,
+                         target_of=None) -> list:
     """
     General demo selection: from the first `window` raw observations pick k
     with maximally diverse outputs (active-learning style). Domain-agnostic;
-    the same selected demos are shown to every system.
+    the same selected demos are shown to every system. `target_of` selects
+    which field defines "output" (the letter target for gen tasks; the gold
+    option value for MC tasks) — it is a harness rule, identical for both
+    systems, and never looks at the held-out items beyond the first window.
     """
+    if target_of is None:
+        target_of = lambda it: it.get("target", "")
     window_items = pool_items[:window]
     if len(window_items) <= k:
         return list(window_items)
     picked = [window_items[0]]
-    seen = {str(window_items[0].get("target", ""))}
+    seen = {str(target_of(window_items[0]))}
     while len(picked) < k:
         best, best_key = None, None
         for it in window_items[1:]:
             if it in picked:
                 continue
-            t = str(it.get("target", ""))
+            t = str(target_of(it))
             # prefer unseen target values, then farthest string content
-            dist = min(len(set(t) ^ set(str(p.get("target", ""))))
+            dist = min(len(set(t) ^ set(str(target_of(p))))
                        for p in picked)
             score = (0 if t in seen else 1, dist)
             if best_key is None or score > best_key:
@@ -53,7 +59,7 @@ def select_diverse_demos(pool_items: list, k: int = 3, window: int = 12) -> list
         if best is None:
             break
         picked.append(best)
-        seen.add(str(best.get("target", "")))
+        seen.add(str(target_of(best)))
     return picked
 
 
@@ -65,6 +71,7 @@ def norm(s: str) -> str:
 # direct-mode baseline from spending minutes emitting repetition loops.
 GEN_TOKEN_CAP = {"web_of_lies": 64, "repeat_copy_logic": 96,
                  "simple_text_editing": 64}
+window_demo = 12
 
 
 def score_gen(task: str, pred: str, gold: str) -> bool:
@@ -88,11 +95,21 @@ def run_task(backend, task: dict, demo_k: int, max_items: int = None,
         demos = []
         scored = items
     elif task["type"] == "gen":
-        demos = select_diverse_demos(items, k=demo_k)
+        if all("target_value" in it for it in items[:window_demo]):
+            # letter-target tasks: select demos by gold-VALUE diversity
+            demos = select_diverse_demos(
+                items, k=demo_k, target_of=lambda it: it["target_value"])
+        else:
+            demos = select_diverse_demos(items, k=demo_k)
         scored = [it for it in items if it not in demos]
-    else:
+    elif name == "mmlu_redux":
+        # MMLU-Redux mirror ships no dev split: zero-shot for both systems
         demos = []
         scored = items
+    else:  # MC tasks: protocol v2 — both systems get the same k demos
+        demos = select_diverse_demos(items, k=demo_k,
+                                     target_of=lambda it: it["target_value"])
+        scored = [it for it in items if it not in demos]
     if max_items:
         scored = scored[:max_items]
 
@@ -101,7 +118,7 @@ def run_task(backend, task: dict, demo_k: int, max_items: int = None,
     for it in scored:
         t1 = time.time()
         if task["type"] == "mc":
-            pred = backend.mc(it)
+            pred = backend.mc(it, demos)
             ok = pred == it["answer"]
             pred_s = str(pred)
         else:

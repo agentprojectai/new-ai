@@ -180,3 +180,40 @@ here:
    on the algorithmic-reasoning battery while using ~100× less memory and
    ~100-1000× less time per answer — and a precise, measured account of
    where it does not.
+
+
+## 7. Routed programs with abstention (iteration-3 addition)
+
+MDL induction over enumerable program families generalizes beyond a single
+program per task. Three mechanisms keep the *whole* pipeline inside the same
+objective:
+
+1. **Cascade-with-abstention routing.** A decision-list node carries a
+   predicate (positive/negative token conditions harvested from demos) and a
+   program. At answer time a branch fires only if its predicate holds AND its
+   program produces output; otherwise the machine descends. Routing is
+   therefore *safe*: a mis-routed input falls through instead of emitting a
+   confident wrong answer from an inapplicable program.
+2. **Abstain-then-enumerate fallback.** When every routed chain abstains, the
+   machine enumerates single-stage programs over the *item's own* vocabulary
+   (markers anchored at the demo verbs plus the item's leading tokens) and
+   selects by maximum input consumption (the program that reads the most of
+   the instruction), a body-cleanliness check (a parsed body that swallows
+   instruction verbs or clause starters loses), and fuller-parse tie-breaks.
+   The insertion *schedules* are derived from the instruction words around
+   each candidate source — "the second time", "each time", "every other
+   word", "halfway", "odd" — so unseen vocabulary and unseen schedules stay
+   reachable without any task-specific rule.
+3. **Learned dispatch tables.** When an edit's scope/mode lives in the item
+   text ("in the 1st sentence", "add"), induction learns a phrase→scope and
+   verb→mode table from the demonstrations' own input/target diffs; at answer
+   time the item's own phrases set register values. This is composition:
+   scopes and modes the *combination* of which was never shown can still be
+   produced, because table entries are learned independently.
+
+The base passage of a passage-editing task is reconstructed without any
+copying shortcut: each demo's own quoted edit is *inverted* on its target
+(add/replace/swap invert; remove demos abstain from the vote), and the
+majority reconstruction is the constant. All of these remain MDL-scored:
+tables, routes, and fallback enumerations pay their description lengths, and
+the Selektor picks the cheapest sufficient program family.

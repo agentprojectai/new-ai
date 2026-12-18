@@ -18,6 +18,7 @@ from collections import defaultdict
 
 REASONING_TASKS = [
     "word_sorting", "web_of_lies", "multistep_arithmetic_two",
+    "dyck_languages",
     "repeat_copy_logic", "simple_text_editing",
     "date_understanding", "logical_deduction_three_objects",
     "tracking_shuffled_objects_three_objects",

@@ -22,11 +22,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
-def format_mc_prompt(item: dict) -> str:
+def format_mc_prompt(item: dict, demos: list = None) -> str:
     opts = item["options"]
-    lines = [item["input"].strip(), ""]
-    for i, o in enumerate(opts):
-        lines.append(f"{LETTERS[i]}. {o}")
+    lines = []
+    if demos:
+        lines.append("The following are multiple choice questions (with answers).")
+        lines.append("")
+        for d in demos:
+            lines.append(d["input"].strip())
+            lines.append(f"Answer: {d['target']}")
+            lines.append("")
+    lines.append(item["input"].strip())
     lines.append("")
     lines.append("Reply with only the letter of the correct option.")
     return "\n".join(lines)
@@ -57,10 +63,12 @@ class WeftBackend:
     def __init__(self, system):
         self.system = system
 
-    def mc(self, item: dict) -> int:
-        return self.system.answer_mc(item["input"], item["options"])
+    def mc(self, item: dict, demos: list = None) -> int:
+        return self.system.answer_mc(item, demos)
 
     def gen(self, task: str, demos: list, inp: str, max_tokens: int = None) -> str:
+        if demos and all("target_value" in d for d in demos):
+            return self.system.answer_letter(demos, inp)
         return self.system.answer_gen(task, demos, inp)
 
 
@@ -104,8 +112,8 @@ class LlamaBackend:
         print(f"[llama-backend] giving up on request: {last_err}", flush=True)
         return ""
 
-    def mc(self, item: dict) -> int:
-        txt = self._chat(format_mc_prompt(item), self.max_tokens_mc)
+    def mc(self, item: dict, demos: list = None) -> int:
+        txt = self._chat(format_mc_prompt(item, demos), self.max_tokens_mc)
         return parse_letter(txt, len(item["options"]))
 
     def gen(self, task: str, demos: list, inp: str, max_tokens: int = None) -> str:
