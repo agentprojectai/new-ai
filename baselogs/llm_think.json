@@ -1,0 +1,55 @@
+{
+ "backend": "llama",
+ "thinking": true,
+ "peak_rss_kb": 28696,
+ "results": [
+  {
+   "task": "word_sorting",
+   "type": "gen",
+   "n": 15,
+   "correct": 1,
+   "acc": 0.0667,
+   "total_secs": 169.69,
+   "secs_per_item": 11.312,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "web_of_lies",
+   "type": "gen",
+   "n": 15,
+   "correct": 0,
+   "acc": 0.0,
+   "total_secs": 52.25,
+   "secs_per_item": 3.483,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "multistep_arithmetic_two",
+   "type": "gen",
+   "n": 15,
+   "correct": 0,
+   "acc": 0.0,
+   "total_secs": 165.81,
+   "secs_per_item": 11.054,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "gsm8k",
+   "type": "gen",
+   "n": 15,
+   "correct": 5,
+   "acc": 0.3333,
+   "total_secs": 153.55,
+   "secs_per_item": 10.237,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  }
+ ]
+}

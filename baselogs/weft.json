@@ -1,7 +1,7 @@
 {
  "backend": "weft",
  "thinking": false,
- "peak_rss_kb": 619732,
+ "peak_rss_kb": 39200,
  "results": [
   {
    "task": "word_sorting",
@@ -9,11 +9,11 @@
    "n": 245,
    "correct": 245,
    "acc": 1.0,
-   "total_secs": 16.98,
-   "secs_per_item": 0.069,
+   "total_secs": 14.14,
+   "secs_per_item": 0.058,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "web_of_lies",
@@ -21,11 +21,11 @@
    "n": 245,
    "correct": 245,
    "acc": 1.0,
-   "total_secs": 17.23,
-   "secs_per_item": 0.07,
+   "total_secs": 15.54,
+   "secs_per_item": 0.063,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "multistep_arithmetic_two",
@@ -33,11 +33,11 @@
    "n": 245,
    "correct": 245,
    "acc": 1.0,
-   "total_secs": 159.76,
-   "secs_per_item": 0.652,
+   "total_secs": 133.12,
+   "secs_per_item": 0.543,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "dyck_languages",
@@ -45,35 +45,35 @@
    "n": 245,
    "correct": 245,
    "acc": 1.0,
-   "total_secs": 20.32,
-   "secs_per_item": 0.083,
+   "total_secs": 18.45,
+   "secs_per_item": 0.075,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "date_understanding",
    "type": "gen",
    "n": 245,
-   "correct": 44,
-   "acc": 0.1796,
-   "total_secs": 105.97,
-   "secs_per_item": 0.433,
+   "correct": 45,
+   "acc": 0.1837,
+   "total_secs": 91.27,
+   "secs_per_item": 0.373,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "logical_deduction_three_objects",
    "type": "gen",
    "n": 245,
-   "correct": 81,
-   "acc": 0.3306,
-   "total_secs": 384.82,
-   "secs_per_item": 1.571,
+   "correct": 82,
+   "acc": 0.3347,
+   "total_secs": 355.41,
+   "secs_per_item": 1.451,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "tracking_shuffled_objects_three_objects",
@@ -81,11 +81,11 @@
    "n": 245,
    "correct": 245,
    "acc": 1.0,
-   "total_secs": 172.31,
-   "secs_per_item": 0.703,
+   "total_secs": 160.55,
+   "secs_per_item": 0.655,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "simple_text_editing",
@@ -93,11 +93,11 @@
    "n": 42,
    "correct": 41,
    "acc": 0.9762,
-   "total_secs": 7.86,
-   "secs_per_item": 0.187,
+   "total_secs": 6.58,
+   "secs_per_item": 0.157,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "repeat_copy_logic",
@@ -105,23 +105,23 @@
    "n": 27,
    "correct": 22,
    "acc": 0.8148,
-   "total_secs": 161.82,
-   "secs_per_item": 5.993,
+   "total_secs": 143.59,
+   "secs_per_item": 5.318,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "mmlu_redux",
    "type": "mc",
    "n": 240,
-   "correct": 57,
-   "acc": 0.2375,
-   "total_secs": 0.34,
-   "secs_per_item": 0.001,
+   "correct": 53,
+   "acc": 0.2208,
+   "total_secs": 0.01,
+   "secs_per_item": 0.0,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   },
   {
    "task": "gsm8k",
@@ -132,8 +132,8 @@
    "total_secs": 0.0,
    "secs_per_item": 0.0,
    "backend": "weft",
-   "train_secs": 35.79136037826538,
-   "model_bytes": 5271596
+   "train_secs": 6.437301635742188e-05,
+   "model_bytes": 210
   }
  ]
 }
