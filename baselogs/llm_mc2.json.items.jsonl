@@ -1,0 +1,340 @@
+{"task": "mmlu_redux", "ok": true, "secs": 3.6723, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5591, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8396, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.1468, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.704, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4461, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5543, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.2965, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8815, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0053, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8119, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 2.0044, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.3831, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 5.7771, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.2351, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5414, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6289, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.8883, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.2502, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.9339, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.4215, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 3.682, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.7103, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8342, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 2.2882, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.672, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.9937, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 5.5813, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7921, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4861, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5132, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6767, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 4.2591, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.7054, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.3746, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.3444, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5859, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 7.8467, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7671, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7538, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 7.0536, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 2.4338, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.751, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.8412, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 3.0238, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.039, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.9778, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.1327, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.3436, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.438, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 5.0324, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0255, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7615, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6661, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 8.9687, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.5087, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.8423, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.3888, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 3.7284, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6489, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.8814, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5827, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5447, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7749, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.1593, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4257, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 3.3011, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 3.7407, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6896, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 2.3452, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4771, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7409, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6026, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7553, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5314, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8088, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6692, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5833, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.5973, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6321, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0471, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 3.1778, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.0316, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4579, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5245, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0912, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.5323, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 4.2364, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 6.8163, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8612, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6551, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.7231, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6298, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 3.1817, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 2.3388, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 8.0154, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.2768, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.4664, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8495, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5921, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4091, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.6443, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.136, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.5309, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5743, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6293, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.9908, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 3.0843, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5373, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8834, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4969, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.9649, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.1128, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.9295, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 4.7268, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5091, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.7319, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.1593, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.9563, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.819, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7439, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.4313, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 9.341, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4412, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8726, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.8258, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 3.0433, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8527, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.9057, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5706, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.466, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.7687, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6283, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8378, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5446, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 8.6574, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.1212, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.0394, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.6405, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.1014, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.3301, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8436, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.223, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5599, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0698, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6599, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.5993, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8005, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 2.3762, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 2.4224, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5259, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.138, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 8.8013, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8112, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.2237, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 9.0641, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 4.2185, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 6.7175, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.609, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.299, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0516, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 3.9574, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6732, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 12.9358, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.64, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 2.4521, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.5147, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 3.24, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.2402, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.5787, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.858, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.1217, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 9.9761, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 4.413, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 5.3494, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.865, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.4237, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.4484, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.8502, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 4.7151, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 4.0922, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 3.628, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.7694, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.2315, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6385, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8748, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 3.1643, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.7338, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 4.1545, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.7041, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 4.1431, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 2.5238, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.088, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.49, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 1.89, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5477, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.966, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 4.1455, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 10.2429, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.854, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.588, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8685, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 3.2683, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 1.9108, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.6895, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.6925, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 3.6997, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.0323, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 2.397, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 3.0909, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5657, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8759, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8294, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.5443, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.4472, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0632, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 1.4002, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.4365, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.8719, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.9919, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.5494, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 2.6456, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 4.7471, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.9908, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5427, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.6496, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 1.8388, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 2.4759, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5968, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 2.7459, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 3.0842, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 2.3637, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 10.366, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.9952, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 1.7758, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 2.8096, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 2.0622, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 2.0713, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 3.6946, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 1.5212, "pred": "0", "gold": 0}
+{"task": "gsm8k", "ok": true, "secs": 7.2827, "pred": "The three measurements are 47, 52, and 57. The average is (47 + 52 + 57) / 3 = 156 / 3 = 52.\n\n52", "gold": "52"}
+{"task": "gsm8k", "ok": true, "secs": 33.2854, "pred": "We need to compute the total number of diaper changes per day for the two children, then account for the fact that the wife changes half of the diapers. However, the question asks: \"How many diapers does Jordan change per day?\" We need to interpret the scenario.\n\nLet's break down the problem:\n\n- Jordan has 2 children.\n- Each child requires 5 diaper changes per day.\n- So total diaper changes per day = 2 children * 5 changes per child = 10 diaper changes per day.\n- Jordan's wife changes half of th", "gold": "5"}
+{"task": "gsm8k", "ok": false, "secs": 32.037, "pred": "To find the maximum number of boxes, we first need to determine the remaining weight capacity of the bridge after accounting for the driver and the empty truck.\n\n1.  **Identify the weight limit:** The bridge can carry a maximum of 5000 pounds.\n2.  **Identify the initial weight:** The combined weight of the driver and the empty truck is 3755 pounds.\n3.  **Calculate the remaining capacity:**\n    $$ \\text{Remaining Capacity} = \\text{Weight Limit} - \\text{Initial Weight} $$\n    $$ \\text{Remaining Ca", "gold": "83"}
+{"task": "gsm8k", "ok": false, "secs": 19.8087, "pred": "To find the number of red and blue shoe boxes left, we need to subtract the boxes used from the original number of boxes.\n\n1.  **Blue Shoe Boxes:**\n    *   Initial count: 7\n    *   Used: 3\n    *   Remaining: $7 - 3 = 4$\n\n2.  **Red Shoe Boxes:**\n    *   Initial count: 9\n    *   Used: $\\frac{1}{3}$ of 9\n    *   Calculation: $9 \\div 3 = 3$\n    *   Remaining: $9 - 3 = 6$\n\n**Answer:** There are 4 blue shoe boxes and 6 red shoe boxes left.", "gold": "10"}
+{"task": "gsm8k", "ok": false, "secs": 10.7619, "pred": "The problem states that there are 20 helmets. The number of robots is half as many as helmets, so there are 10 robots. The number of footballs is also half as many as helmets, so there are 10 footballs. The total number of items is the sum of robots, helmets, and footballs: 10 + 20 + 10 = 40.\n\n40", "gold": "70"}
+{"task": "gsm8k", "ok": false, "secs": 31.5453, "pred": "To find the number of students, we need to determine the total number of seats, subtract the occupied seats by administrators, then subtract the remaining occupied seats by parents, and finally find the number of empty seats (which correspond to students).\n\n1.  **Calculate the total number of seats:**\n    There are 4 rows with 18 seats in each row.\n    Total seats = $4 \\times 18 = 72$.\n\n2.  **Calculate the number of seats occupied by administrators:**\n    One-fourth of the total seats were occup", "gold": "36"}
+{"task": "gsm8k", "ok": true, "secs": 8.6329, "pred": "We need to compute total legs. Dogs: 5 dogs * 4 legs = 20. Cats: 2 cats * 4 legs = 8. Birds: 10 birds * 2 legs = 20. Sum = 20+8+20 = 48. Output: 48.", "gold": "48"}
+{"task": "gsm8k", "ok": true, "secs": 11.3717, "pred": "The car in the fast lane travels at 60 mph and covers 480 miles. The time taken is distance/speed = 480/60 = 8 hours. The slow lane car travels at half the speed, so 30 mph. To cover the same 480 miles at 30 mph, the time taken is 480/30 = 16 hours.\n\n16", "gold": "16"}
+{"task": "gsm8k", "ok": true, "secs": 25.1067, "pred": "To find out how much money Joe will have left, we need to calculate the total cost of the outfit and subtract it from his initial amount.\n\n1.  **Calculate the cost of the shirt:**\n    The shirt costs $25.\n\n2.  **Calculate the cost of the shorts:**\n    The shorts cost $35.\n\n3.  **Calculate the total cost of the items before the discount:**\n    $25 (shirt) + $35 (shorts) = $60.\n\n4.  **Apply the 30% discount:**\n    The discount is 30% of the total cost.\n    $60 * 0.30 = $18.\n    The discounted tota", "gold": "8"}
+{"task": "gsm8k", "ok": true, "secs": 1.3116, "pred": "48", "gold": "48"}
+{"task": "gsm8k", "ok": true, "secs": 10.5049, "pred": "The problem states that Johnny initially had $20 and added an extra $10, making a total of $30. This sum then tripled in a year. To find out how much money he had after a year, we need to multiply the total sum by 3.\n\nSo, the calculation is:\n$30 * 3 = $90\n\nTherefore, Johnny had $90 after a year.", "gold": "90"}
+{"task": "gsm8k", "ok": true, "secs": 14.5847, "pred": "We need to compute the height of the beanstalk after 3 weeks based on the given information.\n\n- Week 1: The beanstalk is 3 inches tall.\n- Week 2: It doubles in height. So, 3 * 2 = 6 inches.\n- Week 3: It grows another 4 inches. So, 6 + 4 = 10 inches.\n\nThus, the height of the beanstalk after 3 weeks is 10 inches.\n\nOutput: 10 inches", "gold": "10"}
+{"task": "gsm8k", "ok": true, "secs": 35.9353, "pred": "To find the number of good days left in the month, we first need to determine the total number of days in the month and then subtract the number of good days that have already occurred.\n\n1.  **Determine the total number of days:**\n    The problem states that Christina has recorded moods for the past thirty days. Therefore, the total number of days in the month is 30.\n\n2.  **Analyze the distribution of moods:**\n    *   **Past 30 days:** The problem states that over these 30 days, there were 12 go", "gold": "2"}
+{"task": "gsm8k", "ok": true, "secs": 18.5381, "pred": "We are given:\n\n- Valerie earns $5000 per month.\n- Valerie earns 1/2 of what her brother earns. So, brother's salary = 2 * Valerie's salary = 2 * $5000 = $10000.\n- Their mother earns twice their combined salary. Combined salary of Valerie and brother = $5000 + $10000 = $15000. So mother's salary = 2 * $15000 = $30000.\n\nNow total amount they all have together = Valerie + brother + mother = $5000 + $10000 + $30000 = $45000.\n\nThus the answer is $45000.\n\nOutput: $45000", "gold": "45000"}
+{"task": "gsm8k", "ok": true, "secs": 4.9416, "pred": "The tip is 1/5 of $15, which is $3. Adding this to the original cost gives $18.\n\n$18", "gold": "18"}
+{"task": "gsm8k", "ok": true, "secs": 36.0235, "pred": "We are given: \"Andy plants 90 geraniums and 40 fewer petunias that geraniums.\" The phrase \"40 fewer petunias that geraniums\" is ambiguous. It could mean that the number of petunias is 40 fewer than the number of geraniums. Or it could mean that the number of petunias is 40 fewer than some other reference. The most natural reading: \"Andy plants 90 geraniums and 40 fewer petunias than geraniums.\" So the number of petunias = 90 - 40 = 50. Then total flowers = 90 + 50 = 140. Alternatively, if it's \"", "gold": "140"}
+{"task": "gsm8k", "ok": false, "secs": 35.0807, "pred": "To find the total time, we need to calculate the time spent swimming, resting, and swimming again.\n\n1.  **First Swimming Leg:**\n    *   Distance: 60% of 20 miles = $0.60 \\times 20 = 12$ miles.\n    *   Speed: 2 miles per hour.\n    *   Time: $\\frac{\\text{Distance}}{\\text{Speed}} = \\frac{12}{2} = 6$ hours.\n\n2.  **Resting:**\n    *   The problem states he rests for half as long as the swimming time (the first leg).\n    *   Rest Time: $\\frac{1}{2} \\times 6 \\text{ hours} = 3$ hours.\n\n3.  **Second Swimm", "gold": "17"}
+{"task": "gsm8k", "ok": false, "secs": 2.5617, "pred": "The sum of the ages of the three girls is 59.", "gold": "68"}
+{"task": "gsm8k", "ok": true, "secs": 14.1458, "pred": "To find the number of packs needed, we first calculate the total number of gum pieces Parker will need over 30 days.\nParker chews 4 pieces of gum per day.\nTotal pieces needed = 4 pieces/day * 30 days = 120 pieces.\n\nNext, we determine how many packs are required given that each pack contains 15 pieces.\nNumber of packs = Total pieces needed / Pieces per pack\nNumber of packs = 120 / 15 = 8.\n\nSo, Parker will need 8 packs of gum.\n\n8", "gold": "8"}
+{"task": "gsm8k", "ok": true, "secs": 7.255, "pred": "We start with 30 lollipops. Jean eats 2, leaving 28. He wants to package 2 lollipops per bag. The number of bags he can fill is 28 \u00f7 2 = 14.", "gold": "14"}
+{"task": "gsm8k", "ok": false, "secs": 32.9335, "pred": "To find the percentage of her weekend she spends playing soccer, we first need to determine the total available time and then calculate how much time is left for soccer after accounting for reading and video games.\n\n1.  **Calculate Total Time:**\n    She has 7 hours on Saturday and 5 hours on Sunday.\n    Total time = $7 + 5 = 12$ hours.\n\n2.  **Calculate Time Spent Reading:**\n    She reads for 3 hours.\n\n3.  **Calculate Remaining Time:**\n    Remaining time = Total time - Time spent reading\n    Rema", "gold": "50"}
+{"task": "gsm8k", "ok": true, "secs": 12.4576, "pred": "We have a race with 240 Asians total. 80 are Japanese, so the rest are Chinese: 240 - 80 = 160 Chinese.\n\nThe Chinese team has 60 boys. The total number of Chinese is 160, so the number of girls is 160 - 60 = 100.\n\nThus, there are 100 girls on the Chinese team.\n\n100", "gold": "100"}
+{"task": "gsm8k", "ok": false, "secs": 38.4836, "pred": "To determine the maximum profit, we need to calculate the potential return on investment for both purchase plans based on the given market growth rates.\n\n**Plan 1: Jewelry**\n*   **Cost:** $5,000\n*   **Market Growth:** 2.5%\n*   **Profit Calculation:** The merchant buys at $5,000 and the value of the jewelry increases by 2.5%.\n    *   Profit = (Market Growth Rate) \u00d7 (Initial Cost)\n    *   Profit = 2.5% \u00d7 $5,000\n    *   Profit = 0.025 \u00d7 $5,000\n    *   Profit = $125\n\n**Plan 2: Electronic Gadgets**\n*", "gold": "125"}
+{"task": "gsm8k", "ok": true, "secs": 14.5236, "pred": "We have 4 schools. Each school has:\n- 1 girls' basketball team with 5 players\n- 1 boys' basketball team with 5 players\n- 1 coach for the girls' team\n- 1 coach for the boys' team\n\nSo per school: 5 + 5 + 1 + 1 = 12 people.\n\nFor 4 schools: 12 * 4 = 48 people.\n\nAnswer: 48", "gold": "48"}
+{"task": "gsm8k", "ok": true, "secs": 30.7263, "pred": "To calculate the total cost of the trip, we need to consider the plane tickets, the hotel cost, and the duration of the trip.\n\n1.  **Plane Tickets**: There are two people (Tom and his wife), and the cost is $5000 each.\n    *   Total for tickets = $5000 * 2 = $10,000.\n2.  **Hotel Cost**: The normal price is $1500 per day. The hotel is 20% more expensive during their stay.\n    *   Increased price per day = $1500 * 1.20 = $1800.\n    *   They stay for 3 days.\n    *   Total for hotel = $1800 * 3 = $5", "gold": "15400"}
+{"task": "gsm8k", "ok": true, "secs": 26.6937, "pred": "To find the profit, we need to calculate the total revenue and subtract the total costs (car payment).\n\n1.  **Calculate total hours worked:**\n    John rents his car 10 times a month, for 3 hours each time.\n    $10 \\text{ times} \\times 3 \\text{ hours} = 30 \\text{ hours}$.\n\n2.  **Calculate total revenue:**\n    He gets paid $25 per hour.\n    $30 \\text{ hours} \\times \\$25/\\text{hour} = \\$750$.\n\n3.  **Calculate total profit:**\n    Subtract the car payment from the total revenue.\n    $\\text{Profit} = ", "gold": "250"}
+{"task": "gsm8k", "ok": false, "secs": 38.666, "pred": "To find the production rate of the fifth worker, we need to calculate the total number of toys produced by all workers and set up an equation based on the total order requirements.\n\n**1. Calculate the total number of toys required:**\nThe manufacturer needs to ship 400 toys.\nThey produced some number of toys during the shift.\nThey still need 20 more toys to reach the goal.\nSo, Total Produced + 20 = 400.\nTherefore, Total Produced = 400 - 20 = 380 toys.\n\n**2. Calculate the production of the known w", "gold": "18"}
+{"task": "gsm8k", "ok": true, "secs": 38.3551, "pred": "To find the total number of porcupines after a year, we need to calculate the initial population, the number of female porcupines, the number of babies born, and then sum them up.\n\n1.  **Initial Population**: 50 porcupines.\n2.  **Female Porcupines**: $\\frac{3}{5}$ of the total population.\n    $$ \\text{Females} = 50 \\times \\frac{3}{5} = 10 \\times 3 = 30 $$\n3.  **Babies Born**: Each female gives birth to 4 babies every month.\n    *   Total females: 30\n    *   Births per female per month: 4\n    *  ", "gold": "1490"}
+{"task": "gsm8k", "ok": true, "secs": 8.3238, "pred": "Jasper has half as many blue tubes as Ben: 4/2 = 2 blue tubes. He has three times as many yellow tubes as Ben: 3*3 = 9 yellow tubes. Total = 2 + 9 = 11.", "gold": "11"}
+{"task": "gsm8k", "ok": false, "secs": 32.1218, "pred": "The total amount Mandy needs to give is the original principal plus the interest over 3 months. The interest is calculated as $100 \u00d7 (1 + 0.02)^3 - $100, which equals $100 \u00d7 1.02^3 - $100. \n\nCalculating 1.02^3:\n1.02 \u00d7 1.02 = 1.0404\n1.0404 \u00d7 1.02 = 1.061208\n\nSo the total is $100 \u00d7 1.061208 - $100 = $106.1208 - $100 = $6.1208.\n\nWait, that's not right. Let me recalculate. The interest is typically compounded monthly, so the total amount is $100 \u00d7 (1.02)^3 = $100 \u00d7 1.061208 = $106.1208. So Mandy sho", "gold": "106"}
+{"task": "gsm8k", "ok": false, "secs": 33.3485, "pred": "To find the total number of lines Sean has to memorize, we need to calculate the lines for each scene and the song separately, then sum them up.\n\n1.  **The Solo Song:**\n    The problem states the song has 54 lines.\n    *   Song lines = 54\n\n2.  **The First Scene:**\n    The problem states the first scene has \"twice the number of lines\" (referring to the song's lines).\n    *   Total lines in Scene 1 = $2 \\times 54 = 108$.\n    *   However, we need to know how many of *these* lines are Sean's. The pr", "gold": "138"}
+{"task": "gsm8k", "ok": false, "secs": 32.8289, "pred": "To determine how much Greg will spend, we need to calculate the total number of jello cups required and then figure out how many boxes of jello he needs to buy to get enough cups.\n\n1.  **Calculate total cups needed:**\n    *   There are 30 kids.\n    *   Each kid needs 4 cups.\n    *   Total cups = $30 \\text{ kids} \\times 4 \\text{ cups/kid} = 120 \\text{ cups}$.\n\n2.  **Calculate cups per box:**\n    *   One box makes 10 cups.\n\n3.  **Calculate number of boxes needed:**\n    *   We need 120 cups.\n    * ", "gold": "15"}
+{"task": "gsm8k", "ok": true, "secs": 16.7881, "pred": "We need to compute how many days the loaf of bread will last given the consumption rates of Abby and Josh.\n\nGiven:\n- Total slices: 24\n- Abby eats 2 slices per day.\n- Josh eats twice as much as Abby, so Josh eats 4 slices per day.\n- Both Abby and Josh are eating simultaneously (implied, as the question asks how many days the loaf will last for both).\n\nTotal slices consumed per day = 2 (Abby) + 4 (Josh) = 6 slices per day.\n\nNumber of days = Total slices / Slices per day = 24 / 6 = 4 days.\n\nThus, t", "gold": "4"}
+{"task": "gsm8k", "ok": true, "secs": 8.2531, "pred": "The sun starts at 32 degrees from the ground (at the tip of the pyramid) and moves upward at 5 degrees per hour. Over 10 hours, it moves 5 * 10 = 50 degrees. The total angle from the ground is 32 + 50 = 82 degrees.\n\n82", "gold": "82"}
+{"task": "gsm8k", "ok": false, "secs": 24.0201, "pred": "The total distance James walked is 4 miles to the halfway point and then 4 miles back home, but he only needed to reach the store. Since he walked halfway (2 miles) to the store and then returned home (2 miles), the total distance walked is 4 miles. At a speed of 4 miles per hour, the time taken is 4 miles / 4 miles per hour = 1 hour. However, since he only needed to reach the store, the time taken to reach the store is 2 miles / 4 miles per hour = 0.5 hours, which is 30 minutes.\n\nBut wait, the ", "gold": "2"}
+{"task": "gsm8k", "ok": false, "secs": 32.3771, "pred": "To find the total age of the four birds, we first need to determine the age of each bird based on the relationships provided.\n\n1.  **Sally Thirtytwo**: We are told directly that Sally Thirtytwo is **8 years old**.\n2.  **Sally Four**: The problem states that Sally Four is the same age as Sally Thirtytwo. Therefore, Sally Four is also **8 years old**.\n3.  **Granny Red**: We are told that Granny Red is two times as old as Sally Four.\n    *   Calculation: $8 \\times 2 = 16$.\n    *   So, Granny Red is", "gold": "51"}
+{"task": "gsm8k", "ok": false, "secs": 7.6021, "pred": "Vanilla scents sold: 5 scents \u00d7 5 scents each = 25\nFruity scents sold: 2 scents \u00d7 8 scents each = 16\nDifference: 25 - 16 = 9", "gold": "4"}
+{"task": "gsm8k", "ok": true, "secs": 9.7855, "pred": "The cost of the haircut is $30 per inch. The hair was cut from 10 inches to 8 inches, which is a reduction of 2 inches. So, the cost of the haircut is 2 * $30 = $60. The cost of the color is $40. Therefore, the total cost is $60 + $40 = $100.", "gold": "100"}
+{"task": "gsm8k", "ok": false, "secs": 31.4681, "pred": "To find the number of candles that both smell like wet dog and explode, we need to consider the two conditions given:\n\n1.  **Probability of exploding:** 99% (or 0.99).\n2.  **Probability of being a \"dangerous\" candle:** 5% (or 0.05).\n3.  **Probability of smelling like wet dog given it's dangerous:** 5% (or 0.05).\n\nThe problem asks for the number of candles that satisfy *both* conditions:\n1.  The candle explodes.\n2.  The candle smells like wet dog.\n\nLet's break down the logic:\n*   First, we need t", "gold": "25"}
+{"task": "gsm8k", "ok": true, "secs": 4.0253, "pred": "The total thickness is 31 + 50 + 45 + 62 = 188 mm.", "gold": "188"}
+{"task": "gsm8k", "ok": true, "secs": 14.9013, "pred": "We need to compute total carrots eaten per week based on given rates.\n\nGiven:\n- Mason eats 4 carrots each on weekdays.\n- Weekdays are Monday, Tuesday, Wednesday, Thursday, Friday (5 days).\n- He eats 5 carrots each on Saturday and Sunday (2 days).\n\nCalculate:\n- Weekday carrots: 5 days * 4 carrots/day = 20 carrots.\n- Weekend carrots: 2 days * 5 carrots/day = 10 carrots.\n- Total per week: 20 + 10 = 30 carrots.\n\nThus, the answer is 30.", "gold": "30"}
+{"task": "gsm8k", "ok": true, "secs": 5.2978, "pred": "The first basket has 10 eggs. The second basket has twice as many, which is 20 eggs. Together, they have 10 + 20 = 30 eggs.", "gold": "30"}
+{"task": "gsm8k", "ok": false, "secs": 1.0695, "pred": "120", "gold": "150"}
+{"task": "gsm8k", "ok": true, "secs": 13.8306, "pred": "We need to compute the total cost.\n\n- Popsicles: 20 at $0.25 each \u2192 20 * 0.25 = $5.00.\n- Ice cream bars: 4 at $0.50 each \u2192 4 * 0.50 = $2.00.\n\nTotal = $5.00 + $2.00 = $7.00.\n\nSo the answer is 7.00 dollars. The problem asks for the total in dollars, so we output the numeric value.\n\nFinal answer: 7.00.", "gold": "7"}
+{"task": "gsm8k", "ok": true, "secs": 28.5511, "pred": "To find out how much money Zaid will have left, we need to calculate his expenses step by step based on his monthly salary.\n\n1.  **Total Salary**: $6000\n2.  **Expenses on Rent**: $\\frac{1}{4}$ of $6000.\n    $6000 \\times \\frac{1}{4} = 1500$.\n3.  **Expenses on Car Fuel**: $\\frac{1}{3}$ of $6000.\n    $6000 \\times \\frac{1}{3} = 2000$.\n4.  **Remaining Amount after Rent and Fuel**:\n    $6000 - 1500 - 2000 = 2500$.\n5.  **Donation to Charity**: He donates half of the remaining amount.\n    $\\frac{1}{2} \\", "gold": "350"}
+{"task": "gsm8k", "ok": false, "secs": 33.515, "pred": "To find the number of cups of mint tea in each row, we need to determine the total number of cups allocated to chamomile and mint tea, and then distribute them equally among the rows.\n\n1.  **Total cups:** 27\n2.  **Cinnamon tea cups:** 15\n3.  **Remaining cups:** $27 - 15 = 12$ cups.\n    These 12 cups are used for chamomile and mint tea.\n4.  **Rows:** 3 rows.\n5.  **Distribution:** The problem states that in each row, she creates equal amounts of chamomile and mint tea cups. This implies that the 1", "gold": "2"}
+{"task": "gsm8k", "ok": true, "secs": 15.1765, "pred": "To find out how many more signatures the sisters need to collect, we first calculate the total number of signatures they currently have. Carol has 20 signatures and Jennifer has 44, so together they have 20 + 44 = 64 signatures. Their goal is to have 100 signatures in total. To find the number of signatures they need to collect, we subtract their current total from their goal: 100 - 64 = 36. Therefore, the sisters need to collect 36 more signatures to reach their goal.", "gold": "36"}
+{"task": "gsm8k", "ok": true, "secs": 35.1962, "pred": "To find the number of days the teacher can use the chalk before recycling, we need to determine how much chalk remains after the initial usage and then see how many days of 20% usage can be applied before the remaining amount drops below 2 inches.\n\n1.  **Initial State**: The teacher starts with a 5-inch piece of chalk.\n2.  **Initial Usage**: On Monday, he used 45% of the chalk.\n    *   Amount used = $5 \\times 0.45 = 2.25$ inches.\n    *   Amount remaining = $5 - 2.25 = 2.75$ inches.\n3.  **Daily U", "gold": "2"}
+{"task": "gsm8k", "ok": false, "secs": 29.5045, "pred": "We need to find the age of Raymond's son relative to the present, given the ages of Raymond and Samantha, and then determine how many years ago the son was born.\n\nFirst, determine the current age of Raymond. Samantha is 31 now. Raymond was born 6 years before Samantha, so:\n\nRaymond's current age = Samantha's current age - 6 = 31 - 6 = 25.\n\nNext, we know that Raymond had a son at the age of 23. So the son was born when Raymond was 23. To find out how many years ago that was, we subtract Raymond's", "gold": "14"}
+{"task": "gsm8k", "ok": true, "secs": 10.3649, "pred": "We need to compute the total number of players in both teams.\n\nGiven:\n- Carlton's team has 13 players.\n- Zeke's team has 7 more players than Carlton's team.\n\nSo, Zeke's team has 13 + 7 = 20 players.\n\nThe total number of players in both teams combined is 13 + 20 = 33.\n\nThus, the answer is 33.", "gold": "33"}
+{"task": "gsm8k", "ok": true, "secs": 23.4437, "pred": "To find out how much money Dean has left, we need to calculate the total amount of money he started with, subtract the cost of the toys he bought, and then add the extra money his mother gave him.\n\n1.  **Initial Money:** Dean started with $28.\n2.  **Cost of Toys:**\n    *   Toy cars: 6 cars \u00d7 $2/car = $12.\n    *   Teddy bears: 5 bears \u00d7 $1/bear = $5.\n    *   Total cost: $12 + $5 = $17.\n3.  **Money After Buying Toys:** $28 (initial) - $17 (cost) = $11.\n4.  **Extra Money:** His mother gave him an e", "gold": "21"}
+{"task": "gsm8k", "ok": false, "secs": 2.2622, "pred": "360", "gold": "175"}
+{"task": "gsm8k", "ok": false, "secs": 1.5441, "pred": "48", "gold": "60"}
+{"task": "gsm8k", "ok": false, "secs": 25.4985, "pred": "To find the number of fourth-grade boys at Small Tree School on Friday, we need to determine the total number of boys in the class and then subtract the number of boys who were absent.\n\n1.  **Find the total number of boys in the class:**\n    *   Total fourth-graders = 96\n    *   Girls = 43\n    *   Total boys = Total students - Girls = 96 - 43 = 53\n\n2.  **Find the number of boys absent on Friday:**\n    *   Boys absent = 5\n\n3.  **Calculate the number of boys present on Friday:**\n    *   Boys prese", "gold": "49"}
+{"task": "gsm8k", "ok": true, "secs": 18.508, "pred": "The problem states that John buys phones for himself, his 2 kids, and his wife, which totals 4 phones. The first 2 phones are at full price, and each subsequent phone is half price. The price of each phone is $600.\n\n- The cost of the first 2 phones is 2 * $600 = $1200.\n- The cost of the remaining 2 phones is 2 * ($600 / 2) = 2 * $300 = $600.\n\nAdding these costs together gives the total amount paid:\n$1200 + $600 = $1800.\n\nThus, the total amount John paid for all the phones is $1800.", "gold": "1800"}
+{"task": "gsm8k", "ok": false, "secs": 33.6337, "pred": "To find out how many marbles Mazie gave to Darla, we need to determine how many marbles Dallas has and then subtract that from the total number of marbles.\n\n1.  **Total marbles:** Mazie has 52 marbles.\n2.  **Marbles given to Dallas:** Dallas ends up with 21 marbles.\n3.  **Marbles dropped:** Dallas dropped 4 marbles in the playground. This means he started with more than 21.\n    *   Marbles Dallas started with = Marbles Dallas ended with + Marbles dropped\n    *   Marbles Dallas started with = 21 ", "gold": "27"}
+{"task": "gsm8k", "ok": false, "secs": 32.5182, "pred": "To find the total cost, we first need to calculate the cost of the food items and the non-food items separately.\n\n**1. Identify Food Items:**\n*   Milk: $2\n*   Eggs: $3\n*   Light bulbs: $3\n*   Cups: $3\n*   Total Food Cost = $2 + $3 + $3 + $3 = $11\n\n**2. Identify Non-Food Items:**\n*   Light bulbs: $3\n*   Cups: $3\n*   Roach traps: $4\n*   Total Non-Food Cost (before tax) = $3 + $3 + $4 = $10\n\n**3. Calculate Tax:**\nThe problem states there is a 10% tax on all non-food items.\n*   Tax Amount = 10% of $", "gold": "16"}
+{"task": "gsm8k", "ok": true, "secs": 30.6824, "pred": "To find the final temperature, we need to calculate the changes in temperature step by step.\n\n1.  **Initial Temperature:** 40 degrees.\n2.  **Baking:** Marcus bakes for 3 hours. The oven raises the temperature by 5 degrees per hour.\n    *   Calculation: $3 \\text{ hours} \\times 5 \\text{ degrees/hour} = 15 \\text{ degrees}$.\n    *   Temperature after baking: $40 + 15 = 55 \\text{ degrees}$.\n3.  **Cooling:** Marcus opens a window for 30 minutes. The house cools down by 2 degrees for every 10 minutes.\n", "gold": "49"}
+{"task": "gsm8k", "ok": false, "secs": 34.0951, "pred": "To determine Finley's final place, we track the changes in her position relative to the starting point:\n\n1.  **Start:** She begins in 1st place.\n2.  **First drop:** She falls back 5 spots.\n    *   Calculation: $1 - 5 = -4$ (This means she is now in 5th place relative to the start, or effectively 4 spots *behind* the finish line's original 1st spot, but let's track the rank directly).\n    *   Let's track the rank number: Start = 1. Falls 5 spots: Rank = $1 + 5 = 6$th place.\n3.  **Second rise:** S", "gold": "6"}
+{"task": "gsm8k", "ok": true, "secs": 12.2284, "pred": "The ball is dropped from the third-floor balcony, which is at a height of 3 stories \u00d7 24 feet/story = 72 feet. However, the initial drop doesn't involve a bounce, so the first bounce reaches 2/3 of the initial height (72 feet). The second bounce reaches 2/3 of that height: (2/3) \u00d7 (2/3) \u00d7 72 = (4/9) \u00d7 72 = 32 feet.", "gold": "32"}
+{"task": "gsm8k", "ok": false, "secs": 27.3987, "pred": "We are given:\n\n- Andrea has 8 more apples than Jamal.\n- Andrea has half as many bananas as Jamal.\n- Jamal has 4 more bananas than apples.\n- Andrea has 52 apples.\n\nWe need to find the total number of fruits (apples + bananas) for Andrea and Jamal.\n\nLet\u2019s define variables:\n\nLet A_a = Andrea's apples = 52 (given).\nLet J_a = Jamal's apples.\nLet A_b = Andrea's bananas.\nLet J_b = Jamal's bananas.\n\nFrom \"Andrea has 8 more apples than Jamal\":\nA_a = J_a + 8\n=> 52 = J_a + 8\n=> J_a = 44.\n\nFrom \"Andrea has ", "gold": "168"}
+{"task": "gsm8k", "ok": true, "secs": 28.0987, "pred": "To ensure there is enough potato salad for everyone, we need to calculate the total amount required based on the number of adults and children.\n\n1.  **Calculate the amount for adults:**\n    *   Each adult eats 10 lbs.\n    *   There are 20 adults.\n    *   Total for adults = $20 \\text{ adults} \\times 10 \\text{ lbs/adult} = 200 \\text{ lbs}$.\n\n2.  **Calculate the amount for children:**\n    *   Each child eats half as much as an adult.\n    *   Amount per child = $10 \\text{ lbs} / 2 = 5 \\text{ lbs}$.\n", "gold": "225"}
+{"task": "gsm8k", "ok": true, "secs": 27.6018, "pred": "To find the number of people in the church next door, we need to calculate the total number of cookies given away and then divide by the number of cookies each person received.\n\n1.  **Calculate the total number of cookies:**\n    There are 100 guests, and each brought 15 cookies.\n    Total cookies = $100 \\times 15 = 1,500$ cookies.\n\n2.  **Calculate the number of cookies given to the church:**\n    The bride gave 1/2 of the cookies to the church.\n    Cookies given to church = $1,500 / 2 = 750$ cook", "gold": "50"}
+{"task": "gsm8k", "ok": false, "secs": 28.8035, "pred": "To solve this problem, we need to determine the time it takes to peel and cook 90 shrimp based on the given rates.\n\n1.  **Peeling rate:** Emily can peel 6 shrimp per minute.\n2.  **Cooking rate:** Emily can saut\u00e9 30 shrimp in 10 minutes.\n    *   This means the cooking rate is $30 \\text{ shrimp} / 10 \\text{ minutes} = 3 \\text{ shrimp per minute}$.\n\nWe need to find the total time to process 90 shrimp. However, the problem doesn't specify how many shrimp need to be peeled versus cooked, nor does it ", "gold": "45"}
+{"task": "gsm8k", "ok": false, "secs": 1.5374, "pred": "12", "gold": "7"}
+{"task": "gsm8k", "ok": false, "secs": 29.6404, "pred": "We need to calculate the total calories burned, then determine the required water based on the ratio.\n\n1.  **Calculate calories burned during aerobics:**\n    *   Time: 2 hours\n    *   Rate: 500 calories/hour\n    *   Total calories = 2 hours * 500 cal/hour = 1000 calories.\n\n2.  **Calculate calories burned during running:**\n    *   Time: 1 hour\n    *   Rate: 600 calories/hour\n    *   Total calories = 1 hour * 600 cal/hour = 600 calories.\n\n3.  **Calculate total calories burned:**\n    *   Total calo", "gold": "800"}
+{"task": "gsm8k", "ok": true, "secs": 11.813, "pred": "The council has 33 people. Let the number of votes against be x. Then the number of votes in favor is 2x. The total number of votes is x + 2x = 3x. We know that 3x = 33, so x = 11. Therefore, the number of votes in favor is 2x = 2 * 11 = 22.\n\nAnswer: 22", "gold": "22"}
+{"task": "gsm8k", "ok": true, "secs": 15.7223, "pred": "To find the total cost, we first calculate the weekly cost:\n- 5 blouses \u00d7 $5.00 = $25.00\n- 2 pants \u00d7 $8.00 = $16.00\n- 1 skirt \u00d7 $6.00 = $6.00\nWeekly total = $25.00 + $16.00 + $6.00 = $47.00\n\nOver 5 weeks, the total cost is:\n$47.00 \u00d7 5 = $235.00\n\n$235.00", "gold": "235"}
+{"task": "gsm8k", "ok": true, "secs": 25.4444, "pred": "To determine how many weeks a 42 kg bag of rice will last, we first calculate the total rice consumption per week for the household.\n\nEach person consumes 0.2 kg of rice per meal. There are 5 members, and they eat rice at two times per day (lunch and dinner). Assuming one week has 7 days, the total number of meals per person per week is:\n2 meals/day \u00d7 7 days = 14 meals.\n\nTotal rice consumed per person per week:\n0.2 kg/meal \u00d7 14 meals = 2.8 kg.\n\nFor 5 members, the total weekly consumption is:\n5 m", "gold": "3"}
+{"task": "gsm8k", "ok": false, "secs": 34.0573, "pred": "To find the profit per hour, we need to calculate the total revenue generated in one hour and subtract the cost of supplies.\n\n1.  **Calculate the total number of cups available:**\n    Millie buys supplies to make 3 pitchers.\n    Each pitcher holds 12 cups.\n    Total cups = $3 \\text{ pitchers} \\times 12 \\text{ cups/pitcher} = 36 \\text{ cups}$.\n\n2.  **Calculate the revenue per hour:**\n    She sells an average of 4 cups per hour.\n    She sells each cup for $1.\n    Revenue per hour = $4 \\text{ cups/", "gold": "2"}
+{"task": "gsm8k", "ok": true, "secs": 25.5613, "pred": "To find the total quarts made in 48 hours, we first determine the rate of production for each ice cream type per hour.\n\nFor chocolate ice cream:\n- It makes 100 quarts in 2 hours.\n- Rate = 100 quarts / 2 hours = 50 quarts per hour.\n\nFor vanilla ice cream:\n- It makes 50 quarts in 4 hours.\n- Rate = 50 quarts / 4 hours = 12.5 quarts per hour.\n\nNext, we calculate the total production over 48 hours for each type:\n- Chocolate: 50 quarts/hour \u00d7 48 hours = 2,400 quarts.\n- Vanilla: 12.5 quarts/hour \u00d7 48 h", "gold": "3000"}
+{"task": "gsm8k", "ok": true, "secs": 23.6379, "pred": "To find the total number of tons of fertiliser that reached the farmers, we need to determine how many trucks successfully delivered their load.\n\n1.  **Total trucks dispatched:** 20 trucks.\n2.  **Tons per truck:** 20 tons.\n3.  **Number of failed trucks:** A quarter of the number of lorries dispatched.\n    *   Calculation: $20 \\div 4 = 5$ trucks had mechanical failures.\n4.  **Number of successful trucks:** Total trucks - Failed trucks.\n    *   Calculation: $20 - 5 = 15$ trucks successfully delive", "gold": "300"}
+{"task": "gsm8k", "ok": true, "secs": 22.0608, "pred": "To find the number of dozens of eggs Chester needs, we first calculate the total number of eggs consumed over the 60 days.\n\n1.  **First 30 days:** Chester eats 3 eggs a day.\n    Total eggs = 30 days * 3 eggs/day = 90 eggs.\n2.  **Next 30 days:** Chester eats 5 eggs a day.\n    Total eggs = 30 days * 5 eggs/day = 150 eggs.\n3.  **Total eggs for 60 days:** 90 + 150 = 240 eggs.\n\nNext, we convert the total number of eggs into dozens. There are 12 eggs in one dozen.\nNumber of dozens = Total eggs / 12\nNu", "gold": "20"}
+{"task": "gsm8k", "ok": true, "secs": 19.3284, "pred": "We need to compute Lloyd's earnings over two weeks. He earns $10 per hour. In the first week, he tutored 5 hours, so earnings = 5 * 10 = $50. In the second week, he tutored 8 hours, so earnings = 8 * 10 = $80. Total earnings for the first two weeks = $50 + $80 = $130. The answer should be the total amount.\n\nThe output should be the answer only.\n\nSo the answer is 130.\n\nBut let's double-check: 5 hours * $10 = $50. 8 hours * $10 = $80. Sum = $130. Yes.\n\nThus, the answer is 130.\n</think>\n\n130", "gold": "130"}
+{"task": "gsm8k", "ok": true, "secs": 23.7461, "pred": "To determine the number of boxes needed, we first calculate the total number of smores required.\n- There are 9 kids, each wanting 2 smores: $9 \\times 2 = 18$ smores.\n- There are 6 adults, each eating 1 smore: $6 \\times 1 = 6$ smores.\n- Total smores needed: $18 + 6 = 24$ smores.\n\nNext, we calculate how many smores one box provides.\n- Each sleeve makes 8 smores.\n- There are 3 sleeves per box: $8 \\times 3 = 24$ smores per box.\n\nFinally, we determine how many boxes are needed to provide 24 smores.\n-", "gold": "1"}
+{"task": "gsm8k", "ok": true, "secs": 29.1282, "pred": "To find Rose's profit, we need to calculate her total cost and her total revenue, then subtract the cost from the revenue.\n\n1.  **Calculate the total cost:**\n    Rose bought 5 dozens of eggs.\n    The price is $2.40 per dozen.\n    Total Cost = $5 \\times $2.40 = $12.00.\n\n2.  **Calculate the total number of eggs:**\n    5 dozens = $5 \\times 12$ eggs/dozen = 60 eggs.\n\n3.  **Calculate the total revenue:**\n    She sells the eggs for $1 per 3 eggs.\n    First, determine how many groups of 3 eggs she has:", "gold": "8"}
+{"task": "gsm8k", "ok": true, "secs": 23.3413, "pred": "To find the total number of tennis shoes sold, we need to calculate the sales for each day and then adjust for the returns.\n\n1.  **Friday:** The store sold 14 pairs.\n    *   Sales: 14\n2.  **Saturday:** They sold double the number of shoes from Friday.\n    *   Sales: $14 \\times 2 = 28$\n3.  **Sunday:** They sold one-half the amount of Saturday, but 6 people returned their pairs.\n    *   Amount before returns: $\\frac{28}{2} = 14$\n    *   Returns: 6\n    *   Net sales: $14 - 6 = 8$\n\nNow, sum the net ", "gold": "50"}
+{"task": "gsm8k", "ok": true, "secs": 23.6373, "pred": "To find the number of 30-minute episodes, we first calculate the total hours watched on other days and subtract from the total.\n\n- Monday: 1 hour\n- Tuesday: 1 hour\n- Thursday: 1 hour (1-hour episode) + 0.5 hours (30-minute show) = 1.5 hours\n- Friday: 2 hours (two 1-hour episodes)\n\nTotal hours from these days: 1 + 1 + 1.5 + 2 = 5.5 hours.\n\nTotal hours watched overall: 7 hours.\n\nRemaining hours for Wednesday: 7 - 5.5 = 1.5 hours.\n\nSince each 30-minute episode is 0.5 hours, the number of 30-minute ", "gold": "3"}
+{"task": "gsm8k", "ok": true, "secs": 26.0921, "pred": "The books cost $1 each.\n\nLet's verify:\n- Initial budget: $16\n- Spent so far: $4\n- Remaining budget: $2\n- Total spent so far: $4 + $2 = $6\n- Remaining money: $16 - $6 = $10\n- She bought 2 books for the same amount, so each book cost $10 / 2 = $5.\n\nWait, let me recalculate:\n- Total budget: $16\n- Spent: $4\n- Left: $2\n- Total spent + left = $4 + $2 = $6\n- But total budget is $16, so something's off. Let me re-read.\n\nActually: $16 budget - $4 spent = $12 remaining. But she has $2 left, so she must ha", "gold": "5"}
+{"task": "gsm8k", "ok": true, "secs": 27.0502, "pred": "To find the average cost per pair of shoes, we need to determine the total number of pairs James buys in a year and divide the total amount spent by that number.\n\n1.  **Calculate the total number of pairs bought in a year:**\n    *   James buys 2 pairs of shoes per month.\n    *   There are 12 months in a year.\n    *   Total pairs = $2 \\text{ pairs/month} \\times 12 \\text{ months} = 24 \\text{ pairs}$.\n\n2.  **Calculate the average cost per pair:**\n    *   Total amount spent = $2640.\n    *   Total pa", "gold": "110"}
+{"task": "gsm8k", "ok": false, "secs": 32.8215, "pred": "To find the total amount of money Elise earned in the second year, we need to determine how many books she sold in the second year and multiply that by the price per book.\n\n1.  **Analyze the given information:**\n    *   Total books in collection: 250.\n    *   Price per book: $20.\n    *   Current year sales: 45 books.\n    *   Unsold books currently: 50.\n    *   Relationship between years: She sold twice as many books in the first year as she has sold in the current year.\n\n2.  **Calculate the numb", "gold": "1300"}
+{"task": "gsm8k", "ok": false, "secs": 1.6892, "pred": "Nick has 13 candies.", "gold": "16"}
+{"task": "gsm8k", "ok": true, "secs": 1.547, "pred": "Jeff gets $80.", "gold": "80"}
+{"task": "gsm8k", "ok": false, "secs": 1.3396, "pred": "15 kg", "gold": "45"}
+{"task": "gsm8k", "ok": true, "secs": 14.9934, "pred": "We need to calculate the total cost of 6 erasers and 8 pencils given the prices: eraser = $2, pencil = $3.\n\nFirst, calculate the cost of 6 erasers:\n6 erasers * $2/eraser = 6 * 2 = $12.\n\nNext, calculate the cost of 8 pencils:\n8 pencils * $3/pencil = 8 * 3 = $24.\n\nThen, add the two costs together:\n$12 + $24 = $36.\n\nSo the total cost is $36.\n\nOutput: $36", "gold": "36"}
+{"task": "gsm8k", "ok": false, "secs": 32.9711, "pred": "To solve this problem, we need to determine how many candy bars George bought based on the information provided about his spending and remaining money.\n\n1.  **Identify the costs:**\n    *   Chips: 40 cents each.\n    *   Candy bars: 75 cents each.\n\n2.  **Identify the total amount spent and remaining:**\n    *   Total money: $5.00 (which is 500 cents).\n    *   Money left: 1% of his money.\n    *   Calculation for money left: $5.00 * 1% = $0.05 (5 cents).\n    *   Total amount spent = Total money - Mon", "gold": "5"}
+{"task": "gsm8k", "ok": true, "secs": 33.8126, "pred": "To find the total number of hours needed to reach the goal, we first determine the amount raised per hour.\n\nThe goal is to raise $6300.\nAfter 3 hours, they have raised $2100.\n\nThe amount raised in the first 3 hours is $2100.\nThe total amount needed is $6300.\nThe remaining amount to be raised is $6300 - $2100 = $4200.\n\nAssuming an equal amount is raised in every hour, we need to find out how many hours it takes to raise the remaining $4200.\n\nLet's calculate the amount raised per hour:\nThe amount ", "gold": "9"}
+{"task": "gsm8k", "ok": true, "secs": 7.1846, "pred": "The original cost of 2 shirts is 2 \u00d7 $30 = $60. With a 40% discount, the discount amount is 40% of $60 = $24. So, the amount paid is $60 - $24 = $36.", "gold": "36"}
+{"task": "gsm8k", "ok": true, "secs": 25.361, "pred": "To find the average number of branches climbed per day, we first need to determine the total number of branches Felix climbed during the week, and then divide that by the number of days in a week.\n\n1.  **Calculate the total number of branches climbed:**\n    *   Total earnings = $105\n    *   Cost per branch = $0.25\n    *   Total branches = Total earnings / Cost per branch\n    *   Total branches = $105 / $0.25 = 420 branches\n\n2.  **Calculate the average branches per day:**\n    *   Total branches =", "gold": "60"}
+{"task": "gsm8k", "ok": true, "secs": 30.1877, "pred": "To find the total points scored, we need to calculate the points scored in each 20-minute interval and then sum them.\n\n1.  **First 20 minutes:**\n    Mike scores 4 points.\n    Points = 4.\n\n2.  **Second 20 minutes:**\n    He scores 25% more points than the points scored in the first 20 minutes.\n    First, calculate 25% of the points from the first interval:\n    $25\\% \\text{ of } 4 = 0.25 \\times 4 = 1$.\n    Next, add this amount to the original points to find the total for this interval:\n    $4 + 1 ", "gold": "9"}
+{"task": "gsm8k", "ok": true, "secs": 12.3443, "pred": "The problem states that Ellen pays $11 total for her daily goods. She eats two carrots, a salad ($6), and a yogurt (half the salad's price, so $3). The cost of the salad and yogurt is $6 + $3 = $9. Subtracting this from the total $11 leaves $2 for the two carrots. Therefore, each carrot costs $1.\n\n1", "gold": "1"}
+{"task": "gsm8k", "ok": true, "secs": 18.4583, "pred": "Let D be the number of players on the defense.\n- Offense players = 2 * D\n- Special teams players = D / 2\n- Total players = D (defense) + 2D (offense) + D/2 (special teams) = 105\n\nSo:\nD + 2D + D/2 = 105\n3D + D/2 = 105\nMultiply both sides by 2:\n6D + D = 210\n7D = 210\nD = 30\n\nThe number of players on the defense is 30.\n\n30", "gold": "30"}
+{"task": "gsm8k", "ok": true, "secs": 36.0863, "pred": "To find the profit, we first need to determine the final value of the house and then subtract the initial cost.\n\n1.  **Initial Cost:** $80,000\n2.  **Repairs:** $50,000\n3.  **Increased Value:** The repairs increased the value by 150%.\n    *   The original value (cost) is $80,000.\n    *   A 150% increase means the new value is the original value plus 150% of the original value.\n    *   Calculation: $80,000 + (1.5 \\times 80,000) = $80,000 + $120,000 = $200,000.\n    *   Alternatively, a 150% increas", "gold": "70000"}
+{"task": "gsm8k", "ok": true, "secs": 15.9155, "pred": "We calculate the total earnings from each type of crop:\n\n- Yams: 6 yams \u00d7 $1.5 each = $9.00\n- Sweet potatoes: 10 sweet potatoes \u00d7 $2 each = $20.00\n- Carrots: 4 carrots \u00d7 $1.25 each = $5.00\n\nAdding these amounts together: $9.00 + $20.00 + $5.00 = $34.00.\n\nThe total earnings are $34.00.", "gold": "34"}
+{"task": "gsm8k", "ok": false, "secs": 34.8043, "pred": "To solve this problem, let's define the variables for the ages of the individuals.\n\nLet $x$ be the age of one of the twins.\nSince there is one set of twins, there are two twins, so their combined age is $2x$.\n\nLet $y$ be the age of one triplet.\nSince there is one set of triplets, there are three triplets, so their combined age is $3y$.\n\nThe problem provides the following information:\n1. One twin is 7 years older than one triplet.\n   This gives us the equation: $x = y + 7$.\n2. Their combined ages", "gold": "13"}
+{"task": "gsm8k", "ok": true, "secs": 10.2292, "pred": "To find the total cost, we first need to determine how many 50 kg bags are in 850 kg.\n850 kg \u00f7 50 kg/bag = 17 bags.\nNext, we multiply the number of bags by the cost per bag.\n17 bags \u00d7 $18/bag = $306.\nThe total cost is $306.", "gold": "306"}
+{"task": "gsm8k", "ok": true, "secs": 27.0716, "pred": "We need to compute total crates sold and compare to target.\n\nGiven:\n- Target: 120 crates.\n- Weekdays: Monday, Tuesday, Wednesday, Thursday, Friday.\n- Sam was closed on Monday and Friday. So he only sold on Tuesday, Wednesday, Thursday, and the weekend (Saturday and Sunday).\n- Weekend sales: 20 crates.\n- Tuesday: 15 crates.\n- Wednesday: 12 crates.\n- Thursday: 18 crates.\n\nSum of known sales:\n- Tuesday: 15\n- Wednesday: 12\n- Thursday: 18\n- Weekend: 20\n\nTotal = 15 + 12 + 18 + 20 = 65.\n\nTarget = 120.\n", "gold": "55"}
+{"task": "gsm8k", "ok": true, "secs": 73.5894, "pred": "To find the number of meatballs in the remaining sub sandwiches, we need to determine how many sandwiches were left and then multiply by the number of meatballs per sandwich.\n\n1.  **Find the initial number of sandwiches ordered by Sidney:**\n    Sidney ordered \"3 less than ten\" meatball sub sandwiches.\n    $10 - 3 = 7$ sandwiches.\n\n2.  **Account for the sandwiches Mark ate:**\n    Mark ate 4 of Sidney's sandwiches.\n    Remaining sandwiches = $7 - 4 = 3$ sandwiches.\n\n3.  **Account for the sandwiche", "gold": "24"}
+{"task": "gsm8k", "ok": true, "secs": 49.0658, "pred": "We earn 10 bottle caps/day \u00d7 $0.25/cap = $2.50 per day. Over 30 days: $2.50 \u00d7 30 = $75.00.", "gold": "75"}
+{"task": "gsm8k", "ok": false, "secs": 346.1252, "pred": "To find the total number of balloons, let's break down the distribution step by step:\n\n1.  **Maria and her friends:**\n    *   Maria invited 4 friends, so there are 5 people in this group (Maria + 4 friends).\n    *   At the start, each person received 2 balloons.\n    *   Total balloons given initially: $5 \\text{ people} \\times 2 \\text{ balloons/person} = 10 \\text{ balloons}$.\n\n2.  **The mom's contribution:**\n    *   The mom gave each person (Maria and the 4 friends) 3 more balloons.\n    *   Total", "gold": "24"}

@@ -1,0 +1,86 @@
+name: arm64-battery
+
+# Reproducible ARM64 experiment: MiniCPM5-2B baseline vs. WEFT on the
+# genuine-external reasoning battery, entirely on free GitHub-hosted ARM64
+# runners (4 vCPU, 16 GB RAM, no GPU).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  battery:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Toolchain (cmake for llama.cpp)
+        run: pip install cmake ninja
+
+      - name: Cache llama.cpp build and model
+        uses: actions/cache@v4
+        with:
+          path: |
+            work/deps/llama.cpp/build
+            work/models
+          key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
+
+      - name: Fetch baseline model + benchmark datasets
+        run: bash scripts/fetch_baseline.sh
+
+      - name: Build llama.cpp (CPU, ARM)
+        run: |
+          cd work/deps/llama.cpp
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DGGML_NATIVE=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_SERVER=ON
+          cmake --build build -j 4
+
+      - name: Start MiniCPM5-2B server
+        run: |
+          export LD_LIBRARY_PATH=$PWD/work/deps/llama.cpp/build/bin
+          nohup work/deps/llama.cpp/build/bin/llama-server \
+            -m work/models/MiniCPM5-2B-Q4_K_M.gguf \
+            --host 0.0.0.0 --port 8090 -t 4 -c 4096 \
+            > baselogs_server.log 2>&1 &
+          sleep 25
+          curl -s http://127.0.0.1:8090/health | head -3
+
+      - name: Baseline battery (MiniCPM5-2B, direct mode)
+        run: |
+          mkdir -p baselogs
+          python3 eval/run_battery.py --backend llama \
+            --out baselogs/llm_direct.json
+
+      - name: Baseline battery (MiniCPM5-2B, deep-thinking subset)
+        run: |
+          python3 eval/run_battery.py --backend llama --thinking \
+            --max-items 15 \
+            --tasks word_sorting,multistep_arithmetic_two,web_of_lies,gsm8k \
+            --out baselogs/llm_think.json
+
+      - name: Train + evaluate WEFT (weightless machine)
+        run: |
+          python3 eval/run_battery.py --backend weft \
+            --out baselogs/weft.json
+
+      - name: Speed/memory profile (llama-bench)
+        run: |
+          export LD_LIBRARY_PATH=$PWD/work/deps/llama.cpp/build/bin
+          work/deps/llama.cpp/build/bin/llama-bench \
+            -m work/models/MiniCPM5-2B-Q4_K_M.gguf -t 4 \
+            -p 512 -n 64 -r 2 | tee baselogs/llama_bench.txt
+
+      - name: Upload raw logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: battery-logs
+          path: |
+            baselogs/
+            baselogs_server.log

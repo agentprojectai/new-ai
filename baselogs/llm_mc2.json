@@ -1,0 +1,31 @@
+{
+ "backend": "llama",
+ "thinking": false,
+ "peak_rss_kb": 25832,
+ "results": [
+  {
+   "task": "mmlu_redux",
+   "type": "mc",
+   "n": 240,
+   "correct": 140,
+   "acc": 0.5833,
+   "total_secs": 633.74,
+   "secs_per_item": 2.641,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "gsm8k",
+   "type": "gen",
+   "n": 100,
+   "correct": 64,
+   "acc": 0.64,
+   "total_secs": 2515.62,
+   "secs_per_item": 25.156,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  }
+ ]
+}

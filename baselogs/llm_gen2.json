@@ -1,0 +1,31 @@
+{
+ "backend": "llama",
+ "thinking": false,
+ "peak_rss_kb": 26008,
+ "results": [
+  {
+   "task": "simple_text_editing",
+   "type": "gen",
+   "n": 42,
+   "correct": 0,
+   "acc": 0.0,
+   "total_secs": 306.23,
+   "secs_per_item": 7.291,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  },
+  {
+   "task": "repeat_copy_logic",
+   "type": "gen",
+   "n": 27,
+   "correct": 2,
+   "acc": 0.0741,
+   "total_secs": 106.12,
+   "secs_per_item": 3.93,
+   "backend": "llama",
+   "train_secs": 0,
+   "model_bytes": 1561318368
+  }
+ ]
+}

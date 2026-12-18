@@ -1,0 +1,7 @@
+# large downloaded/generated artifacts live outside git
+work/
+*.gguf
+*.tar.gz
+__pycache__/
+*.pyc
+.venv/
