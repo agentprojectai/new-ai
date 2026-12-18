@@ -8,6 +8,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p work/deps work/models work/corpus
 
+retry() {
+  local n=0
+  until "$@"; do
+    n=$((n+1))
+    [ $n -ge 4 ] && return 1
+    echo "retry $n: $*" >&2
+    sleep $((5 * n))
+  done
+}
+
 echo "== 1. MiniCPM5-2B Q4_K_M GGUF (split mirror, sha256-verified) =="
 if [ ! -f work/models/MiniCPM5-2B-Q4_K_M.gguf ]; then
   git clone --filter=blob:none --no-checkout --depth 1 \
@@ -24,7 +34,7 @@ fi
 
 echo "== 2. MMLU-Redux =="
 if [ ! -d work/deps/mmlu_redux ]; then
-  curl -sL -o work/deps/mmlu_redux.tar.gz \
+  retry curl -sLf -o work/deps/mmlu_redux.tar.gz \
     https://codeload.github.com/aryopg/mmlu-redux/tar.gz/refs/heads/main
   tar xzf work/deps/mmlu_redux.tar.gz -C work/deps
   mv work/deps/mmlu-redux-main work/deps/mmlu_redux
@@ -32,7 +42,7 @@ fi
 
 echo "== 3. BIG-Bench-Hard =="
 if [ ! -d work/deps/bbh ]; then
-  curl -sL -o work/deps/bbh.tar.gz \
+  retry curl -sLf -o work/deps/bbh.tar.gz \
     https://codeload.github.com/suzgunmirac/BIG-Bench-Hard/tar.gz/refs/heads/main
   tar xzf work/deps/bbh.tar.gz -C work/deps
   mv work/deps/BIG-Bench-Hard-main work/deps/bbh
@@ -40,7 +50,7 @@ fi
 
 echo "== 4. GSM8K =="
 if [ ! -d work/deps/gsm8k ]; then
-  curl -sL -o work/deps/gsm8k.tar.gz \
+  retry curl -sLf -o work/deps/gsm8k.tar.gz \
     https://codeload.github.com/openai/grade-school-math/tar.gz/refs/heads/master
   tar xzf work/deps/gsm8k.tar.gz -C work/deps
   mv work/deps/grade-school-math-master work/deps/gsm8k
@@ -59,14 +69,14 @@ done
 
 echo "== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) =="
 if [ ! -f work/corpus/raw.txt ]; then
-  curl -sL -o work/deps/char-rnn.tar.gz \
+  retry curl -sLf -o work/deps/char-rnn.tar.gz \
     https://codeload.github.com/karpathy/char-rnn/tar.gz/refs/heads/master
   tar xzf work/deps/char-rnn.tar.gz -C work/deps
-  curl -sL -o work/deps/plato.tar.gz \
+  retry curl -sLf -o work/deps/plato.tar.gz \
     https://codeload.github.com/jeffysam6/Language-model-for-text-generation/tar.gz/refs/heads/master
   tar xzf work/deps/plato.tar.gz -C work/deps
   mv work/deps/Language-model-for-text-generation-master work/deps/plato
-  curl -sL -o work/deps/nlu1.tar.gz \
+  retry curl -sLf -o work/deps/nlu1.tar.gz \
     https://codeload.github.com/sobalgi/NLU1/tar.gz/refs/heads/master
   tar xzf work/deps/nlu1.tar.gz -C work/deps
   mv work/deps/NLU1-master work/deps/nlu1

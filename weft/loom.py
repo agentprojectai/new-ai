@@ -357,6 +357,23 @@ class Solution:
     default: Optional["Solution"] = None
 
 
+def _final_pair(st: State, last_out: str) -> str:
+    if st.out:
+        last_out = st.out
+    return last_out if last_out else (" ".join(st.units) if st.units else str(st.n))
+
+
+def _init_pair(inp: str):
+    return State(s=inp, const=""), ""
+
+
+def _step_pair(st: State, last_out: str, cand: Stage):
+    st2 = State(s=st.s, units=list(st.units), n=st.n, out=st.out, const=st.const)
+    op, p = cand
+    OPS[op](st2, p)
+    return st2, _final_pair(st2, last_out)
+
+
 def _beam_search(demos: List[Tuple[str, str]], pool: ConstPool,
                  depth: int = 6, beam: int = 128,
                  max_cands: int = 4000) -> Optional[Solution]:
@@ -365,23 +382,34 @@ def _beam_search(demos: List[Tuple[str, str]], pool: ConstPool,
     best: Optional[Solution] = None
     cands = candidates(pool)
 
-    # signature -> (cost, prog)
-    seen: Dict[Tuple, float] = {}
-    frontier: List[Tuple[float, List[Stage]]] = [(0.0, [])]
+    # incremental chart: per-demo (state, last_out) flows with each frontier
+    # program, so extending a program costs one op per demo, not the full
+    # pipeline re-run (this is the beam's dominant cost; see ITERATIONS I-13).
+    init_pairs = [_init_pair(i) for i, _ in demos]
+    frontier: List[Tuple[float, List[Stage], list]] = [(0.0, [], init_pairs)]
+
+    # adaptive budget: wide for tiny demo sets, tight when each signature
+    # evaluation is expensive (many/long demos).
+    total_bytes = sum(len(i) + len(t) for i, t in demos)
+    if total_bytes > 6000 or n > 10:
+        schedule = [280, 200, 120, 80, 64, 32]
+    else:
+        schedule = [800, 600, 400, 200, 100, 64]
 
     for d in range(depth):
-        nxt: Dict[Tuple, Tuple[float, List[Stage], int]] = {}
-        for cost, prog in frontier:
+        nxt: Dict[Tuple, Tuple[float, List[Stage], int, list]] = {}
+        for cost, prog, pairs in frontier:
             for cand in cands[:max_cands]:
                 nprog = prog + [cand]
-                sig = signature(nprog, demos, "")
+                npairs = [_step_pair(st, lo, cand) for st, lo in pairs]
+                sig = tuple(lo for st, lo in npairs)
                 hits = sum(1 for k, (_, tgt) in enumerate(demos)
                            if sig[k] == tgt)
                 ncost = cost + stage_cost(cand, pool)
                 key = (sig, hits)
                 prev = nxt.get(key)
                 if prev is None or ncost < prev[0]:
-                    nxt[key] = (ncost, nprog, hits)
+                    nxt[key] = (ncost, nprog, hits, npairs)
                 if best is None or hits > best.coverage or (
                         hits == best.coverage and ncost < best.cost):
                     best = Solution(prog=nprog, coverage=hits,
@@ -393,17 +421,15 @@ def _beam_search(demos: List[Tuple[str, str]], pool: ConstPool,
         # alone so cheap intermediate programs survive to grow deeper.
         ranked = sorted(nxt.values(), key=lambda cv: (-cv[2], cv[0]))
         ranked_cost = sorted(nxt.values(), key=lambda cv: cv[0])
-        # depth-decaying quota: wide early (so multi-stage programs can
-        # grow through zero-hit intermediates), tight late
-        quota = [800, 600, 400, 200, 100, 64][min(d, 5)]
+        quota = schedule[min(d, 5)]
         half = max(quota // 2, 8)
         keep = ranked[:half] + ranked_cost[:half]
         seen_keep = set()
         frontier = []
-        for c, p, h in keep:
+        for c, p, h, pr in keep:
             if id(p) not in seen_keep:
                 seen_keep.add(id(p))
-                frontier.append((c, p))
+                frontier.append((c, p, pr))
         frontier = frontier[:quota]
     return best
 
