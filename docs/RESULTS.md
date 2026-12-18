@@ -110,18 +110,22 @@ the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible fr
 
 | task | WEFT | MiniCPM5-2B | winner |
 |---|---|---|---|
-| word_sorting (n=245) | **100.0%** | 8.6% | WEFT |
-| web_of_lies (n=245) | **100.0%** | 53.9% | WEFT |
+| word_sorting (n=245) | **100.0%** | 7.8% | WEFT |
+| web_of_lies (n=245) | **100.0%** | 52.2% | WEFT |
 | multistep_arithmetic_two (n=245) | **100.0%** | 0.0% | WEFT |
-| dyck_languages (n=245) | **100.0%** | 0.0% | WEFT |
+| dyck_languages (n=245) | **100.0%** | — | WEFT |
 | tracking_3obj (n=245) | **100.0%** | 9.4% | WEFT |
-| repeat_copy_logic (n=27) | **81.5%** | 0.0% | WEFT |
+| repeat_copy_logic (n=27) | **81.5%** | 7.4% | WEFT |
 | simple_text_editing (n=42) | **97.6%** | 0.0% | WEFT |
 | logical_deduction_3obj (n=245) | **33.1%** | 29.8% | WEFT |
 | date_understanding (n=245) | 18.0% | 24.5% | LLM |
-| **reasoning macro** | **81.1%** | **16.7%** | **WEFT 4.9×** |
+| **reasoning macro** | **81.1%** | **16.4%** | **WEFT 5.0×** |
 | mmlu_redux (n=240) | 23.8% | 58.3% | LLM |
 | gsm8k (n=100) | 0.0% | 64.0% | LLM |
+
+ARM-verified (workflow run #18/#19 on ubuntu-24.04-arm, GitHub-hosted,
+4 vCPU): both systems ran on the same runner class; raw logs committed
+into this branch by CI (`baselogs/*`, `results.json`).
 
 Physical: WEFT 5.3 MB deployed model / ~615 MB peak RSS / sub-millisecond
 steady-state per item (battery totals incl. one-time induction: 0.07–6 s/item;
