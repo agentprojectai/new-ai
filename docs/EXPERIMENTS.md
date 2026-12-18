@@ -96,3 +96,12 @@ All raw per-item logs land in `baselogs/`:
   repeat forms; all general mechanisms, no task-specific code; protocol
   unchanged → `baselogs/weft_v4.json(.items.jsonl)` (promoted to
   `weft.json`), `results.json` (macro 81.1% vs 16.7%)
+* **E-9** ARM64 CI root-cause (runs #15-#17): fetch step failed at ~60 s on
+  every re-dispatch. Cause: `scripts/build_corpus.py` (merged from an earlier
+  session) hardcoded `/home/user/new-ai/...` paths — on GitHub runners it
+  tried `mkdir /home/user` → PermissionError; masked as "transient" until a
+  `bash -x` log was committed back to the branch by an `if: failure()` step.
+  Fixes: repo-root-relative paths in build_corpus.py / eval/datasets.py /
+  eval/run_battery.py; explicit llama.cpp clone in fetch_baseline.sh (the
+  workflow previously only worked via a warm actions-cache); cache key
+  decoupled from script hash. Run #18+ passes fetch/build/server.
