@@ -1,0 +1,107 @@
++ set -euo pipefail
+++ dirname scripts/fetch_baseline.sh
++ cd scripts/..
++ mkdir -p work/deps work/models work/corpus
++ echo '== 0. llama.cpp (source for the ARM CPU build) =='
+== 0. llama.cpp (source for the ARM CPU build) ==
++ '[' '!' -d work/deps/llama.cpp/.git ']'
++ rm -rf work/deps/llama.cpp
++ for attempt in 1 2 3
++ git clone --depth 1 https://github.com/ggml-org/llama.cpp.git work/deps/llama.cpp
+Cloning into 'work/deps/llama.cpp'...
++ break
++ '[' -d work/deps/llama.cpp/.git ']'
++ echo '== 1. MiniCPM5-2B Q4_K_M GGUF (split mirror, sha256-verified) =='
+== 1. MiniCPM5-2B Q4_K_M GGUF (split mirror, sha256-verified) ==
++ '[' '!' -f work/models/MiniCPM5-2B-Q4_K_M.gguf ']'
++ rm -rf work/checkpay
++ git clone --filter=blob:none --no-checkout --depth 1 https://github.com/silviosalviati/checkpay.git work/checkpay
+Cloning into 'work/checkpay'...
++ cd work/checkpay
++ git sparse-checkout set llm-de-borda/partes/MiniCPM5-2B-Q4_K_M
++ git checkout
+Your branch is up to date with 'origin/main'.
++ cd ../..
++ cat work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-001 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-002 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-003 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-004 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-005 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-006 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-007 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-008 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-009 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-010 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-011 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-012 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-013 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-014 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-015 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-016 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-017 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-018 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-019 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-020 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-021 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-022 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-023 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-024 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-025 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-026 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-027 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-028 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-029 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-030 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-031 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-032 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-033 work/checkpay/llm-de-borda/partes/MiniCPM5-2B-Q4_K_M/MiniCPM5-2B-Q4_K_M.gguf.parte-034
++ echo 'ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd  work/models/MiniCPM5-2B-Q4_K_M.gguf'
++ sha256sum -c -
+work/models/MiniCPM5-2B-Q4_K_M.gguf: OK
++ echo '== 2. MMLU-Redux =='
+== 2. MMLU-Redux ==
++ '[' '!' -d work/deps/mmlu_redux ']'
++ fetch https://codeload.github.com/aryopg/mmlu-redux/tar.gz/refs/heads/main work/deps/mmlu_redux.tar.gz
++ local url=https://codeload.github.com/aryopg/mmlu-redux/tar.gz/refs/heads/main out=work/deps/mmlu_redux.tar.gz attempt
++ for attempt in 1 2 3 4 5
++ curl -sfL --connect-timeout 30 --max-time 900 -o work/deps/mmlu_redux.tar.gz https://codeload.github.com/aryopg/mmlu-redux/tar.gz/refs/heads/main
++ return 0
++ tar xzf work/deps/mmlu_redux.tar.gz -C work/deps
++ mv work/deps/mmlu-redux-main work/deps/mmlu_redux
++ echo '== 3. BIG-Bench-Hard =='
+== 3. BIG-Bench-Hard ==
++ '[' '!' -d work/deps/bbh ']'
++ fetch https://codeload.github.com/suzgunmirac/BIG-Bench-Hard/tar.gz/refs/heads/main work/deps/bbh.tar.gz
++ local url=https://codeload.github.com/suzgunmirac/BIG-Bench-Hard/tar.gz/refs/heads/main out=work/deps/bbh.tar.gz attempt
++ for attempt in 1 2 3 4 5
++ curl -sfL --connect-timeout 30 --max-time 900 -o work/deps/bbh.tar.gz https://codeload.github.com/suzgunmirac/BIG-Bench-Hard/tar.gz/refs/heads/main
++ return 0
++ tar xzf work/deps/bbh.tar.gz -C work/deps
++ mv work/deps/BIG-Bench-Hard-main work/deps/bbh
++ echo '== 4. GSM8K =='
+== 4. GSM8K ==
++ '[' '!' -d work/deps/gsm8k ']'
++ fetch https://codeload.github.com/openai/grade-school-math/tar.gz/refs/heads/master work/deps/gsm8k.tar.gz
++ local url=https://codeload.github.com/openai/grade-school-math/tar.gz/refs/heads/master out=work/deps/gsm8k.tar.gz attempt
++ for attempt in 1 2 3 4 5
++ curl -sfL --connect-timeout 30 --max-time 900 -o work/deps/gsm8k.tar.gz https://codeload.github.com/openai/grade-school-math/tar.gz/refs/heads/master
++ return 0
++ tar xzf work/deps/gsm8k.tar.gz -C work/deps
++ mv work/deps/grade-school-math-master work/deps/gsm8k
++ echo '== 5. BIG-bench tasks (sparse blob:none clone - no API rate limits) =='
+== 5. BIG-bench tasks (sparse blob:none clone - no API rate limits) ==
++ '[' '!' -f work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/task.json ']'
++ rm -rf work/bigbench-clone
++ cloned=0
++ for attempt in 1 2 3
++ git clone --filter=blob:none --no-checkout --depth 1 https://github.com/google/BIG-bench.git work/bigbench-clone
+Cloning into 'work/bigbench-clone'...
++ cloned=1
++ break
++ '[' 1 = 0 ']'
++ cd work/bigbench-clone
++ git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing bigbench/benchmark_tasks/repeat_copy_logic
++ git checkout
+Your branch is up to date with 'origin/main'.
++ mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
++ cp -r work/bigbench-clone/bigbench/benchmark_tasks/simple_text_editing work/bigbench-clone/bigbench/benchmark_tasks/repeat_copy_logic work/deps/bigbench/bigbench/benchmark_tasks/
++ echo '== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) =='
+== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) ==
++ '[' '!' -f work/corpus/raw.txt ']'
++ fetch https://codeload.github.com/karpathy/char-rnn/tar.gz/refs/heads/master work/deps/char-rnn.tar.gz
++ local url=https://codeload.github.com/karpathy/char-rnn/tar.gz/refs/heads/master out=work/deps/char-rnn.tar.gz attempt
++ for attempt in 1 2 3 4 5
++ curl -sfL --connect-timeout 30 --max-time 900 -o work/deps/char-rnn.tar.gz https://codeload.github.com/karpathy/char-rnn/tar.gz/refs/heads/master
++ return 0
++ tar xzf work/deps/char-rnn.tar.gz -C work/deps
++ fetch https://codeload.github.com/jeffysam6/Language-model-for-text-generation/tar.gz/refs/heads/master work/deps/plato.tar.gz
++ local url=https://codeload.github.com/jeffysam6/Language-model-for-text-generation/tar.gz/refs/heads/master out=work/deps/plato.tar.gz attempt
++ for attempt in 1 2 3 4 5
++ curl -sfL --connect-timeout 30 --max-time 900 -o work/deps/plato.tar.gz https://codeload.github.com/jeffysam6/Language-model-for-text-generation/tar.gz/refs/heads/master
++ return 0
++ tar xzf work/deps/plato.tar.gz -C work/deps
++ mv work/deps/Language-model-for-text-generation-master work/deps/plato
++ fetch https://codeload.github.com/sobalgi/NLU1/tar.gz/refs/heads/master work/deps/nlu1.tar.gz
++ local url=https://codeload.github.com/sobalgi/NLU1/tar.gz/refs/heads/master out=work/deps/nlu1.tar.gz attempt
++ for attempt in 1 2 3 4 5
++ curl -sfL --connect-timeout 30 --max-time 900 -o work/deps/nlu1.tar.gz https://codeload.github.com/sobalgi/NLU1/tar.gz/refs/heads/master
++ return 0
++ tar xzf work/deps/nlu1.tar.gz -C work/deps
++ mv work/deps/NLU1-master work/deps/nlu1
++ python3 scripts/build_corpus.py
+Traceback (most recent call last):
+  File "/home/runner/work/new-ai/new-ai/scripts/build_corpus.py", line 11, in <module>
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 225, in makedirs
+PermissionError: [Errno 13] Permission denied: '/home/user'
