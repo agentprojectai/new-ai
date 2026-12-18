@@ -7,15 +7,17 @@ item is included — test data never enters training.
 import glob
 import os
 
-OUT = "/home/user/new-ai/work/corpus/raw.txt"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "work", "deps")
+OUT = os.path.join(ROOT, "work", "corpus", "raw.txt")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 files = [
-    "/home/user/new-ai/work/deps/char-rnn-master/data/tinyshakespeare/input.txt",
-    "/home/user/new-ai/work/deps/plato/republic.txt",
+    os.path.join(D, "char-rnn-master/data/tinyshakespeare/input.txt"),
+    os.path.join(D, "plato/republic.txt"),
 ]
-files += sorted(glob.glob("/home/user/new-ai/work/deps/nlu1/brown/*"))
-files += sorted(glob.glob("/home/user/new-ai/work/deps/nlu1/gutenberg/*.txt"))
+files += sorted(glob.glob(os.path.join(D, "nlu1/brown/*")))
+files += sorted(glob.glob(os.path.join(D, "nlu1/gutenberg/*.txt")))
 
 n = 0
 with open(OUT, "w", encoding="utf-8") as out:
@@ -32,4 +34,8 @@ with open(OUT, "w", encoding="utf-8") as out:
             continue
         out.write(t + "\n\n")
         n += 1
-print(f"corpus files={n} bytes={os.path.getsize(OUT)}")
+size = os.path.getsize(OUT)
+print(f"corpus files={n} bytes={size}")
+if n < 4 or size < 1_000_000:
+    print("FATAL: corpus build found too few source files", file=os.sys.stderr)
+    raise SystemExit(1)

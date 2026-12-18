@@ -161,8 +161,10 @@ def main():
         backend = LlamaBackend(enable_thinking=args.thinking,
                                max_tokens_mc=128,
                                max_tokens_gen=1024 if args.thinking else 256)
-        train_secs, model_bytes = 0, os.path.getsize(
-            "/home/user/new-ai/work/models/MiniCPM5-2B-Q4_K_M.gguf")
+        _gguf = os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "work", "models",
+            "MiniCPM5-2B-Q4_K_M.gguf")
+        train_secs, model_bytes = 0, os.path.getsize(_gguf)
 
     want = None if args.tasks == "all" else set(args.tasks.split(","))
     results = []

@@ -21,7 +21,8 @@ import os
 import random
 import re
 
-DEPS = os.environ.get("WEFT_DEPS", "/home/user/new-ai/work/deps")
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEPS = os.environ.get("WEFT_DEPS", os.path.join(_ROOT, "work", "deps"))
 
 
 
