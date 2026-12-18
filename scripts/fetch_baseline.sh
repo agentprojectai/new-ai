@@ -50,16 +50,20 @@ if [ ! -d work/deps/gsm8k ]; then
 fi
 
 
-echo "== 5. BIG-bench tasks (task.json via contents API) =="
-mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
-for t in simple_text_editing repeat_copy_logic; do
-  d=work/deps/bigbench/bigbench/benchmark_tasks/$t
-  if [ ! -f "$d/task.json" ]; then
-    mkdir -p "$d"
-    curl -s "https://api.github.com/repos/google/BIG-bench/contents/benchmark_tasks/$t/task.json" \
-      | python3 -c "import json,sys,base64; d=json.load(sys.stdin); open('$d/task.json','wb').write(base64.b64decode(d['content']))"
-  fi
-done
+echo "== 5. BIG-bench tasks (sparse git clone; api.github.com is quota-limited on shared runner IPs) =="
+if [ ! -f work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/task.json ]; then
+  retry git clone --filter=blob:none --no-checkout --depth 1 \
+    https://github.com/google/BIG-bench.git work/deps/bigbench_src
+  cd work/deps/bigbench_src
+  git sparse-checkout init --cone
+  git sparse-checkout set benchmark_tasks/simple_text_editing benchmark_tasks/repeat_copy_logic
+  git checkout
+  cd ../..
+  mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
+  cp -r work/deps/bigbench_src/benchmark_tasks/simple_text_editing \
+        work/deps/bigbench_src/benchmark_tasks/repeat_copy_logic \
+        work/deps/bigbench/bigbench/benchmark_tasks/
+fi
 
 echo "== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) =="
 if [ ! -f work/corpus/raw.txt ]; then
