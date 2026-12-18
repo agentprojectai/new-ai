@@ -78,6 +78,27 @@ def int_value(u: str) -> int:
     return int(m.group()) if m else 0
 
 
+_SKEL_TOKEN = re.compile(r"'[^']*'|(?<![\w.])-?\d+(?![\w.])")
+
+
+def skeleton_of(target: str):
+    """Generalise a demo target into (template, slot sources): quoted strings
+    become {q1},{q2}... in appearance order; standalone numbers become
+    {n1}... Nothing task-specific: pure string-shape abstraction, so the
+    Loom can learn *structured output composition* (ITERATIONS I-13)."""
+    srcs: List[str] = []
+
+    def _r(m):
+        t = m.group(0)
+        if t.startswith("'"):
+            srcs.append("q%d" % (sum(1 for s in srcs if s[0] == "q") + 1))
+        else:
+            srcs.append("n%d" % (sum(1 for s in srcs if s[0] == "n") + 1))
+        return "{%s}" % srcs[-1]
+
+    return _SKEL_TOKEN.sub(_r, target), srcs
+
+
 # --------------------------------------------------------------------------
 # Primitive operations (the ISA). Each is generic; none is task-shaped.
 # --------------------------------------------------------------------------
@@ -183,6 +204,28 @@ def _op_out_const_if_units(st, p):
     u0 = st.units[0].lower() if st.units else ""
     st.out = a if k in u0 else b
 
+def _op_out_slots(st, p):
+    """Structured output composition: fill a template's slots from generic
+    extractions over the raw input — qN = N-th quoted string, nN = N-th
+    number, obs = the observation region (I-13)."""
+    skel = p[0]
+    quoted = quoted_of(st.s)
+    nums = numbers_of(st.s)
+    obs_region = st.s.split("OBS:", 1)[1].strip() if "OBS:" in st.s else ""
+    obs_val = obs_region.split("|")[0].strip()[:80] if obs_region else ""
+    out = skel
+    for src in p[1:]:
+        if src[0] == "q":
+            i = int(src[1:]) - 1
+            v = "'%s'" % quoted[i] if i < len(quoted) else "''"
+        elif src[0] == "n":
+            i = int(src[1:]) - 1
+            v = nums[i] if i < len(nums) else "0"
+        else:
+            v = "'%s'" % obs_val if obs_val else "''"
+        out = out.replace("{%s}" % src, v)
+    st.out = out
+
 OPS: Dict[str, Callable] = {
     "words": _op_words, "chars": _op_chars, "sentences": _op_sentences,
     "numbers": _op_numbers, "lines": _op_lines,
@@ -199,6 +242,7 @@ OPS: Dict[str, Callable] = {
     "repjoin": _op_repjoin,
     "out_join": _op_out_join, "out_int": _op_out_int, "out_if": _op_out_if,
     "out_const_if_units": _op_out_const_if_units,
+    "out_slots": _op_out_slots,
 }
 
 
@@ -207,7 +251,8 @@ OPS: Dict[str, Callable] = {
 # --------------------------------------------------------------------------
 
 _ENUM_PARAMS = {"lex", "ci", "len", "intv", "has", "digit", "alpha",
-                "leneq", "lenge", "eq", "odd", "even"}
+                "leneq", "lenge", "eq", "odd", "even",
+                "q1", "q2", "q3", "n1", "n2", "obs"}
 
 
 def stage_cost(stage: Stage, pool: "ConstPool") -> float:
@@ -261,6 +306,15 @@ class ConstPool:
         self.target_strs = sorted(strs.keys())[:16] + ["Yes", "No"]
         self.seps = [" ", "", "\n", ", ", ", ", "-"]
         self.small_ints = [0, 1, 2, 3, 4, 5, 6, 7, -1]
+        # output skeletons abstracted from demo targets (I-13)
+        self.skeletons: List[Tuple[str, Tuple[str, ...]]] = []
+        seen_sk = set()
+        for _, tgt in demos:
+            sk, srcs = skeleton_of(tgt)
+            if sk not in seen_sk and len(sk) < 120:
+                seen_sk.add(sk)
+                self.skeletons.append((sk, tuple(srcs)))
+        self.skeletons = self.skeletons[:16]
 
     def cost(self, x: str) -> float:
         import math
@@ -339,6 +393,14 @@ def candidates(pool: ConstPool, st: Optional[State] = None) -> List[Stage]:
             for b in pool.target_strs[:4]:
                 if a != b:
                     cands.append(("out_const_if_units", (t, a, b)))
+    # structured output composition over harvested skeletons (I-13)
+    for sk, srcs in pool.skeletons:
+        cands.append(("out_slots", (sk,) + srcs))
+        if len(srcs) == 1:
+            cands.append(("out_slots", (sk, "obs")))
+        n_srcs = tuple("n%d" % (i + 1) for i in range(len(srcs)))
+        if n_srcs != srcs:
+            cands.append(("out_slots", (sk,) + n_srcs))
     return cands
 
 
@@ -355,6 +417,8 @@ class Solution:
     predicate: Optional[str] = None
     branch: Optional["Solution"] = None
     default: Optional["Solution"] = None
+    routes: Optional[List[Tuple[str, "Solution"]]] = None
+    _route_specs: Optional[dict] = None
 
 
 def _final_pair(st: State, last_out: str) -> str:
@@ -492,7 +556,8 @@ def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solu
                                           "sum_len", "parse_at")]
     intmods = [("mod2", ()), ("addmod2", (1,))]
     outs = [c for c in cands if c[0] in ("out_if", "out_const_if_units",
-                                          "out_join", "out_int", "repjoin")]
+                                          "out_join", "out_int", "repjoin",
+                                          "out_slots")]
 
     def evaluate(prog):
         nonlocal best
@@ -539,6 +604,103 @@ def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solu
     return best
 
 
+def _flat(demos: List[Tuple[str, str]], pool: ConstPool,
+          depth: int, beam: int) -> Optional[Solution]:
+    sol = _beam_search(demos, pool, depth=depth, beam=beam)
+    sol2 = _enum_phased(demos, pool)
+    if sol2 is not None and (sol is None or (sol2.coverage, -sol2.cost) >
+                             (sol.coverage, -sol.cost)):
+        sol = sol2
+    return _refine(demos, pool, sol)
+
+
+def _greedy_route(demos: List[Tuple[str, str]], pool: ConstPool,
+                  depth: int, beam: int) -> Optional[Solution]:
+    """Greedy multi-branch routing: a general decision list over generic
+    contains-token predicates, each branch a flat induced program, plus a
+    default. Handles heterogeneous instruction->output mappings (e.g. many
+    verb classes) that no single predicate can separate (I-13)."""
+    if not demos:
+        return None
+    # one flat induction per candidate keyword subset (the only costly part)
+    branches = []  # (keyword, Solution, subset, purity)
+    subset_cache = {}
+    for w in pool.tokens[:24]:
+        sub = [(i, t) for i, t in demos if w in i.lower()]
+        if len(sub) < 2:
+            continue
+        # purity: a routing keyword is good if its subset is target-homogeneous
+        sk_counts: Dict[str, int] = {}
+        for _, t in sub:
+            sk, _ = skeleton_of(t)
+            sk_counts[sk] = sk_counts.get(sk, 0) + 1
+        purity = max(sk_counts.values()) / len(sub)
+        if purity < 0.5:
+            continue
+        branch_meta = (purity, len(w), w)
+        key = frozenset(id(d) for d in sub)
+        s = subset_cache.get(key)
+        if s is None:
+            s = _flat(sub, pool, depth=min(depth, 4), beam=beam)
+            subset_cache[key] = s
+        if s is not None and s.coverage > 0:
+            branches.append((w, s, sub, (purity, len(w))))
+    if not branches:
+        return None
+    # greedy routing with best-match dispatch: at run time an input goes to
+    # the matching branch with highest (purity, keyword length) — specific,
+    # clean keywords beat generic ones ("list" beats "the").
+    remaining = list(demos)
+    routes: List[Tuple[str, Solution]] = []
+    total_cov = 0
+    used = set()
+    while remaining and len(routes) < 10:
+        best = None
+        for w, s, sub, spec in branches:
+            if w in used:
+                continue
+            routed = [(i, t) for i, t in remaining if w in i.lower()]
+            if not routed:
+                continue
+            hits = sum(1 for i, t in routed if run_solution(s, i) == t)
+            score = (spec, hits)   # clean, specific keywords first
+            if hits > 0 and (best is None or score > best[0]):
+                best = (score, w, s)
+        if best is None:
+            break
+        _, w, s = best
+        used.add(w)
+        routes.append((w, s))
+        # best-match dispatch simulation over remaining
+        route_specs = {ww: sp for ww, ss, sub2, sp in branches
+                       if ww in {r[0] for r in routes}}
+        still = []
+        for i, t in remaining:
+            cands_w = [ww for ww, _, _, _ in branches
+                       if ww in {r[0] for r in routes} and ww in i.lower()]
+            if cands_w:
+                ww = max(cands_w, key=lambda x: route_specs[x])
+                sub_s = dict((b[0], b[1]) for b in branches)[ww]
+                if run_solution(sub_s, i) == t:
+                    total_cov += 1
+                # routed demos leave the residual either way (first/best match)
+            else:
+                still.append((i, t))
+        remaining = still
+    default = _flat(remaining, pool, depth=min(depth, 4), beam=beam) \
+        if remaining else None
+    if default is not None:
+        total_cov += default.coverage
+    cost = (sum(s.cost for _, s in routes) + 4.0 * len(routes) +
+            (default.cost if default else 0))
+    return Solution(prog=[], coverage=total_cov, cost=cost,
+                    routes=routes,
+                    default=default if default is not None else
+                    Solution(prog=[], coverage=0, cost=8.0),
+                    _route_specs={w: sp for w, s, sub, sp in branches
+                                  if w in {r[0] for r in routes}})
+
+
 def induce(demos: List[Tuple[str, str]], depth: int = 6,
            beam: int = 128, cost_fn=None) -> Optional[Solution]:
     """
@@ -546,47 +708,60 @@ def induce(demos: List[Tuple[str, str]], depth: int = 6,
     Returns a Solution whose `prog` runs on the raw input string.
     """
     pool = ConstPool(demos, cost_fn=cost_fn)
-    sol = _beam_search(demos, pool, depth=depth, beam=beam)
-    sol2 = _enum_phased(demos, pool)
-    if sol2 is not None and (sol is None or (sol2.coverage, -sol2.cost) >
-                             (sol.coverage, -sol.cost)):
-        sol = sol2
-    sol = _refine(demos, pool, sol)
-    if sol is not None and sol.coverage == len(demos):
-        return sol
-
-    # depth-1 decision list over generic contains-token predicates:
-    # IF predicate holds in input -> branch program, else default program.
+    sol = _flat(demos, pool, depth=depth, beam=beam)
     best_dl = sol
-    for w in pool.tokens[:12]:
-        left = [(i, t) for i, t in demos if w in i.lower()]
-        right = [(i, t) for i, t in demos if w not in i.lower()]
-        if not left or not right:
-            continue
-        sL = _beam_search(left, pool, depth=depth, beam=beam)
-        sR = _beam_search(right, pool, depth=depth, beam=beam)
-        if sL is None or sR is None:
-            continue
-        cov = sL.coverage + sR.coverage
-        cost = sL.cost + sR.cost + 8.0   # two programs + predicate: real premium
-        dl = Solution(prog=[], coverage=cov, cost=cost, is_decision_list=True,
-                      predicate=w, branch=sL, default=sR)
-        if best_dl is None or cov > best_dl.coverage or (
-                cov == best_dl.coverage and cost < best_dl.cost):
-            best_dl = dl
+    if sol is not None and sol.coverage == len(demos):
+        best_dl = sol
+    else:
+        # depth-1 decision list over generic contains-token predicates:
+        for w in pool.tokens[:12]:
+            left = [(i, t) for i, t in demos if w in i.lower()]
+            right = [(i, t) for i, t in demos if w not in i.lower()]
+            if not left or not right:
+                continue
+            sL = _flat(left, pool, depth=depth, beam=beam)
+            sR = _flat(right, pool, depth=depth, beam=beam)
+            if sL is None or sR is None:
+                continue
+            cov = sL.coverage + sR.coverage
+            cost = sL.cost + sR.cost + 8.0   # two programs + predicate: real premium
+            dl = Solution(prog=[], coverage=cov, cost=cost, is_decision_list=True,
+                          predicate=w, branch=sL, default=sR)
+            if best_dl is None or (cov, -cost) > (best_dl.coverage, -best_dl.cost):
+                best_dl = dl
+    # greedy multi-branch routing for heterogeneous mappings
+    route_sol = _greedy_route(demos, pool, depth=depth, beam=beam)
+    if route_sol is not None and (best_dl is None or
+            (route_sol.coverage, -route_sol.cost) >
+            (best_dl.coverage, -best_dl.cost)):
+        best_dl = route_sol
     return best_dl
 
 
 def run_solution(sol: Solution, inp: str) -> str:
+    if sol is None:
+        return ""
+    if sol.routes:
+        low = inp.lower()
+        specs = getattr(sol, "_route_specs", None) or {}
+        cands = [(specs.get(w, (0, 0)), w, sub) for w, sub in sol.routes
+                 if w in low]
+        if cands:
+            _, _, sub = max(cands, key=lambda x: x[0])
+            return run_solution(sub, inp)
+        return run_solution(sol.default, inp)
     if sol.is_decision_list:
         which = sol.branch if sol.predicate in inp.lower() else sol.default
-        return run_program(inp, which.prog)
+        return run_solution(which, inp)
     return run_program(inp, sol.prog)
 
 
 def describe(sol: Solution) -> str:
     if sol is None:
         return "<no program found>"
+    if sol.routes:
+        parts = " | ".join(f"if '{w}' -> [{describe(s)}]" for w, s in sol.routes)
+        return f"ROUTE: {parts} | else [{describe(sol.default)}]"
     if sol.is_decision_list:
         return (f"IF contains('{sol.predicate}') THEN [{describe(sol.branch)}] "
                 f"ELSE [{describe(sol.default)}]")

@@ -94,31 +94,36 @@ def run_multi_turn(args):
     scored = scored[: args.max_scenarios]
 
     # demos as sequential single-call steps for WEFT (the loop emits one call
-    # per act) and as text for the LLM
+    # per act) and as text for the LLM. Demo observations are REAL execution
+    # results of the gold calls, so demo and run-time inputs share format.
+    CONT = "(continue: next call)"
     demo_pairs = []
     demo_text_parts = []
     for e in demo_scen:
         docs = env.func_docs(e["involved_classes"])
         docs_text = env.format_docs(docs)
         g = gold[e["id"]]
-        turns = []
-        obs = []
+        obs: list = []
         for ti, turn_msgs in enumerate(e["question"]):
             instr = turn_msgs[0]["content"]
             calls = g[ti] if ti < len(g) else []
             for j, call in enumerate(calls):
                 demo_pairs.append({
-                    "input": weft_prompt(
-                        instr if j == 0 else "(continue: next call)",
-                        obs),
+                    "input": weft_prompt(instr if j == 0 else CONT, obs),
                     "target": call})
-                obs = [str(call)]
+                robs, _ = env.execute_calls([call], e, "demo_gold")
+                obs = (obs + [str(r) for r in robs])[-3:]
             if calls:
+                demo_pairs.append({"input": weft_prompt(CONT, obs),
+                                   "target": "DONE"})
                 demo_text_parts.append(
                     f"USER: {instr}\nASSISTANT: " + "\n".join(calls))
-            turns.append((instr, calls, []))
+            else:
+                demo_pairs.append({"input": weft_prompt(instr, obs),
+                                   "target": "DONE"})
+        turns_demo_reset = None
     # cap demo volume: the Loom's search cost grows with demo count
-    demos_weft = demo_pairs[:12]
+    demos_weft = demo_pairs[:24]
     demos_weft = demo_pairs
     demos_llm = ("EXAMPLES:\n" + "\n".join(demo_text_parts)) if demo_text_parts else ""
 
@@ -146,7 +151,7 @@ def run_multi_turn(args):
             for sub in range(args.max_substeps):
                 if args.backend == "weft":
                     wprompt = weft_prompt(
-                        instr if sub == 0 else "(continue: more calls or DONE)",
+                        instr if sub == 0 else "(continue: next call)",
                         obs_tail)
                     text = agent.act(wprompt, f"bfcl_{args.category}",
                                      demos_weft)
@@ -163,7 +168,7 @@ def run_multi_turn(args):
                         break
                 results_obs, _ = env.execute_calls(calls, e, agent.name)
                 substeps.append(calls)
-                obs_tail = results_obs
+                obs_tail = (obs_tail + [str(r) for r in results_obs])[-3:]
                 turns_hist.append((instr if sub == 0 else "(continue)",
                                    calls, results_obs))
             decoded.append(substeps)
