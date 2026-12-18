@@ -203,6 +203,32 @@ space (ITERATIONS I-13):
 **B6 — Cross-turn value flow.** Agentic tasks whose arguments come from
 earlier tool results (post_tweet(content=<file contents read two steps
 ago>)) exceed surface-sequence extraction: the machine must bind a value
-observed at step k and reuse it at step k+j. Current observation-region
-slots cover adjacent flow only. Library learning (wake-sleep reuse of
-induced fragments) is the planned evolution.
+observed at step k and reuse it at step k+j. I-14 added the missing
+primitive — *value-source attribution*: each output value is traced to
+its demonstration origin (a quoted span of the instruction `{qk}`, an
+observation segment `{obsk}`, an instruction number `{nk}`, or a literal
+constant), and the induced template declares where each hole's filler
+comes from. "Working memory" in the WEFT sense is exactly this: a
+discriminative route key plus a generic extraction — a structure built
+by search from tokens.
+
+**B7 — Sequence-valued outputs and library learning.** Two further
+domain-agnostic lifts were forced by real agentic load (BFCL multi-turn):
+1. *Turn-level sequences.* One act emits the whole call sequence for a
+   turn (newline-joined); skeletons therefore range over **sequences**,
+   and slot sharing falls out of the value-attribution map: two holes
+   filled by the same demonstration value become the *same* slot
+   (`mkdir(dir_name={q2})\nmv(source={q1}, destination={q2})` — one
+   folder name referenced twice). Classic compositionality: a finite set
+   of value symbols written at several syntactic positions, with no tool
+   semantics anywhere in the machine.
+2. *Library learning.* When no single program or small route fits the
+   demo set (real agentic loads show ~20 distinct call shapes), the Loom
+   groups demonstrations by output skeleton, induces one fragment per
+   group under the full search budget on the small subset (wake-sleep
+   reuse at a granularity unreachable by flat search), and routes at run
+   time by **idf-weighted discriminative input keywords** (weight =
+   log-inverse document frequency; dispatch = highest weight-sum; the
+   greedy route's branch ranking uses the same purity x idf criterion).
+   "Skills" without any skill schema: pure shape clustering + token
+   statistics.
