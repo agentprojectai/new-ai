@@ -55,15 +55,15 @@ if [ ! -f work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/task.j
   retry git clone --filter=blob:none --no-checkout --depth 1 \
     https://github.com/google/BIG-bench.git work/deps/bigbench_src
   cd work/deps/bigbench_src
-  git sparse-checkout init --cone
-  git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing \
-    bigbench/benchmark_tasks/repeat_copy_logic
-  git checkout
+  mkdir -p ../bigbench/bigbench/benchmark_tasks/simple_text_editing \
+           ../bigbench/bigbench/benchmark_tasks/repeat_copy_logic
+  # extract exactly the needed blobs (worktree-independent, version-proof)
+  retry git show HEAD:bigbench/benchmark_tasks/simple_text_editing/task.json \
+    > ../bigbench/bigbench/benchmark_tasks/simple_text_editing/task.json
+  retry git show HEAD:bigbench/benchmark_tasks/repeat_copy_logic/task.json \
+    > ../bigbench/bigbench/benchmark_tasks/repeat_copy_logic/task.json
   cd ../..
-  mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
-  cp -r work/deps/bigbench_src/bigbench/benchmark_tasks/simple_text_editing \
-        work/deps/bigbench_src/bigbench/benchmark_tasks/repeat_copy_logic \
-        work/deps/bigbench/bigbench/benchmark_tasks/
+  ls -la work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/
 fi
 
 echo "== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) =="
