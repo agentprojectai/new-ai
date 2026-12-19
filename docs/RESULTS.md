@@ -123,9 +123,9 @@ the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible fr
 | mmlu_redux (n=240) | 23.8% | 58.3% | LLM |
 | gsm8k (n=100) | 0.0% | 64.0% | LLM |
 
-ARM-verified (workflow run #18/#19 on ubuntu-24.04-arm, GitHub-hosted,
-4 vCPU): both systems ran on the same runner class; raw logs committed
-into this branch by CI (`baselogs/*`, `results.json`).
+ARM-verified (workflow runs #18/#19/#20 on ubuntu-24.04-arm, GitHub-hosted,
+4 vCPU; #20 = I-15 numbers): both systems ran on the same runner class; raw
+logs committed into this branch by CI (`baselogs/*`, `results.json`).
 
 Physical: WEFT 5.3 MB deployed model / ~615 MB peak RSS / sub-millisecond
 steady-state per item (battery totals incl. one-time induction: 0.07–6 s/item;

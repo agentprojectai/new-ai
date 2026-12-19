@@ -252,6 +252,9 @@ logical_deduction **245/245 (100%)** (was 33.1%; LLM 29.8%; ~80 µs/item),
 date_understanding **228/245 (93.1%)** (was 18.0%; LLM 24.5%) — WEFT now
 wins every one of the nine reasoning tasks. **Reasoning macro
 96.9% vs LLM 16.4% (5.9×).**
+ARM-verified end-to-end (workflow run #20, ubuntu-24.04-arm): CI rebuilds
+the corpus (24,046,985 B, identical bytes), re-trains (35.4 s), re-runs both
+routes and re-scores every task, then commits raw logs into the branch.
 
 **Honest boundary.** 20 of 250 date items sit in BBH label-noise families
 (the golds contradict arithmetic or BBH's own published reasoning: "5-year
