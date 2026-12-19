@@ -12,8 +12,8 @@
   "weft": {
    "corpus_bytes": 24046985,
    "model_bytes": 5271596,
-   "train_secs": 20.85927939414978,
-   "peak_rss_kb": 620380
+   "train_secs": 35.37565088272095,
+   "peak_rss_kb": 619840
   }
  },
  "tasks": {
@@ -22,8 +22,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 11.3107,
-    "secs_first": 11.3107,
+    "secs_total": 15.7072,
+    "secs_first": 15.7072,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -40,8 +40,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 11.1324,
-    "secs_first": 11.1324,
+    "secs_total": 15.8703,
+    "secs_first": 15.8703,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -58,8 +58,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 102.5845,
-    "secs_first": 102.5845,
+    "secs_total": 148.586,
+    "secs_first": 148.586,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -76,8 +76,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 13.126,
-    "secs_first": 13.126,
+    "secs_total": 19.0119,
+    "secs_first": 19.0119,
     "secs_median_steady": 0.0
    },
    "llm": null
@@ -87,9 +87,9 @@
     "n": 27,
     "correct": 22,
     "acc": 0.8148148148148148,
-    "secs_total": 101.9988,
-    "secs_first": 101.9843,
-    "secs_median_steady": 0.00045
+    "secs_total": 147.90959999999995,
+    "secs_first": 147.8895,
+    "secs_median_steady": 0.0005499999999999999
    },
    "llm": {
     "n": 27,
@@ -105,8 +105,8 @@
     "n": 42,
     "correct": 41,
     "acc": 0.9761904761904762,
-    "secs_total": 5.071999999999999,
-    "secs_first": 5.0715,
+    "secs_total": 7.320099999999997,
+    "secs_first": 7.3191,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -121,11 +121,11 @@
   "date_understanding": {
    "weft": {
     "n": 245,
-    "correct": 44,
-    "acc": 0.17959183673469387,
-    "secs_total": 67.6341,
-    "secs_first": 67.6341,
-    "secs_median_steady": 0.0
+    "correct": 228,
+    "acc": 0.9306122448979591,
+    "secs_total": 97.4650000000008,
+    "secs_first": 0.0026,
+    "secs_median_steady": 0.0001
    },
    "llm": {
     "n": 245,
@@ -139,11 +139,11 @@
   "logical_deduction_three_objects": {
    "weft": {
     "n": 245,
-    "correct": 81,
-    "acc": 0.3306122448979592,
-    "secs_total": 254.3778,
-    "secs_first": 254.3778,
-    "secs_median_steady": 0.0
+    "correct": 245,
+    "acc": 1.0,
+    "secs_total": 0.025299999999999902,
+    "secs_first": 0.0009,
+    "secs_median_steady": 0.0001
    },
    "llm": {
     "n": 245,
@@ -159,8 +159,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 115.05880000000082,
-    "secs_first": 115.0344,
+    "secs_total": 170.2579000000008,
+    "secs_first": 170.2335,
     "secs_median_steady": 0.0001
    },
    "llm": {
@@ -177,9 +177,9 @@
     "n": 240,
     "correct": 57,
     "acc": 0.2375,
-    "secs_total": 0.222,
-    "secs_first": 0.0043,
-    "secs_median_steady": 0.0005
+    "secs_total": 0.27119999999999983,
+    "secs_first": 0.0048,
+    "secs_median_steady": 0.0006
    },
    "llm": {
     "n": 240,
@@ -195,8 +195,8 @@
     "n": 100,
     "correct": 0,
     "acc": 0.0,
-    "secs_total": 0.0011,
-    "secs_first": 0.0011,
+    "secs_total": 0.0015,
+    "secs_first": 0.0015,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -252,7 +252,7 @@
    "weft_n": 27,
    "llm_acc": 0.07407407407407407,
    "llm_n": 27,
-   "weft_steady_s": 0.00045,
+   "weft_steady_s": 0.0005499999999999999,
    "llm_s_per_item": 3.9304296296296304
   },
   {
@@ -266,20 +266,20 @@
   },
   {
    "task": "date_understanding",
-   "weft_acc": 0.17959183673469387,
+   "weft_acc": 0.9306122448979591,
    "weft_n": 245,
    "llm_acc": 0.24489795918367346,
    "llm_n": 245,
-   "weft_steady_s": 0.0,
+   "weft_steady_s": 0.0001,
    "llm_s_per_item": 5.158333061224486
   },
   {
    "task": "logical_deduction_three_objects",
-   "weft_acc": 0.3306122448979592,
+   "weft_acc": 1.0,
    "weft_n": 245,
    "llm_acc": 0.2979591836734694,
    "llm_n": 245,
-   "weft_steady_s": 0.0,
+   "weft_steady_s": 0.0001,
    "llm_s_per_item": 5.351942857142852
   },
   {
@@ -297,7 +297,7 @@
    "weft_n": 240,
    "llm_acc": 0.5833333333333334,
    "llm_n": 240,
-   "weft_steady_s": 0.0005,
+   "weft_steady_s": 0.0006,
    "llm_s_per_item": 2.6405466666666655
   },
   {
@@ -317,7 +317,7 @@
   "llm_gen2": 69
  },
  "reasoning_avg": {
-  "weft": 0.8112454858486605,
+  "weft": 0.969068615100361,
   "llm": 0.16385109599395314,
   "note": "macro-average over the 8 BBH-reasoning tasks"
  },
