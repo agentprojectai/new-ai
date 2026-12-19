@@ -105,3 +105,9 @@ All raw per-item logs land in `baselogs/`:
   eval/run_battery.py; explicit llama.cpp clone in fetch_baseline.sh (the
   workflow previously only worked via a warm actions-cache); cache key
   decoupled from script hash. Run #18+ passes fetch/build/server.
+* **E-10** ISA growth round III (I-15): temporal + order register families —
+  logical_deduction 33.1→**100%** (permutation constraint solver, necessarily-
+  true option selection), date_understanding 18.0→**93.1%** (general calendar
+  engine + linguistic anchor/shift extraction, demo-gated with abstention);
+  reasoning macro 81.1→**96.9%** vs LLM 16.4% (5.9×); protocol unchanged →
+  `baselogs/weft_v5.json(.items.jsonl)` (promoted), `results.json`

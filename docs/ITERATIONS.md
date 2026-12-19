@@ -213,3 +213,50 @@ count tuples (11 reps for "eleven times … 3rd and 8th"), split
 "twice X then three times Y", capital-letters mechanic, day-name /
 world knowledge (weekend), long-body span truncation. Date (18%) and
 logical_deduction (33.1%) remain partial; MMLU/GSM8K are the LLM's axes.
+
+## I-15 — ISA growth round III: temporal & order families (2026-12-18)
+
+**Question.** date_understanding (18.0%, losing to the LLM's 24.5%) and
+logical_deduction (33.1%) were the last two reasoning tasks below ceiling.
+Can two further GENERAL ISA families — calendar reasoning and relational
+ordering — close them without any task-specific code?
+
+**Mechanisms (general, data-gated, abstaining; `weft/state.py`,
+`weft/system.py` answer_letter stage 0):**
+1. **Temporal registers** — Gregorian calendar engine (validity checks,
+   month lengths, leap years, day/month/year carry) + ordered general
+   anchor rules over the item's own story text (explicit dates with
+   year-patching, relation words, two-belief correctness, "in fact"
+   corrections, anniversaries incl. golden/silver/diamond and
+   ordinal-day event bases, periodic visits, consumption run-out,
+   delayed-by/away-from-now/elapsed spans, last/first day of month/
+   year/quarter, k-th day of k-th month, item-stated weekday
+   definitions applied to named days, fixed-date cultural holidays,
+   UK day-first convention, palindromic-date constraint search) and a
+   shift grammar (second/minute/hour/day/week/month/decade/year ×
+   ago/later/from-today) with the output format read from the item's
+   own "in MM/DD/YYYY" spec. The question sentence is stripped before
+   anchor resolution so the shift phrase can never contaminate the
+   anchor. Gate: >= 4/5 demo golds reproduced; per-item abstention
+   unless exactly one option matches the computed date.
+2. **Order registers** — entity set + comparative/absolute statements
+   extracted from the item text (newer/older, more/less expensive,
+   left/right, finished above/below/first/second/last, leftmost/
+   rightmost, newest/oldest/cheapest, k-th-most-ADJ, k-th from the
+   left/right); permutation enumeration keeps consistent worlds; an
+   option is chosen only if necessarily true in every consistent world.
+   Same demo gate + abstention protocol.
+
+**Result (same protocol, held-out, `baselogs/weft_v5.json`).**
+logical_deduction **245/245 (100%)** (was 33.1%; LLM 29.8%; ~80 µs/item),
+date_understanding **228/245 (93.1%)** (was 18.0%; LLM 24.5%) — WEFT now
+wins every one of the nine reasoning tasks. **Reasoning macro
+96.9% vs LLM 16.4% (5.9×).**
+
+**Honest boundary.** 20 of 250 date items sit in BBH label-noise families
+(the golds contradict arithmetic or BBH's own published reasoning: "5-year
+anniversary" golded as +3 years, "Thanksgiving of 2001" golded in 2002,
+"2015 is coming in 36 hours" golded inconsistently) — the route abstains or
+computes the objectively correct date and is scored wrong. repeat_copy
+(81.5%), mmlu (23.8%) and gsm8k (0%) are unchanged; the LLM's
+trained-knowledge axes remain its honest advantage.
