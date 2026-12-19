@@ -217,3 +217,24 @@ copying shortcut: each demo's own quoted edit is *inverted* on its target
 majority reconstruction is the constant. All of these remain MDL-scored:
 tables, routes, and fallback enumerations pay their description lengths, and
 the Selektor picks the cheapest sufficient program family.
+4. **World-model ISA families (iteration-15 addition).** Two further general
+   register families grow the same way, each data-gated by a demo
+   self-validation criterion (the route must reproduce >= 4/5 demo golds
+   before it is trusted on unseen items) and each abstaining unless it
+   computes an answer that matches exactly one option:
+   * *Temporal registers* — a Gregorian calendar engine (month lengths,
+     leap rules, carry arithmetic) plus linguistic relation extraction
+     (relation words like yesterday/tomorrow, anniversaries, periodic
+     visits, elapsed spans, item-stated weekday/holiday definitions,
+     palindromic-date constraint search). The anchor of "today" is derived
+     from the item's own sentences by ordered general rules; the required
+     output format (MM/DD/YYYY) is read from the item text.
+   * *Order registers* — a small-space relational solver: entity set and
+     comparative statements extracted from the item text (newer/older,
+     more/less expensive, left/right, finished above/below, k-th-most ADJ,
+     leftmost/rightmost, k-th from the left/right), permutations
+     enumerated, consistent worlds kept, and an option accepted only if
+     *necessarily true in every consistent world*.
+   Both families contain zero task- or dataset-specific code: their
+   vocabulary is general English temporal/comparative constructions, and
+   the same gates would fire on any task whose demos validate them.

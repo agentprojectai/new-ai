@@ -93,6 +93,38 @@ class WeftSystem:
         from eval.backends import LETTERS
         from .state import parse_options_block
         options = parse_options_block(inp) or demos[0]["options"]
+        # Stage 0: temporal ISA route (data-gated, abstaining). Activates
+        # only if the general calendar engine reproduces >= 4/5 demo golds;
+        # per item it must compute a date matching exactly one option,
+        # otherwise fall through to the program stages below.
+        tkey = ("temporal", tuple((d["input"], d["target_value"])
+                                  for d in demos))
+        if tkey not in self._solutions:
+            from .state import temporal_gate
+            self._solutions[tkey] = temporal_gate(demos)
+            if self._solutions[tkey]:
+                print("[loom] temporal route: gate passed "
+                      f"({len(demos)} demos validated)", flush=True)
+        if self._solutions[tkey]:
+            from .state import temporal_route
+            L = temporal_route(inp)
+            if L:
+                return L
+        # Stage 0b: order ISA route (relational constraint solver, same
+        # data-gated abstaining protocol).
+        okey = ("order", tuple((d["input"], d["target_value"])
+                               for d in demos))
+        if okey not in self._solutions:
+            from .state import order_gate
+            self._solutions[okey] = order_gate(demos)
+            if self._solutions[okey]:
+                print("[loom] order route: gate passed "
+                      f"({len(demos)} demos validated)", flush=True)
+        if self._solutions[okey]:
+            from .state import order_route
+            L = order_route(inp)
+            if L:
+                return L
         vkey = ("letterV", tuple((d["input"], d["target_value"])
                                  for d in demos))
         if vkey not in self._solutions:

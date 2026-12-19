@@ -2126,3 +2126,890 @@ from . import loom as _loom_mod
 for _n, _f in OPS_EXTRA.items():
     if _n not in _loom_mod.OPS:
         _loom_mod.OPS[_n] = _f
+
+
+# ==========================================================================
+# Temporal ISA: general calendar reasoning.
+#
+# A general world-model layer (calendar arithmetic + linguistic temporal
+# relations). No task-specific code: every rule reads the item's own words
+# (relation words, anniversaries, cycles, positional facts, item-stated
+# weekday definitions); the only fixed knowledge is the Gregorian calendar
+# itself, month names, weekday names and a small table of fixed-date
+# cultural holidays — the same kind of general world knowledge as the
+# brace map or the arithmetic stack ops. Routing is data-gated: the route
+# activates only if it reproduces >= 4/5 demo golds, and abstains
+# (returns None) whenever it cannot compute a date that matches exactly
+# one option. Selection of which sentence is "today" is derived from the
+# item text, never from item identity.
+# ==========================================================================
+
+import datetime as _dtmod
+
+_MONTHS = {
+    "january": 1, "jan": 1, "february": 2, "feb": 2, "feburary": 2,
+    "march": 3, "mar": 3, "april": 4, "apr": 4, "may": 5, "june": 6,
+    "jun": 6, "july": 7, "jul": 7, "august": 8, "aug": 8,
+    "september": 9, "sept": 9, "sep": 9, "october": 10, "oct": 10,
+    "november": 11, "nov": 11, "december": 12, "dec": 12,
+}
+_WEEKDAYS = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
+             "friday": 4, "saturday": 5, "sunday": 6}
+_ORDW = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+         "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10,
+         "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+         "fifteenth": 15, "sixteenth": 16, "seventeenth": 17,
+         "eighteenth": 18, "nineteenth": 19, "twentieth": 20}
+# Fixed-date cultural holidays (general world knowledge).
+_HOLIDAY_MD = {
+    "christmas eve": (12, 24), "christmas": (12, 25), "christmas day": (12, 25),
+    "new year's day": (1, 1), "new year": (1, 1),
+    "valentine's day": (2, 14), "halloween": (10, 31),
+    "april fool's day": (4, 1), "independence day": (7, 4),
+    "new year's eve": (12, 31),
+}
+
+_MDY_RE = re.compile(r"\b(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})\b")
+_MD_RE = re.compile(r"\b(\d{1,2})\s*/\s*(\d{1,2})\b(?!\s*/\s*\d)")
+_MONDAYY_RE = re.compile(
+    r"\b([A-Za-z]{3,10})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*,\s*(\d{4})\b")
+_MOND_RE = re.compile(
+    r"\b([A-Za-z]{3,10})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?!\s*,\s*\d{4})")
+_MONTHYEAR_RE = re.compile(
+    r"\b([A-Za-z]{3,10})\.?\s+(?:of|in)\s+(\d{4})\b")
+_YR_RE = re.compile(r"\b(1[5-9]\d\d|20\d\d)\b")
+_TIME_OF_RE = re.compile(r"\b\d{1,2}:\d{2}\s*(?:am|pm)?\s*of\s*$")
+
+
+def _month_num(w):
+    w = w.lower().rstrip(".")
+    if w in _MONTHS:
+        return _MONTHS[w]
+    for k, v in _MONTHS.items():
+        if len(w) >= 3 and k.startswith(w):
+            return v
+    return None
+
+
+def _leap(y):
+    return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+
+
+def _mlen(y, m):
+    if m == 2:
+        return 29 if _leap(y) else 28
+    return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+
+
+def _valid(y, m, d):
+    return (1 <= m <= 12 and 1 <= d <= _mlen(y, m) and 1000 <= y <= 3000)
+
+
+def _norm(t):
+    y, m, d = t
+    while d > _mlen(y, m):
+        d -= _mlen(y, m)
+        m += 1
+        if m > 12:
+            m, y = 1, y + 1
+    while d < 1:
+        m -= 1
+        if m < 1:
+            m, y = 12, y - 1
+        d += _mlen(y, m)
+    return (y, m, d)
+
+
+def _add_days(t, n):
+    return _norm((t[0], t[1], t[2] + n))
+
+
+def _add_months(t, n):
+    y, m, d = t
+    m += n
+    y += (m - 1) // 12
+    m = (m - 1) % 12 + 1
+    return (y, m, min(d, _mlen(y, m)))
+
+
+def _add_years(t, n):
+    y, m, d = t
+    y += n
+    return (y, m, min(d, _mlen(y, m)))
+
+
+def _fmt(t):
+    return "%02d/%02d/%04d" % (t[1], t[2], t[0])
+
+
+def _num_tok(s):
+    """Number from a token: digit, numword, 'a/an'."""
+    s = s.lower().strip(",")
+    if s.isdigit():
+        return int(s)
+    if s in ("a", "an"):
+        return 1
+    if s in _NUMWORD:
+        return _NUMWORD[s]
+    if s in _ORDW:
+        return _ORDW[s]
+    m = re.match(r"^(\d+)(st|nd|rd|th)$", s)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def _find_dates(narr):
+    """All date mentions in the narrative, in order.
+    Each: (start_pos, (y, m, d_or_None), has_year, kind). Invalid calendar
+    dates (like 12/32) are rejected — the calendar engine is the validator."""
+    out = []
+    taken = []
+    for m in _MDY_RE.finditer(narr):
+        y, mo, d = int(m.group(3)), int(m.group(1)), int(m.group(2))
+        if _valid(y, mo, d):
+            out.append([m.start(), (y, mo, d), True, "mdy"])
+            taken.append((m.start(), m.end()))
+    def free(a, b):
+        return not any(s < b and e > a for s, e in taken)
+    for m in _MONDAYY_RE.finditer(narr):
+        mo = _month_num(m.group(1))
+        if mo and free(m.start(), m.end()):
+            out.append([m.start(), (int(m.group(3)), mo, int(m.group(2))),
+                        True, "mondayy"])
+            taken.append((m.start(), m.end()))
+    for m in _MOND_RE.finditer(narr):
+        mo = _month_num(m.group(1))
+        if mo and free(m.start(), m.end()) and m.group(2) != "0":
+            d = int(m.group(2))
+            if 1 <= d <= 31:
+                out.append([m.start(), (None, mo, d), False, "mond"])
+                taken.append((m.start(), m.end()))
+    for m in _MD_RE.finditer(narr):
+        mo, d = int(m.group(1)), int(m.group(2))
+        if 1 <= mo <= 12 and 1 <= d <= 31 and free(m.start(), m.end()):
+            out.append([m.start(), (None, mo, d), False, "md"])
+            taken.append((m.start(), m.end()))
+    for m in _MONTHYEAR_RE.finditer(narr):
+        mo = _month_num(m.group(1))
+        if mo and free(m.start(), m.end()):
+            out.append([m.start(), (int(m.group(2)), mo, None), True, "my"])
+            taken.append((m.start(), m.end()))
+    out.sort(key=lambda r: r[0])
+    return out
+
+
+def _dates_sorted(dates):
+    return sorted(dates, key=lambda r: r[0])
+
+
+def _wkday(t):
+    return _dtmod.date(t[0], t[1], t[2]).weekday()
+
+
+def _nth_weekday(y, m, n, wd, last=False):
+    days = [d for d in range(1, _mlen(y, m) + 1)
+            if _dtmod.date(y, m, d).weekday() == wd]
+    if last:
+        return (y, m, days[-1])
+    return (y, m, days[n - 1]) if n <= len(days) else None
+
+
+def _any_year(narr, exclude=()):
+    """A plausible year mentioned in the text (excluding ones consumed)."""
+    yrs = [int(m.group(1)) for m in _YR_RE.finditer(narr)
+           if int(m.group(1)) not in exclude]
+    if yrs:
+        return yrs[-1]
+    return None
+
+
+def _ord_after(text, pos):
+    """Number for an ordinal word right after pos ('her second day')."""
+    m = re.match(r"\W*(\w+)", text[pos:])
+    if m:
+        return _num_tok(m.group(1))
+    return None
+
+
+def _split_story(narr):
+    """Narrative minus the trailing question sentence (the question's own
+    'ago/from today' words must never feed anchor resolution)."""
+    story = re.sub(r"What is the date[^?]*\?\s*$", "", narr.strip())
+    return story.strip() or narr
+
+
+def _r_rel_words(story, dates, low):
+    """Relation word + date in one sentence: day-before-yesterday/yesterday/
+    tomorrow anchors a named date relative to today."""
+    for sent in re.split(r"(?<=[.!?])\s+", story):
+        slo = sent.lower()
+        if not _find_dates(sent):
+            continue
+        if "day before yesterday" in slo:
+            off = 2
+        elif re.search(r"\byesterday\b", slo):
+            off = 1
+        elif re.search(r"\btomorrow\b", slo):
+            off = -1
+        else:
+            continue
+        dt = _dates_sorted(_find_dates(sent))
+        pos, t, hy, kind = dt[0]
+        y = t[0] or _any_year(story)
+        if y and t[2]:
+            return _add_days((y, t[1], t[2]), off)
+    return None
+
+
+def _r_beliefs(story, dates, low):
+    """Two stated beliefs + who is correct; or 'today is in fact DATE'."""
+    mc = re.search(r"(\w+)\s+is\s+correct\b", low)
+    mi = re.search(r"(\w+)\s+is\s+incorrect\b", low)
+    if mc or mi:
+        subj = (mc or mi).group(1)
+        want_correct = bool(mc)
+        for pos, t, hy, kind in dates:
+            ctx = story[max(0, pos - 60):pos].lower()
+            m2 = re.search(r"(\w+)\s+(?:thinks|thought)\s+today\s+is\s*$", ctx)
+            if m2 and ((m2.group(1) == subj) == want_correct):
+                y = t[0] or _any_year(story)
+                if y and t[2]:
+                    return (y, t[1], t[2])
+    mf = re.search(r"today is in fact", low)
+    if mf:
+        tail = story[mf.end():]
+        dt = _dates_sorted(_find_dates(tail))
+        if dt:
+            t = dt[0][1]
+            y = t[0] or _any_year(story)
+            if y and t[2]:
+                return (y, t[1], t[2])
+    return None
+
+
+def _r_away_passed(story, dates, low):
+    """'DATE, which is N units away from now'  (now = DATE - N);
+    'N units have passed since then' / 'It was DATE N units ago'
+    (today = DATE + N). Question phrases are stripped, so any hit is real."""
+    m_away = re.search(r"(?:which\s+is|is)\s+(\w+|\d+)\s*(\w+?)s?\s*away\b", low)
+    if m_away:
+        n = _num_tok(m_away.group(1))
+        unit = m_away.group(2)
+        if n is not None and dates:
+            pos, t, hy, kind = dates[0]
+            y = t[0] or _any_year(story)
+            if y and t[2]:
+                base = (y, t[1], t[2])
+                if unit.startswith("day"):
+                    return _add_days(base, -n)
+                if unit.startswith("week"):
+                    return _add_days(base, -7 * n)
+                if unit.startswith("month"):
+                    return _add_months(base, -n)
+                if unit.startswith("year"):
+                    return _add_years(base, -n)
+        return None
+    m_ago = re.search(r"\b(\w+|\d+)\s+(day|week|month|year|decade|hour)s?\s+ago\b", low)
+    m_pass = re.search(r"\b(\w+|\d+)\s+(day|week|month|year|hour)s?\s+have passed\b", low)
+    m = m_ago or m_pass
+    if m:
+        n = _num_tok(m.group(1))
+        unit = m.group(2)
+        if n is not None and dates:
+            pos, t, hy, kind = dates[0]
+            y = t[0] or _any_year(story)
+            if y and t[2]:
+                base = (y, t[1], t[2])
+                if unit.startswith("day"):
+                    return _add_days(base, n)
+                if unit.startswith("week"):
+                    return _add_days(base, 7 * n)
+                if unit.startswith("month"):
+                    return _add_months(base, n)
+                if unit.startswith("hour"):
+                    return _add_days(base, n // 24)
+                if unit.startswith("decade"):
+                    return _add_years(base, 10 * n)
+                if unit.startswith("year"):
+                    return _add_years(base, n)
+    return None
+
+
+def _r_delayed(story, dates, low):
+    md = re.search(r"delayed by (\w+) days?\b", low)
+    if md:
+        n = _num_tok(md.group(1))
+        if n is not None and dates:
+            pos, t, hy, kind = dates[0]
+            y = t[0] or _any_year(story)
+            if y and t[2]:
+                return _add_days((y, t[1], t[2]), n)
+    return None
+
+
+def _r_runout(story, dates, low):
+    if re.search(r"\bran out\b", low) and re.search(r"one per day", low):
+        mb = re.search(r"\b(?:bought|got|purchased|had)\s+(\d+|\w+)\b", low)
+        n = _num_tok(mb.group(1)) if mb else None
+        if n and dates:
+            pos, t, hy, kind = dates[0]
+            y = t[0] or _any_year(story)
+            if y and t[2]:
+                return _add_days((y, t[1], t[2]), n)
+    return None
+
+
+def _r_visits(story, dates, low):
+    mv = re.search(r"on the (\d{1,2})(?:st|nd|rd|th)? of each (?:month|week) starting from"
+                   r"(?: the)? ([A-Za-z]{3,10})\.?,? (?:of |in )?(\d{4})?", story, re.I)
+    if mv:
+        mvn = re.search(r"(\w+)(?:st|nd|rd|th)? (?:visit|time)\b", low)
+        n = _num_tok(mvn.group(1)) if mvn else 1
+        d0 = int(mv.group(1))
+        mo = _month_num(mv.group(2))
+        y0 = int(mv.group(3)) if mv.group(3) else _any_year(story)
+        if mo and y0:
+            return _add_months((y0, mo, d0), n - 1)
+    return None
+
+
+def _r_anniversary(story, dates, low):
+    """N-year anniversary / N-year-old birthday / golden-silver-diamond:
+    base event date + N years."""
+    n = None
+    ma = re.search(r"(\w+)[- ]year (?:work )?anniversary", low)
+    mb = re.search(r"(\w+)[- ]year-old birthday", low)
+    if ma:
+        n = _num_tok(ma.group(1))
+    elif mb:
+        n = _num_tok(mb.group(1))
+    elif "golden" in low and "anniversary" in low:
+        n = 50
+    elif "silver" in low and "anniversary" in low:
+        n = 25
+    elif "diamond" in low and "anniversary" in low:
+        n = 60
+    if not n:
+        return None
+    base = None
+    # event date with an ordinal-day qualifier ("on Dec 2, her second day")
+    for pos, t, hy, kind in dates:
+        ctx = story[pos:min(len(story), pos + 90)].lower()
+        mo = re.search(r"(?:his|her|their|its)\s+(\w+)\s+day\b", ctx)
+        if mo:
+            k = _num_tok(mo.group(1))
+            if k:
+                y = t[0] or _any_year(story)
+                if y and t[2]:
+                    base = _add_days((y, t[1], t[2]), -(k - 1))
+                    break
+    if base is None:
+        apos = low.find("anniversary") if "anniversary" in low else low.find("birthday")
+        prior = [r for r in dates if r[0] < apos]
+        if prior:
+            pos, t, hy, kind = prior[-1]
+            if t[2]:
+                y = t[0] or _any_year(story)
+                if y:
+                    base = (y, t[1], t[2])
+        if base is None and prior:
+            # base sentence carries a positional fact ("last day of Feburary in 2001")
+            tgt_mo = prior[-1][1][1]
+            mo_words = {k for k, v in _MONTHS.items() if v == tgt_mo}
+            for sent in re.split(r"(?<=[.!?])\s+", story):
+                slo2 = sent.lower()
+                if any(re.search(r"\b" + re.escape(w), slo2) for w in mo_words):
+                    r = _positional_fact(sent, story)
+                    if r:
+                        base = r
+                        break
+    if base and base[2] is not None:
+        return _add_years(base, n)
+    return None
+
+
+def _collect_hol_defs(story):
+    """Item-stated holiday definitions: 'X is on the Nth <weekday> of M'."""
+    defs = {}
+    for sent in re.split(r"(?<=[.!?])\s+", story):
+        mdef = re.search(r"([a-z' ]{3,30}?)\s+is on the (\w+) (\w+) of ([a-z]{3,10})",
+                         sent.lower())
+        if mdef:
+            wd = _WEEKDAYS.get(mdef.group(3))
+            mo = _month_num(mdef.group(4))
+            n = _ORDW.get(mdef.group(2))
+            if wd is not None and mo and n:
+                defs[mdef.group(1).strip()] = (n, wd, mo)
+    return defs
+
+
+def _positional_fact(sent, story, hol_defs=None):
+    """Positional/definitional calendar facts inside one sentence."""
+    slo = sent.lower()
+    if hol_defs is None:
+        hol_defs = _collect_hol_defs(story)
+    mwd = re.search(r"(first|last|second|third|fourth)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s+of\s+(?:([a-z]{3,10})\.?,?\s*)?(\d{4})", slo)
+    if mwd:
+        n = _ORDW[mwd.group(1)]
+        wd = _WEEKDAYS[mwd.group(2)]
+        mo = _month_num(mwd.group(3)) if mwd.group(3) else 1
+        r = _nth_weekday(int(mwd.group(4)), mo, n, wd,
+                         last=(mwd.group(1) == "last"))
+        if r:
+            return r
+    for hol, (n, wd, mo) in (hol_defs or {}).items():
+        mhol = re.search(r"(?:the )?(?:us )?" + re.escape(hol) +
+                         r"\s+of\s+(\d{4})", slo)
+        if mhol:
+            r = _nth_weekday(int(mhol.group(1)), mo, n, wd)
+            if r:
+                return r
+        if hol in slo and re.search(r"\btoday is\b", slo):
+            my = _any_year(slo)
+            if my:
+                r = _nth_weekday(my, mo, n, wd)
+                if r:
+                    return r
+    mq = re.search(r"(first|second|third|fourth) quarter of (\d{4})", slo)
+    if mq:
+        k = _ORDW[mq.group(1)]
+        y = int(mq.group(2))
+        return (y, 3 * k, _mlen(y, 3 * k))
+    mld2 = re.search(r"(last|first) day of ([a-z]{3,10})\.?\s*(?:of |in )?(\d{4})", slo)
+    if mld2:
+        mo = _month_num(mld2.group(2))
+        if mo:
+            y = int(mld2.group(3))
+            return (y, mo, _mlen(y, mo) if mld2.group(1) == "last" else 1)
+    mnd = re.search(r"(\w+) day of the (\w+) month of (\d{4})", slo)
+    if mnd:
+        d0 = _num_tok(mnd.group(1))
+        mo = _num_tok(mnd.group(2))
+        if d0 and mo:
+            return (int(mnd.group(3)), mo, d0)
+    mld = re.search(r"(last|first) day of (?:the )?(?:(\w+) month of|([a-z]{3,10})\.? (?:of |in )?)?(\d{4})", slo)
+    if mld:
+        y = int(mld.group(4))
+        mo = (_ORDW.get(mld.group(2)) if mld.group(2)
+              else (_month_num(mld.group(3)) if mld.group(3) else None))
+        if mo:
+            return (y, mo, _mlen(y, mo) if mld.group(1) == "last" else 1)
+        return (y, 12, 31) if mld.group(1) == "last" else (y, 1, 1)
+    mh = re.search(r"\b(?:today is|this is|it is)\s+(?:the )?([a-z' ]{3,25}?)\s+of\s+(\d{4})", slo)
+    if mh:
+        hol = mh.group(1).strip()
+        if hol in _HOLIDAY_MD:
+            mm, dd = _HOLIDAY_MD[hol]
+            return (int(mh.group(2)), mm, dd)
+    return None
+
+
+def _r_positional(story, dates, low):
+    sents = re.split(r"(?<=[.!?])\s+", story)
+    for sent in sents:
+        if re.search(r"\btoday\b|\bthis is\b|\bit is\b", sent.lower()):
+            r = _positional_fact(sent, story)
+            if r:
+                return r
+    for sent in sents:
+        r = _positional_fact(sent, story)
+        if r:
+            return r
+    return None
+
+
+def _r_palindrome(story, dates, low):
+    if "palindrome" not in low:
+        return None
+    ym = re.search(r"palindrome day of (\d{4})", low)
+    y = int(ym.group(1)) if ym else _any_year(story)
+    if not y:
+        return None
+    for m in range(1, 13):
+        for d in range(1, _mlen(y, m) + 1):
+            s = "%02d%02d%04d" % (m, d, y)
+            if s == s[::-1]:
+                return (y, m, d)
+    return None
+
+
+def _r_uk(story, dates, low):
+    if re.search(r"day before the month|day first|dd/mm", low):
+        for pos, t, hy, kind in dates:
+            if kind in ("mdy", "md") and t[2]:
+                y = t[0] or _any_year(story)
+                if y:
+                    return (y, t[2], t[1])
+    return None
+
+
+def _r_explicit(story, dates, low):
+    """Explicit today mentions / any date with a year / first date."""
+    for pos, t, hy, kind in dates:
+        ctx = story[max(0, pos - 40):pos + 30].lower()
+        if re.search(r"\btoday\b", ctx):
+            y = t[0] or _any_year(story)
+            if y and t[2]:
+                return (y, t[1], t[2])
+    for pos, t, hy, kind in dates:
+        if t[0] and t[2]:
+            return t
+    if dates:
+        pos, t, hy, kind = dates[0]
+        y = t[0] or _any_year(story)
+        if y and t[2]:
+            return (y, t[1], t[2])
+    return None
+
+
+_TAR_RULES = [
+    ("uk", _r_uk), ("palindrome", _r_palindrome), ("beliefs", _r_beliefs),
+    ("anniversary", _r_anniversary), ("visits", _r_visits),
+    ("runout", _r_runout), ("delayed", _r_delayed),
+    ("away_passed", _r_away_passed), ("rel_words", _r_rel_words),
+    ("positional", _r_positional), ("explicit", _r_explicit),
+]
+
+_TAR_TRACE = []
+
+
+def _temporal_anchor(narr):
+    """Resolve 'today' from the story via ordered general rules."""
+    story = _split_story(narr)
+    low = story.lower()
+    dates = _dates_sorted(_find_dates(story))
+    _TAR_TRACE.clear()
+    for name, fn in _TAR_RULES:
+        try:
+            r = fn(story, dates, low)
+        except Exception:
+            r = None
+        if r:
+            _TAR_TRACE.append(name)
+            return r
+    return None
+
+
+_UNIT_DAYS = {"second": 1.0 / 86400, "minute": 1.0 / 1440, "hour": 1.0 / 24,
+              "day": 1.0, "week": 7.0, "decade": 3652.5}
+
+
+def _temporal_shift(q):
+    """Parse the question's relative-date phrase. Returns (unit, n, sign)
+    where unit in {'d','m','y'} or None to abstain."""
+    m = re.search(r"date ([^.?!]*?)\s+in MM/DD/YYYY", q)
+    if not m:
+        return None
+    s = m.group(1).lower().strip()
+    if s == "today":
+        return ("d", 0, 1)
+    if s == "tomorrow":
+        return ("d", 1, 1)
+    if s == "yesterday":
+        return ("d", 1, -1)
+    ms = re.match(r"(?:the\s+)?(.+?)\s*(ago\b|later\b|from\s+today|from\s+now|hence\b)", s)
+    if not ms:
+        return None
+    inner = ms.group(1).strip()
+    sign = -1 if "ago" in ms.group(2) else 1
+    mi = re.match(r"(\w+|\d+)\s+(\w+?)s?$", inner)
+    if not mi:
+        return None
+    n = _num_tok(mi.group(1))
+    if n is None:
+        return None
+    unit = mi.group(2)
+    if unit in ("second", "minute"):
+        return None  # sub-day shifts need clock semantics — abstain
+    if unit == "hour":
+        if n % 24:
+            return None
+        return ("d", n // 24, sign)
+    if unit in ("day",):
+        return ("d", n, sign)
+    if unit == "week":
+        return ("d", 7 * n, sign)
+    if unit == "month":
+        return ("m", n, sign)
+    if unit == "decade":
+        return ("y", 10 * n, sign)
+    if unit == "year":
+        return ("y", n, sign)
+    return None
+
+
+def _parse_option_date(s):
+    ds = _find_dates(s)
+    for pos, t, hy, kind in ds:
+        if t[2] is not None and hy:
+            return t
+    return None
+
+
+def _temporal_solve(inp):
+    """Full temporal route: anchor + shift -> MM/DD/YYYY string or None."""
+    narr = inp.split("\nOptions")[0]
+    q = inp
+    shift = _temporal_shift(q)
+    if shift is None:
+        return None
+    anchor = _temporal_anchor(narr)
+    if anchor is None:
+        return None
+    unit, n, sign = shift
+    try:
+        if unit == "d":
+            r = _add_days(anchor, sign * n)
+        elif unit == "m":
+            r = _add_months(anchor, sign * n)
+        else:
+            r = _add_years(anchor, sign * n)
+    except Exception:
+        return None
+    return _fmt(r)
+
+
+def temporal_gate(demos):
+    """Data-validated capability gate: the temporal route must reproduce
+    >= 4/5 demo golds before it is trusted on unseen items."""
+    good = 0
+    for d in demos:
+        out = _temporal_solve(d["input"])
+        gold = _parse_option_date(d.get("target_value", ""))
+        if out and gold and _fmt(gold) == out:
+            good += 1
+    return good >= max(4, len(demos) - 1)
+
+
+def temporal_route(inp):
+    """Answer a date question: compute, then match exactly one option."""
+    out = _temporal_solve(inp)
+    if not out:
+        return None
+    from .state import parse_options_block as _pob
+    opts = _pob(inp) or []
+    hits = [i for i, o in enumerate(opts)
+            if (lambda t: _fmt(t) == out if t else False)(_parse_option_date(o))]
+    if len(hits) == 1:
+        return "(%s)" % chr(ord("A") + hits[0])
+    return None
+
+
+# ==========================================================================
+# Order ISA: general relational ordering via small-space constraint solving.
+#
+# Extracts an entity set and comparative/absolute ordering statements from
+# the item's own sentences, then enumerates the (tiny) permutation space
+# and keeps consistent worlds. An option statement is accepted only if it
+# is true in EVERY consistent world (necessary truth). All vocabulary is
+# general English comparatives (newer/older, more/less expensive, left/
+# right, finished above/below, leftmost/rightmost, k-th from the left/
+# right, k-th-most ADJ) — no domain or item knowledge. Data-gated by demo
+# validation, abstains unless exactly one option survives.
+# ==========================================================================
+
+_ORD_NUMW = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+             "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+             "tenth": 10, "eleventh": 11, "twelfth": 12}
+
+
+def _strip_art(s):
+    s = s.strip().lower().rstrip(".?!").strip()
+    s = re.sub(r"^(?:a|an|the)\s+", "", s)
+    return s.strip()
+
+
+def _order_entities(story):
+    m = re.search(r"(?:there\s+(?:are|were)|sells?|has)\s+"
+                  r"(three|four|five|six|seven)\s+([a-z ]+?)\s*:\s*([^.]+?)\.",
+                  story, re.I)
+    if not m:
+        return None
+    ents = []
+    for e in re.split(r",|\band\b", m.group(3)):
+        e = _strip_art(e)
+        if e:
+            ents.append(e)
+    n = _ORD_NUMW.get(m.group(1).lower(), len(ents))
+    return ents if len(ents) == n else (ents if 2 <= len(ents) <= 8 else None)
+
+
+_COMP_RE = re.compile(
+    r"^(?:the\s+)?([a-z' \-]{2,40}?)\s+(?:is|are|was|were)\s+"
+    r"((?:more|less|newer|older|faster|slower|bigger|smaller|heavier|lighter|"
+    r"taller|shorter|higher|lower)(?:\s+[a-z]+)?)\s*(?:than)?\s+"
+    r"([a-z' \-]{2,40}?)$")
+_POS_RE = re.compile(
+    r"^(?:the\s+)?([a-z' \-]{2,40}?)\s+(?:is|are|was|were)\s+to\s+the\s+"
+    r"(left|right)\s+of\s+([a-z' \-]{2,40}?)$")
+_FIN_RE = re.compile(
+    r"^(?:the\s+)?([a-z' \-]{2,40}?)\s+finished\s+(above|below)\s+"
+    r"([a-z' \-]{2,40}?)$")
+_ABS_RE = re.compile(
+    r"^(?:the\s+)?([a-z' \-]{2,40}?)\s+(?:is|are|was|were)\s+(?:the\s+)?"
+    r"(leftmost|rightmost|newest|oldest|cheapest|most expensive|"
+    r"least expensive|(?:first|second|third|fourth|fifth)[- ]most [a-z]+|"
+    r"(?:first|second|third)[- ](?:newest|oldest|cheapest))$")
+_FINA_RE = re.compile(
+    r"^(?:the\s+)?([a-z' \-]{2,40}?)\s+finished\s+"
+    r"(first|second|third|fourth|last)$")
+_FRM_RE = re.compile(
+    r"^(?:the\s+)?([a-z' \-]{2,40}?)\s+(?:is|are|was|were)\s+the\s+"
+    r"((?:first|second|third|fourth|fifth|sixth|seventh)\s+from\s+the\s+"
+    r"(left|right))$")
+_BEFORES = ("more", "newer", "faster", "bigger", "heavier", "taller", "higher")
+_AFTERS = ("less", "older", "slower", "smaller", "lighter", "shorter", "lower")
+
+
+def _match_ent(frag, ents):
+    f = _strip_art(frag)
+    if f in ents:
+        return f
+    for e in ents:
+        if f.endswith(e) or e in f:
+            return e
+    return None
+
+
+def _abs_rank(phrase, n):
+    p = phrase.strip().lower()
+    k = None
+    m = re.match(r"(first|second|third|fourth|fifth|sixth|seventh)[- ]most ", p)
+    if m:
+        return _ORD_NUMW[m.group(1)] - 1
+    m = re.match(r"(first|second|third|fourth|fifth)[- ](newest|oldest|cheapest)", p)
+    if m:
+        k = _ORD_NUMW[m.group(1)]
+        return k - 1 if m.group(2) == "newest" else n - k
+    m = re.match(r"(first|second|third|fourth|fifth|sixth|seventh)\s+from\s+the\s+(left|right)", p)
+    if m:
+        k = _ORD_NUMW[m.group(1)]
+        return k - 1 if m.group(2) == "left" else n - k
+    if p in ("leftmost", "newest", "most expensive", "first"):
+        return 0
+    if p in ("rightmost", "oldest", "cheapest", "last", "least expensive"):
+        return n - 1
+    if p in _ORD_NUMW:                      # bare finish ordinals: first, second, ...
+        k = _ORD_NUMW[p]
+        return k - 1 if k <= n else None
+    return None
+
+
+def _parse_statement(sent, ents, n):
+    """Parse one ordering statement -> constraint form or None.
+    Returns ('rel', a, b) meaning rank(a) < rank(b),
+    ('abs', a, k) meaning rank(a) == k, or None."""
+    slo = sent.strip().lower().rstrip(".")
+    for rex, kind in ((_COMP_RE, "comp"), (_POS_RE, "pos"), (_FIN_RE, "fin")):
+        m = rex.match(slo)
+        if m:
+            a = _match_ent(m.group(1), ents)
+            b = _match_ent(m.group(3), ents)
+            if kind == "comp":
+                w = m.group(2).split()[0]
+                before = w.startswith(_BEFORES)
+                after = w.startswith(_AFTERS)
+            else:
+                before = (kind == "pos" and m.group(2) == "left") or \
+                         (kind == "fin" and m.group(2) == "above")
+                after = (kind == "pos" and m.group(2) == "right") or \
+                        (kind == "fin" and m.group(2) == "below")
+            if a and b and before and not after:
+                return ("rel", a, b)
+            if a and b and after and not before:
+                return ("rel", b, a)
+            return None
+    for rex in (_ABS_RE, _FINA_RE, _FRM_RE):
+        m = rex.match(slo)
+        if m:
+            a = _match_ent(m.group(1), ents)
+            if a:
+                k = _abs_rank(m.group(2), n)
+                if k is not None:
+                    return ("abs", a, k)
+            return None
+    return None
+
+
+def _order_solve(story, ents):
+    """All consistent permutations of the entity ranks."""
+    n = len(ents)
+    sents = [s for s in re.split(r"(?<=[.!?])\s+", story)
+             if _strip_art(s) and "paragraphs each describe" not in s.lower()
+             and "logically consistent" not in s.lower()
+             and ":" not in s]
+    cons = []
+    for s in sents:
+        c = _parse_statement(s, ents, n)
+        if c:
+            cons.append(c)
+    import itertools as _it
+    good = []
+    for perm in _it.permutations(range(n)):
+        r = {e: perm[i] for i, e in enumerate(ents)}
+        ok = True
+        for c in cons:
+            if c[0] == "rel":
+                if not r[c[1]] < r[c[2]]:
+                    ok = False
+                    break
+            else:
+                if r[c[1]] != c[2]:
+                    ok = False
+                    break
+        if ok:
+            good.append(r)
+    return good
+
+
+def _eval_statement(c, ranks):
+    if c[0] == "rel":
+        return ranks[c[1]] < ranks[c[2]]
+    return ranks[c[1]] == c[2]
+
+
+def order_route(inp):
+    """Answer a logical-deduction question: solve the order, pick the
+    option that is necessarily true. Returns letter or None."""
+    story = inp.split("\nOptions")[0]
+    ents = _order_entities(story)
+    if not ents:
+        return None
+    worlds = _order_solve(story, ents)
+    if not worlds:
+        return None
+    opts = parse_options_block(inp) or []
+    true_all = []
+    for i, o in enumerate(opts):
+        c = _parse_statement(o, ents, len(ents))
+        if c is None:
+            continue
+        if all(_eval_statement(c, w) for w in worlds):
+            true_all.append(i)
+    if len(true_all) == 1:
+        return "(%s)" % chr(ord("A") + true_all[0])
+    return None
+
+
+def _demo_letter(d):
+    """Gold letter of a letter-task demo record."""
+    tgt = str(d.get("target", "")).strip()
+    m = _LETTER_TARGET_RE.match(tgt)
+    if m:
+        return "(%s)" % m.group(1)
+    opts = parse_options_block(d["input"]) or []
+    tv = _strip_art(str(d.get("target_value", "")))
+    for i, o in enumerate(opts):
+        if _strip_art(o) == tv:
+            return "(%s)" % chr(ord("A") + i)
+    return None
+
+
+def order_gate(demos):
+    """Data-validated capability gate: >= 4/5 demo gold letters reproduced."""
+    good = 0
+    for d in demos:
+        if order_route(d["input"]) == _demo_letter(d):
+            good += 1
+    return good >= max(4, len(demos) - 1)

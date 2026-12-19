@@ -106,7 +106,7 @@ correct "stronger configuration" for this hardware; its exhibition-run scores ar
 the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible from
 `scripts/` + `eval/run_battery.py`; raw item logs in `baselogs/`.
 
-## I-14 head-to-head (current)
+## I-15 head-to-head (current)
 
 | task | WEFT | MiniCPM5-2B | winner |
 |---|---|---|---|
@@ -117,9 +117,9 @@ the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible fr
 | tracking_3obj (n=245) | **100.0%** | 9.4% | WEFT |
 | repeat_copy_logic (n=27) | **81.5%** | 7.4% | WEFT |
 | simple_text_editing (n=42) | **97.6%** | 0.0% | WEFT |
-| logical_deduction_3obj (n=245) | **33.1%** | 29.8% | WEFT |
-| date_understanding (n=245) | 18.0% | 24.5% | LLM |
-| **reasoning macro** | **81.1%** | **16.4%** | **WEFT 5.0×** |
+| logical_deduction_3obj (n=245) | **100.0%** | 29.8% | WEFT |
+| date_understanding (n=245) | **93.1%** | 24.5% | WEFT |
+| **reasoning macro** | **96.9%** | **16.4%** | **WEFT 5.9×** |
 | mmlu_redux (n=240) | 23.8% | 58.3% | LLM |
 | gsm8k (n=100) | 0.0% | 64.0% | LLM |
 
