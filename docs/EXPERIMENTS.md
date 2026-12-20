@@ -111,3 +111,14 @@ All raw per-item logs land in `baselogs/`:
   engine + linguistic anchor/shift extraction, demo-gated with abstention);
   reasoning macro 81.1→**96.9%** vs LLM 16.4% (5.9×); protocol unchanged →
   `baselogs/weft_v5.json(.items.jsonl)` (promoted), `results.json`
+* **E-11** contamination audit: corpus 8-grams vs 2,369 benchmark items →
+  zero shared spans (`scripts/contamination_audit.py`,
+  `baselogs/contamination_audit.json`)
+* **E-12** anti-overfitting eval: BIG-bench supersets (date 97.5% on 119
+  unseen, word_sorting 100% on 1,650 unseen, dyck 100% on 750 unseen) +
+  sibling transfer (logical_5obj 95.1%, logical_7obj 81.6%, tracking_5obj
+  100%, tracking_7obj 100%) → `eval/superset_eval.py`,
+  `baselogs/superset_eval.json`, `docs/VALIDATION.md`
+* **E-13** gsm8k quantity-flow chain probe: 4% zero-shot; confirms the 0%
+  battery score is abstention + missing semantic parsing, not broken
+  arithmetic (`weft/state.py` quantity-flow ISA, `docs/VALIDATION.md` §4)

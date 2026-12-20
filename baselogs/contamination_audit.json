@@ -1,0 +1,82 @@
+{
+ "ngram_size": 8,
+ "corpus_bytes": 24046985,
+ "corpus_unique_ngrams": 2612312,
+ "total_benchmark_items": 2369,
+ "items_with_long_span_or_high_overlap": 0,
+ "by_task": {
+  "word_sorting": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "web_of_lies": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "multistep_arithmetic_two": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "dyck_languages": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "date_understanding": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "logical_deduction_three_objects": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "tracking_shuffled_objects_three_objects": {
+   "items": 250,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "simple_text_editing": {
+   "items": 47,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "repeat_copy_logic": {
+   "items": 32,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "mmlu_redux": {
+   "items": 240,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "gsm8k": {
+   "items": 100,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  },
+  "gsm8k_full200": {
+   "items": 200,
+   "contaminated": 0,
+   "max_span": 0,
+   "max_frac": 0.0
+  }
+ },
+ "verdict": "NO CONTAMINATION: no benchmark item shares an 8+ word span with the training corpus"
+}

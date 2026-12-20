@@ -97,6 +97,12 @@ jobs:
           python3 eval/run_battery.py --backend weft \
             --out baselogs/weft.json
 
+      - name: Contamination audit (corpus vs benchmarks)
+        run: python3 scripts/contamination_audit.py
+
+      - name: Superset + sibling transfer eval (anti-overfitting)
+        run: python3 eval/superset_eval.py
+
       - name: Speed/memory profile (llama-bench)
         if: ${{ !inputs.weft_only }}
         run: |

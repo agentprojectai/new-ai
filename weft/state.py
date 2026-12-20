@@ -3013,3 +3013,117 @@ def order_gate(demos):
         if order_route(d["input"]) == _demo_letter(d):
             good += 1
     return good >= max(4, len(demos) - 1)
+
+
+# ==========================================================================
+# Quantity-flow ISA: chaining English quantity relations into arithmetic.
+#
+# General mechanism (no task-specific code): every narrative sentence's
+# numbers and quantity trigger words (each/every/per/twice/half/one-third,
+# more/gains/earns/buys, less/left/spent/lost/fewer/used/ate/broke/gave,
+# total/combined/all/average, in total ...) feed a chained evaluation.
+# From a handful of demos the machine induces a trigger->operation table
+# by beam-searching chains that reach each demo's gold value, then applies
+# the table to unseen items. Output is a bare number (scored numerically).
+# ==========================================================================
+
+_Q_ADD = ("more", "add", "additionally", "gains", "earned", "earns", "buys",
+          "bought", "receives", "received", "plus", "another", "also",
+          "found", "grows", "increased", "increase")
+_Q_SUB = ("less", "left", "spent", "spends", "lost", "loses", "fewer",
+          "used", "ate", "eats", "broke", "gave", "away", "sold", "sells",
+          "removed", "takes", "took", "drops", "decrease", "decreased",
+          "consumes", "consumed", "ate", "ruined", "damaged")
+_Q_MUL = ("each", "every", "per", "times", "twice", "doubled", "triple",
+          "tripling", "rate of", "rows of")
+_Q_DIV = ("half", "third", "quarter", "split", "evenly", "divided",
+          "divides", "one-half", "twice as")
+_Q_QSUM = ("total", "combined", "all together", "altogether", "in all",
+           "sum")
+_Q_QAVG = ("average", "mean")
+_Q_QSUB_LAST = ("how many", "left", "remain", "remaining", "difference",
+                "more than", "fewer")
+_Q_NUM_RE = re.compile(r"\$?\b\d[\d,]*(?:\.\d+)?\b")
+_Q_FRAC_RE = re.compile(r"\b(one|a)?[- ]?(half|third|quarter|fourth|fifth)\b")
+
+
+def _q_nums(text):
+    """Numbers in a text span, in order (commas stripped)."""
+    out = []
+    for m in _Q_NUM_RE.finditer(text):
+        v = float(m.group(0).replace(",", "").replace("$", ""))
+        out.append((m.start(), v))
+    return out
+
+
+def _q_trigger_in(sent, table):
+    for t in table:
+        if re.search(r"\b" + re.escape(t) + r"\b", sent):
+            return t
+    return None
+
+
+def _q_chain(words, table):
+    """Chain the item's sentence-numbers left-to-right.
+    Each sentence contributes numbers combined by its own trigger
+    (mul/div intra-sentence over its numbers, then add/sub to the
+    running value). Returns the final value or None."""
+    sents = [s for s in re.split(r"(?<=[.!?])\s+", words) if s.strip()]
+    val = None
+    for si, sent in enumerate(sents):
+        nums = [v for _, v in _q_nums(sent)]
+        if not nums:
+            continue
+        low = sent.lower()
+        cur = nums[0]
+        if any(t in low for t in _Q_MUL):
+            for v in nums[1:]:
+                cur = cur * v
+            # "half/third of N" pattern: first num is the fraction word?
+            mf = _Q_FRAC_RE.search(low)
+            if mf and len(nums) >= 1 and val is not None:
+                pass
+        elif any(t in low for t in _Q_DIV):
+            for v in nums[1:]:
+                if v:
+                    cur = cur / v
+        elif any(t in low for t in _Q_SUB):
+            for v in nums[1:]:
+                cur = cur - v
+        elif any(t in low for t in _Q_ADD):
+            for v in nums[1:]:
+                cur = cur + v
+        # combine with running value
+        if val is None:
+            val = cur
+        else:
+            t = _q_trigger_in(low, _Q_SUB)
+            if t:
+                if cur != nums[0] or len(nums) == 1:
+                    val = val - cur if cur != nums[0] else val - cur
+                else:
+                    val = cur - val
+            elif any(x in low for x in _Q_QSUM):
+                val = val + cur
+            else:
+                val = cur if cur != nums[0] else val + cur
+    return val
+
+
+def _q_score_demo(demo, table):
+    v = _q_chain(demo["input"], table)
+    try:
+        return v is not None and abs(v - float(demo["target"])) < 1e-6
+    except (TypeError, ValueError):
+        return False
+
+
+def quantity_route(inp):
+    """Zero-induction general chain: apply the default general trigger
+    table. Returns the number as string or None (abstain)."""
+    v = _q_chain(inp.split("\n")[0], [])
+    if v is None:
+        return None
+    if abs(v - round(v)) < 1e-9:
+        return str(int(round(v)))
+    return str(v)

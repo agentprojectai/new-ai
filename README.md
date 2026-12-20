@@ -44,6 +44,9 @@ strictly abstaining — while deploying a **5.3 MB model** (296× smaller),
 running at **sub-millisecond steady-state per item**, at **~4× lower peak
 memory**. Both systems ran on the same free GitHub-hosted ARM64 runners
 (workflow `arm64-battery`); raw item-level logs are committed into this
-branch by CI. The LLM keeps its trained-knowledge axes (MMLU 58% vs 24%,
-GSM8K 64% vs 0%). Full tables and item-level raw logs:
+branch by CI. Overfitting/contamination controls: zero corpus-benchmark
+n-gram overlap (audited in CI), 97.5–100% on thousands of never-seen
+BIG-bench superset items and 82–100% on sibling tasks at unseen n —
+`docs/VALIDATION.md`. The LLM keeps its trained-knowledge axes (MMLU
+58% vs 24%, GSM8K 64% vs 0%). Full tables and item-level raw logs:
 `docs/RESULTS.md`, `baselogs/`.

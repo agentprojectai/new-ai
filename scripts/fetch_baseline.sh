@@ -87,11 +87,14 @@ if [ ! -f work/deps/bigbench/bigbench/benchmark_tasks/simple_text_editing/task.j
   done
   if [ "$cloned" = "0" ]; then echo "FATAL: BIG-bench clone failed" >&2; exit 1; fi
   ( cd work/bigbench-clone \
-      && git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing bigbench/benchmark_tasks/repeat_copy_logic \
+      && git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing bigbench/benchmark_tasks/repeat_copy_logic bigbench/benchmark_tasks/date_understanding bigbench/benchmark_tasks/word_sorting bigbench/benchmark_tasks/dyck_languages \
       && git checkout )
   mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
   cp -r work/bigbench-clone/bigbench/benchmark_tasks/simple_text_editing \
         work/bigbench-clone/bigbench/benchmark_tasks/repeat_copy_logic \
+        work/bigbench-clone/bigbench/benchmark_tasks/date_understanding \
+        work/bigbench-clone/bigbench/benchmark_tasks/word_sorting \
+        work/bigbench-clone/bigbench/benchmark_tasks/dyck_languages \
         work/deps/bigbench/bigbench/benchmark_tasks/
 fi
 

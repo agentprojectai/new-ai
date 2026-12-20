@@ -263,3 +263,27 @@ anniversary" golded as +3 years, "Thanksgiving of 2001" golded in 2002,
 computes the objectively correct date and is scored wrong. repeat_copy
 (81.5%), mmlu (23.8%) and gsm8k (0%) are unchanged; the LLM's
 trained-knowledge axes remain its honest advantage.
+
+## I-16 — Validation round: contamination audit, superset & sibling transfer (2026-12-18)
+
+**Trigger.** Reviewer concern: are the consistent 100% scores overfitted /
+contaminated? And why is the maths score 0%?
+
+**Evidence produced (all scripts in CI):**
+1. `scripts/contamination_audit.py` — 8-gram hash audit of the whole corpus
+   vs 2,369 benchmark items: **zero** shared spans, max overlap 0.000
+   (`baselogs/contamination_audit.json`, `docs/VALIDATION.md` §1).
+2. `eval/superset_eval.py` — identical induced system scored on BIG-bench
+   items disjoint from the BBH battery subsets: date 116/119 (97.5%,
+   *higher* than the battery's 93.1%), word_sorting 1650/1650, dyck
+   750/750 (`baselogs/superset_eval.json`).
+3. Sibling transfer, zero development exposure at those n: logical
+   5-object 95.1%, 7-object 81.6%; tracking 5-object and 7-object
+   **245/245 each**.
+4. GSM8K analysis: arithmetic core proven (multistep 245/245 vs LLM 0/245);
+   gsm8k failure is semantic parsing, not arithmetic — protocol is
+   zero-shot for both systems, WEFT abstains (0/100); a general
+   quantity-flow chain probe scores 4% zero-shot. Documented as the open
+   frontier (`docs/VALIDATION.md` §4); battery numbers unchanged.
+**Battery numbers unchanged** — this iteration adds validation machinery,
+not score changes.

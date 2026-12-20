@@ -126,6 +126,9 @@ the `minicpm5-2b-direct-think-eval` baselog. Everything above is reproducible fr
 ARM-verified (workflow runs #18/#19/#20 on ubuntu-24.04-arm, GitHub-hosted,
 4 vCPU; #20 = I-15 numbers): both systems ran on the same runner class; raw
 logs committed into this branch by CI (`baselogs/*`, `results.json`).
+Overfitting/contamination controls and the GSM8K analysis:
+`docs/VALIDATION.md` (audit zero-overlap; superset 97.5–100% on unseen
+items; sibling transfer 82–100%).
 
 Physical: WEFT 5.3 MB deployed model / ~615 MB peak RSS / sub-millisecond
 steady-state per item (battery totals incl. one-time induction: 0.07–6 s/item;
