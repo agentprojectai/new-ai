@@ -32,7 +32,11 @@ jobs:
           key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
 
       - name: Fetch baseline model + benchmark datasets
-        run: bash scripts/fetch_baseline.sh
+        run: |
+          if ! bash scripts/fetch_baseline.sh; then
+            echo "::error title=fetch failed::scripts/fetch_baseline.sh exited non-zero"
+            exit 1
+          fi
 
       - name: Build llama.cpp (CPU, ARM)
         run: |
@@ -69,6 +73,23 @@ jobs:
         run: |
           python3 eval/run_battery.py --backend weft \
             --out baselogs/weft.json
+          # surface the numbers as annotations — readable through the
+          # checks API even when log/artifact downloads are unreachable
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("baselogs/weft.json"))
+          accs = [r["acc"] for r in d["results"]]
+          print("### WEFT battery (CI)")
+          for r in d["results"]:
+              print(f"| {r['task']} | {r['n']} | {100*r['acc']:.1f} | {r['total_secs']:.1f}s |")
+              print(f"::notice title=WEFT {r['task']}::{r['correct']}/{r['n']} = {100*r['acc']:.1f}%")
+          m = 100*sum(accs)/len(accs)
+          print(f"| **macro** | | **{m:.1f}** | |")
+          r0 = d["results"][0]
+          print(f"::notice title=WEFT macro::10-task macro {m:.1f}% | "
+                f"train {r0['train_secs']:.1f}s | model {r0['model_bytes']} B | "
+                f"peak RSS {d['peak_rss_kb']} kB")
+          EOF
 
       - name: Speed/memory profile (llama-bench)
         run: |

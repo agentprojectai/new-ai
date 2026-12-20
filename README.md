@@ -47,8 +47,14 @@ See `docs/RESULTS.md` (generated from `baselogs/`). Highlights:
 
 ## The GGUF deliverable
 
+**Direct download:**
+**https://github.com/agentprojectai/new-ai/releases/download/v0.2.0/weft.gguf**
+(23 MB container; the pickled runtime state alone is 5.27 MB).
+
 `python3 scripts/export_gguf.py --out work/models/weft.gguf --verify`
 writes the trained weightless state as a standard GGUF (`architecture
-= weft`); releases carry the file. Stock llama.cpp/PocketPal refuse
-unknown architectures by design — the runtime port is specified in
+= weft`); the `publish-gguf` workflow does the same on CI and attaches
+the file to release **v0.2.0** (the dev sandbox cannot reach
+`uploads.github.com`). Stock llama.cpp/PocketPal refuse unknown
+architectures by design — the runtime port is specified in
 `docs/POCKETPAL.md`.
