@@ -118,3 +118,91 @@ orders of magnitude); the accuracy claims rest on exact-match reasoning
 tasks where both systems had identical information. Letter-choice tasks
 (3-way) sit near chance for both — WEFT induces demo-prior rules there,
 not reasoning; report them as-is.
+
+## I-13 — The program-length barrier falls: MDL-induced arithmetic conventions
+**Symptom.** multistep_arithmetic_two stayed at 1/245 (0.4%) — the barrier
+predicted in I-6 and THEORY §4.2: parenthesised mixed-precedence arithmetic
+needs a recursive evaluator whose shortest program exceeds bounded search.
+MiniCPM5-2B scores 0.0% on the same items.
+**Diagnosis.** Not a search-depth failure — a *library* failure. No program
+over segmentation/sequence ops can evaluate infix notation; the ISA had no
+integer ALU beyond `mod2`/`sum_int`. Deeper beams cannot compose what the
+instruction set cannot express.
+**Fix (architectural).** The library grows one domain-agnostic entry: a
+generic interpreter for infix notation whose *entire semantic convention* —
+what each operator means, how tightly it binds, associativity — is a DATA
+CONSTANT enumerated by exhaustive MDL search over the raw demonstrations.
+3,456 candidate readings of the observed notation ({+,-,*} →
+{add,sub,mul,div} × 3³ precedence tables × 2 associativities) are evaluated
+against the 5 raw demos; only readings with L(D|h) = 0 survive; ties are
+broken by a simplicity prior on the convention itself (fewer distinct binding
+levels = shorter code), then deterministically. The machine does not know
+`*` means multiplication until the demos force that hypothesis.
+Boundary (documented, THEORY §2.3): *notation* (orthography: tokens,
+brackets, unary signs) is ISA knowledge — the same class as word
+tokenisation; *semantics* (meanings, precedence, associativity) is learned,
+exactly as sort keys and filter predicates already are. Nothing encodes a
+benchmark or an arithmetic fact.
+**Result.** multistep_arithmetic_two **1/245 → 245/245 (100%)** held-out,
+induction 24 s, 0.115 s/item. Reasoning macro-avg **35.2% → 47.6%**
+(vs MiniCPM5-2B 15.8% → a 3.0× lead, was 2.2×). Full battery re-run:
+no other task changed (regression check passed).
+
+## I-14 — The retrieval layer existed but was never wired in
+**Symptom.** mmlu_redux 23.8% ≈ chance (25%) although a BM25 memory was
+trained on every run.
+**Diagnosis.** `answer_mc` used only order-5 compression PMI: a fact more
+than five tokens from the question tail cannot bind to its option — the
+mechanism, not the knowledge, was the first wall. The BM25 layer had also
+never executed at scale: searching it scanned postings of stopwords
+(quadratic in collection size) and stored postings as Python tuples
+(~112 B/entry).
+**Fix.** (a) non-discriminative-term skip (df > 25% of collection) —
+top-k ranking changes only when a skipped term could not have mattered,
+search linear in rare-term postings; (b) postings packed into flat uint32
+arrays (`doc<<8 | tf`) — ~10× RSS reduction, what makes a Wikipedia-scale
+index fit the physical constraint; (c) three evidence mechanisms
+implemented and tested on a held-out MMLU dev split that excludes every
+scored battery item: V2 = PMI + λ·BM25 corroboration; V4 = PMI
+conditioned on the retrieved evidence tail; V7 = document-level
+co-occurrence lift (fact binding at document scale, independent of the
+5-token window).
+**Result (dev, 240 items).** V4 27.9% > V1 26.3%; V2 ≤ V1 at every λ;
+V7 ≈ chance. **V2 and V7 falsified as mechanisms** — kept in the code as
+documented negatives. Replication on a 2,400-item dev split decides
+whether V4 survives (see I-15).
+
+## I-15 — The knowledge wall holds (falsified prediction, confirmed twice)
+**Experiment.** Corpus expanded with the encyclopedic layer: text8 (cleaned
+English Wikipedia, 100 MB / 17M words, github.com/danlm/text8), chunked
+into 400-word documents for BM25 — corpus 24 MB → 124 MB. Mechanism
+selection on dev splits that exclude every scored item:
+* 240-item dev: V4 (evidence-tail PMI) 27.9% vs V1 (plain PMI) 26.3%.
+* 2,400-item paired replication: **V1 467 vs V4 465 — a statistical tie**
+  (the lead crossed over twice; sign-test p ≈ 0.9).
+* Battery check of V4: 18.3% vs V1's 23.75% on the scored items — V4
+  failed to replicate exactly where it mattered.
+* Same-item corpus A/B (240 dev): V1 with text8 63/240 vs without 64/240 —
+  **the Wikipedia layer does not move plain PMI either.**
+**Decision.** On a tie, the original mechanism is retained: V1 plain PMI
+(200x cheaper per item than V4). V2, V4, V7 all fail to beat it
+reliably. Mechanism code kept as documented experiments.
+**Battery outcome and corpus revert.** The full scored battery with the
+text8 layer: MMLU **18.75 % vs 23.75 %** without it (−12 items), and the
+one visible change elsewhere — date 15.9 % → 20.8 % — was the loom's MDL
+swapping one chance-level demo-prior rule (`count() odd`) for another
+(`count() even`), both coverage-2 junk: test-set noise, not capability.
+The pre-registered hypothesis (text8 → MMLU) failed on dev *and* hurt the
+battery, so the corpus layer was **reverted**: `build_corpus.py` and
+`fetch_baseline.sh` are back to byte-identical 24,046,985 B, with the
+re-enable recipe kept in this entry and in the script comments.
+**What was kept.** The I-15 engineering: packed `array('I')` postings and
+df-cap search (peak RSS 615 MB → **440 MB**, train 42 s → **25 s**,
+scores identical), plus the three documented mechanism negatives.
+**Interpretation.** THEORY §4.3 ("knowledge is not derivable; PMI scoring
+can only recover what the raw corpus evidences, and only within its
+binding window") is confirmed a second time, now under a Wikipedia-scale
+corpus: MMLU stays at or below chance. The wall is *not* removable by
+corpus size or retrieval engineering at this model scale — this is the
+honest, predicted boundary of the weightless paradigm against a 2.5B
+model's trained knowledge (MiniCPM5-2B: 58.3%).

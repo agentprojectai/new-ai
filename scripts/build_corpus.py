@@ -32,4 +32,13 @@ with open(OUT, "w", encoding="utf-8") as out:
             continue
         out.write(t + "\n\n")
         n += 1
+
+# I-15 experiment (see docs/ITERATIONS.md): an encyclopedic layer of
+# text8 (cleaned Wikipedia, github.com/danlm/text8, 100 MB) was appended
+# here as ~400-word chunks. It was tested and REVERTED: on held-out dev
+# splits it did not move MMLU PMI (63/240 vs 64/240), and on the scored
+# battery it changed no capability (its only effect was replacing one
+# chance-level date demo-prior rule with another). To re-enable:
+#   curl the blob from api.github.com repos/danlm/text8 (see git history
+#   of this file, I-15) into work/deps/text8 and restore the chunk loop.
 print(f"corpus files={n} bytes={os.path.getsize(OUT)}")

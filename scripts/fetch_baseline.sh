@@ -69,6 +69,10 @@ for t in simple_text_editing repeat_copy_logic; do
   fi
 done
 
+# (I-15 experiment, reverted — see docs/ITERATIONS.md: a text8 Wikipedia
+# layer from github.com/danlm/text8 was fetched and tested here; it did
+# not move any capability and is not part of the default pipeline.)
+
 echo "== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) =="
 if [ ! -f work/corpus/raw.txt ]; then
   curl -sL -o work/deps/char-rnn.tar.gz \
