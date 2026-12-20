@@ -311,7 +311,9 @@ def main():
     ap.add_argument("--out", default="work/models/weft.gguf")
     ap.add_argument("--verify", action="store_true")
     args = ap.parse_args()
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    out_dir = os.path.dirname(args.out)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     stats = export(args.out)
     print(json.dumps(stats, indent=1))
     print(f"wrote {args.out} ({stats['gguf_bytes']:,} bytes)")
