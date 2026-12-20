@@ -32,6 +32,8 @@ jobs:
           key: arm64-llama-minicpm5-${{ hashFiles('scripts/fetch_baseline.sh') }}
 
       - name: Fetch baseline model + benchmark datasets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if ! bash scripts/fetch_baseline.sh; then
             echo "::error title=fetch failed::scripts/fetch_baseline.sh exited non-zero"

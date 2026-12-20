@@ -5,6 +5,10 @@
 # npm / pypi hosts). Everything is fetched from GitHub mirrors as ordinary
 # git objects or tarballs; checksums are verified where provided.
 set -euo pipefail
+# Pinpoint failures: emit the failing line/command as a GitHub check
+# annotation (annotations are readable through the checks API even when
+# log downloads are unreachable from restricted networks).
+trap 'rc=$?; echo "::error title=fetch_baseline failed::line ${LINENO}: ${BASH_COMMAND} (exit ${rc})"; exit $rc' ERR
 cd "$(dirname "$0")/.."
 mkdir -p work/deps work/models work/corpus
 
