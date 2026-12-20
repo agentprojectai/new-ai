@@ -8,6 +8,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p work/deps work/models work/corpus
 
+# WEFT_CORPUS_ONLY=1 → skip model + benchmark datasets, fetch only the
+# raw training corpus (used by the GGUF-publish workflow).
+if [ -z "${WEFT_CORPUS_ONLY:-}" ]; then
+
 echo "== 1. MiniCPM5-2B Q4_K_M GGUF (split mirror, sha256-verified) =="
 if [ ! -f work/models/MiniCPM5-2B-Q4_K_M.gguf ]; then
   git clone --filter=blob:none --no-checkout --depth 1 \
@@ -68,6 +72,8 @@ for t in simple_text_editing repeat_copy_logic; do
     test -s "$d/task.json"
   fi
 done
+
+fi  # WEFT_CORPUS_ONLY
 
 # (I-15 experiment, reverted — see docs/ITERATIONS.md: a text8 Wikipedia
 # layer from github.com/danlm/text8 was fetched and tested here; it did
