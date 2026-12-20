@@ -76,8 +76,9 @@ jobs:
           python3 eval/run_battery.py --backend weft \
             --out baselogs/weft.json
           # surface the numbers as annotations — readable through the
-          # checks API even when log/artifact downloads are unreachable
-          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          # checks API even when log/artifact downloads are unreachable;
+          # tee keeps stdout (where GitHub parses ::notice) AND the summary
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
           import json
           d = json.load(open("baselogs/weft.json"))
           accs = [r["acc"] for r in d["results"]]
