@@ -1,4 +1,4 @@
-{"task": "word_sorting", "ok": true, "secs": 15.7072, "pred": "artillery bainite doris fda harm incongruous monkey prosody vegetate vivian", "gold": "artillery bainite doris fda harm incongruous monkey prosody vegetate vivian"}
+{"task": "word_sorting", "ok": true, "secs": 11.2582, "pred": "artillery bainite doris fda harm incongruous monkey prosody vegetate vivian", "gold": "artillery bainite doris fda harm incongruous monkey prosody vegetate vivian"}
 {"task": "word_sorting", "ok": true, "secs": 0.0, "pred": "bootlegging indifferent trainman", "gold": "bootlegging indifferent trainman"}
 {"task": "word_sorting", "ok": true, "secs": 0.0, "pred": "apparition conference copra coupe dutton floruit ignore implement layperson messenger primitive superstitious turnoff westward", "gold": "apparition conference copra coupe dutton floruit ignore implement layperson messenger primitive superstitious turnoff westward"}
 {"task": "word_sorting", "ok": true, "secs": 0.0, "pred": "citrus cloudy euclidean fight hobby invite majestic scene stonehenge surge thrifty winsome", "gold": "citrus cloudy euclidean fight hobby invite majestic scene stonehenge surge thrifty winsome"}
@@ -243,7 +243,7 @@
 {"task": "word_sorting", "ok": true, "secs": 0.0, "pred": "animism awash beau bessie cream extricable helical indoeuropean pendulum sanhedrin scratchy venezuela vice", "gold": "animism awash beau bessie cream extricable helical indoeuropean pendulum sanhedrin scratchy venezuela vice"}
 {"task": "word_sorting", "ok": true, "secs": 0.0, "pred": "correspond herpes him seashore", "gold": "correspond herpes him seashore"}
 {"task": "word_sorting", "ok": true, "secs": 0.0, "pred": "bonito dreamboat fritter haggard nose whodunit worcestershire", "gold": "bonito dreamboat fritter haggard nose whodunit worcestershire"}
-{"task": "web_of_lies", "ok": true, "secs": 15.8703, "pred": "No", "gold": "No"}
+{"task": "web_of_lies", "ok": true, "secs": 10.731, "pred": "No", "gold": "No"}
 {"task": "web_of_lies", "ok": true, "secs": 0.0, "pred": "No", "gold": "No"}
 {"task": "web_of_lies", "ok": true, "secs": 0.0, "pred": "Yes", "gold": "Yes"}
 {"task": "web_of_lies", "ok": true, "secs": 0.0, "pred": "No", "gold": "No"}
@@ -488,7 +488,7 @@
 {"task": "web_of_lies", "ok": true, "secs": 0.0, "pred": "Yes", "gold": "Yes"}
 {"task": "web_of_lies", "ok": true, "secs": 0.0, "pred": "No", "gold": "No"}
 {"task": "web_of_lies", "ok": true, "secs": 0.0, "pred": "No", "gold": "No"}
-{"task": "multistep_arithmetic_two", "ok": true, "secs": 148.586, "pred": "-11520", "gold": "-11520"}
+{"task": "multistep_arithmetic_two", "ok": true, "secs": 99.6249, "pred": "-11520", "gold": "-11520"}
 {"task": "multistep_arithmetic_two", "ok": true, "secs": 0.0, "pred": "-33", "gold": "-33"}
 {"task": "multistep_arithmetic_two", "ok": true, "secs": 0.0, "pred": "49", "gold": "49"}
 {"task": "multistep_arithmetic_two", "ok": true, "secs": 0.0, "pred": "-80", "gold": "-80"}
@@ -733,7 +733,7 @@
 {"task": "multistep_arithmetic_two", "ok": true, "secs": 0.0, "pred": "-25", "gold": "-25"}
 {"task": "multistep_arithmetic_two", "ok": true, "secs": 0.0, "pred": "-1968", "gold": "-1968"}
 {"task": "multistep_arithmetic_two", "ok": true, "secs": 0.0, "pred": "10", "gold": "10"}
-{"task": "dyck_languages", "ok": true, "secs": 19.0119, "pred": "] ] >", "gold": "] ] >"}
+{"task": "dyck_languages", "ok": true, "secs": 12.6867, "pred": "] ] >", "gold": "] ] >"}
 {"task": "dyck_languages", "ok": true, "secs": 0.0, "pred": "] )", "gold": "] )"}
 {"task": "dyck_languages", "ok": true, "secs": 0.0, "pred": ") ) >", "gold": ") ) >"}
 {"task": "dyck_languages", "ok": true, "secs": 0.0, "pred": "]", "gold": "]"}
@@ -978,13 +978,13 @@
 {"task": "dyck_languages", "ok": true, "secs": 0.0, "pred": "> ) )", "gold": "> ) )"}
 {"task": "dyck_languages", "ok": true, "secs": 0.0, "pred": "> ]", "gold": "> ]"}
 {"task": "dyck_languages", "ok": true, "secs": 0.0, "pred": ">", "gold": ">"}
-{"task": "date_understanding", "ok": false, "secs": 0.0026, "pred": "(C)", "gold": "(B)"}
+{"task": "date_understanding", "ok": false, "secs": 0.002, "pred": "(C)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0003, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
@@ -993,10 +993,10 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
-{"task": "date_understanding", "ok": false, "secs": 97.4356, "pred": "(A)", "gold": "(C)"}
+{"task": "date_understanding", "ok": false, "secs": 67.2114, "pred": "(A)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
@@ -1006,14 +1006,14 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(D)", "gold": "(D)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
@@ -1023,7 +1023,7 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(E)", "gold": "(E)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
@@ -1039,13 +1039,13 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0003, "pred": "(A)", "gold": "(F)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0002, "pred": "(A)", "gold": "(F)"}
 {"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(F)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
@@ -1053,14 +1053,14 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0002, "pred": "(A)", "gold": "(E)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
@@ -1068,14 +1068,14 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(E)", "gold": "(E)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0002, "pred": "(A)", "gold": "(C)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
@@ -1088,11 +1088,11 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0002, "pred": "(A)", "gold": "(C)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(E)", "gold": "(E)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(B)", "gold": "(E)"}
@@ -1111,7 +1111,7 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(F)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0, "pred": "(A)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
@@ -1119,7 +1119,7 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(E)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0, "pred": "(A)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
@@ -1130,35 +1130,35 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0002, "pred": "(A)", "gold": "(D)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(C)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(C)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(B)", "gold": "(D)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(B)", "gold": "(D)"}
 {"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(D)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0, "pred": "(A)", "gold": "(C)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0, "pred": "(A)", "gold": "(C)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(B)", "gold": "(D)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(B)", "gold": "(D)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0, "pred": "(A)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
@@ -1170,26 +1170,26 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(B)", "gold": "(B)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0002, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": false, "secs": 0.0001, "pred": "(A)", "gold": "(E)"}
+{"task": "date_understanding", "ok": false, "secs": 0.0, "pred": "(A)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
@@ -1200,7 +1200,7 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(E)", "gold": "(E)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
+{"task": "date_understanding", "ok": true, "secs": 0.0, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(D)", "gold": "(D)"}
@@ -1223,7 +1223,7 @@
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
 {"task": "date_understanding", "ok": true, "secs": 0.0001, "pred": "(F)", "gold": "(F)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0009, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0007, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
@@ -1236,23 +1236,23 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
@@ -1264,8 +1264,8 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
@@ -1273,8 +1273,8 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
@@ -1285,69 +1285,69 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
@@ -1356,67 +1356,67 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
@@ -1428,35 +1428,35 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
@@ -1467,8 +1467,8 @@
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
 {"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
-{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0001, "pred": "(C)", "gold": "(C)"}
-{"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 170.2335, "pred": "(C)", "gold": "(C)"}
+{"task": "logical_deduction_three_objects", "ok": true, "secs": 0.0, "pred": "(C)", "gold": "(C)"}
+{"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 115.5101, "pred": "(C)", "gold": "(C)"}
 {"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
@@ -1713,7 +1713,7 @@
 {"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
 {"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 0.0001, "pred": "(A)", "gold": "(A)"}
 {"task": "tracking_shuffled_objects_three_objects", "ok": true, "secs": 0.0001, "pred": "(B)", "gold": "(B)"}
-{"task": "simple_text_editing", "ok": true, "secs": 7.3191, "pred": "Turing wabcds one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The mabcdchine wabcds imabcdginabcdry, but it included the ideabcd of abcd computer prograbcdm.", "gold": "Turing wabcds one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The mabcdchine wabcds imabcdginabcdry, but it included the ideabcd of abcd computer prograbcdm."}
+{"task": "simple_text_editing", "ok": true, "secs": 5.1131, "pred": "Turing wabcds one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The mabcdchine wabcds imabcdginabcdry, but it included the ideabcd of abcd computer prograbcdm.", "gold": "Turing wabcds one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The mabcdchine wabcds imabcdginabcdry, but it included the ideabcd of abcd computer prograbcdm."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing wabcds one of the people who worked on the first computers. He creabcdted the theoreticabcdl Turing mabcdchine in 1936. The mabcdchine wabcds imabcdginabcdry, but it included the ideabcd of abcd computer prograbcdm.", "gold": "Turing wabcds one of the people who worked on the first computers. He creabcdted the theoreticabcdl Turing mabcdchine in 1936. The mabcdchine wabcds imabcdginabcdry, but it included the ideabcd of abcd computer prograbcdm."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was on of th popl who workd on th first computrs. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was on of th popl who workd on th first computrs. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was on of th popl who workd on th first computrs. He created the theoretical Turing machine in 1936. Th machin was imaginary, but it includd th ida of a computr program.", "gold": "Turing was on of th popl who workd on th first computrs. He created the theoretical Turing machine in 1936. Th machin was imaginary, but it includd th ida of a computr program."}
@@ -1733,7 +1733,7 @@
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
-{"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. He created the theoretical Turing machine in 1936. ehT eachinm saw ymaginari, tub ti dncludei eht adei fo a romputec mrograp.", "gold": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. He created the theoretical Turing machine in 1936. ehT eachinm saw ymaginari, tub ti dncludei eht adei fo a romputec mrograp."}
+{"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. He created the theoretical Turing machine in 1936. ehT eachinm saw ymaginari, tub ti dncludei eht adei fo a romputec mrograp.", "gold": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. He created the theoretical Turing machine in 1936. ehT eachinm saw ymaginari, tub ti dncludei eht adei fo a romputec mrograp."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. eH dreatec eht lheoreticat gurinT eachinm ni 6931. ehT eachinm saw ymaginari, tub ti dncludei eht adei fo a romputec mrograp.", "gold": "gurinT saw eno fo eht eeoplp ohw dorkew no eht tirsf somputerc. eH dreatec eht lheoreticat gurinT eachinm ni 6931. ehT eachinm saw ymaginari, tub ti dncludei eht adei fo a romputec mrograp."}
 {"task": "simple_text_editing", "ok": false, "secs": 0.0001, "pred": "Turing WORD was WORD one WORD of WORD the WORD people WORD who WORD worked WORD on WORD the WORD first WORD computers WORD. He WORD created WORD the WORD theoretical WORD Turing WORD machine WORD in WORD 1936 WORD. The WORD machine WORD was WORD imaginary WORD, but WORD it WORD included WORD the WORD idea WORD of WORD a WORD computer WORD program WORD.", "gold": "Turing was one of the people who worked on the first computers. He WORD created WORD the WORD theoretical WORD Turing WORD machine WORD in WORD 1936 WORD. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing WORD was WORD one WORD of WORD the WORD people WORD who WORD worked WORD on WORD the WORD first WORD computers WORD. He WORD created WORD the WORD theoretical WORD Turing WORD machine WORD in WORD 1936 WORD. The WORD machine WORD was WORD imaginary WORD, but WORD it WORD included WORD the WORD idea WORD of WORD a WORD computer WORD program WORD.", "gold": "Turing WORD was WORD one WORD of WORD the WORD people WORD who WORD worked WORD on WORD the WORD first WORD computers WORD. He WORD created WORD the WORD theoretical WORD Turing WORD machine WORD in WORD 1936 WORD. The WORD machine WORD was WORD imaginary WORD, but WORD it WORD included WORD the WORD idea WORD of WORD a WORD computer WORD program WORD."}
@@ -1742,287 +1742,287 @@
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "WORD Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "WORD Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers WORD. He created the theoretical Turing machine in 1936 WORD. The machine was imaginary, but it included the idea of a computer program WORD.", "gold": "Turing was one of the people who worked on the first computers WORD. He created the theoretical Turing machine in 1936 WORD. The machine was imaginary, but it included the idea of a computer program WORD."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "Turing was one of the people who worked on the first. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
-{"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "Turing was one of people who worked on first computers. He created theoretical Turing machine in 1936.  machine was imaginary, but it included idea of a computer program.", "gold": "Turing was one of people who worked on first computers. He created theoretical Turing machine in 1936. machine was imaginary, but it included idea of a computer program."}
-{"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
+{"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of people who worked on first computers. He created theoretical Turing machine in 1936.  machine was imaginary, but it included idea of a computer program.", "gold": "Turing was one of people who worked on first computers. He created theoretical Turing machine in 1936. machine was imaginary, but it included idea of a computer program."}
+{"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the 1st computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the 1st computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Alan Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Alan Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. machine The imaginary was, it but the included of idea computer a program.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. machine The imaginary was, it but the included of idea computer a program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers. SENTENCE TO BE ADDED. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. SENTENCE TO BE ADDED. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
-{"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program. SENTENCE TO BE APPENDED.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program. SENTENCE TO BE APPENDED."}
-{"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
+{"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program. SENTENCE TO BE APPENDED.", "gold": "Turing was one of the people who worked on the first computers. He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program. SENTENCE TO BE APPENDED."}
+{"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program.", "gold": "He created the theoretical Turing machine in 1936. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "Turing was one of the people who worked on the first computers. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "He created the theoretical Turing machine in 1936.", "gold": "He created the theoretical Turing machine in 1936."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "The machine was imaginary, but it included the idea of a computer program. He created the theoretical Turing machine in 1936. Turing was one of the people who worked on the first computers.", "gold": "The machine was imaginary, but it included the idea of a computer program. He created the theoretical Turing machine in 1936. Turing was one of the people who worked on the first computers."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0, "pred": "He created the theoretical Turing machine in 1936. Turing was one of the people who worked on the first computers. The machine was imaginary, but it included the idea of a computer program.", "gold": "He created the theoretical Turing machine in 1936. Turing was one of the people who worked on the first computers. The machine was imaginary, but it included the idea of a computer program."}
 {"task": "simple_text_editing", "ok": true, "secs": 0.0001, "pred": "Turing was one of the people who worked on the first computers. The machine was imaginary, but it included the idea of a computer program. The machine was imaginary, but it included the idea of a computer program.", "gold": "Turing was one of the people who worked on the first computers. The machine was imaginary, but it included the idea of a computer program. The machine was imaginary, but it included the idea of a computer program."}
-{"task": "repeat_copy_logic", "ok": true, "secs": 147.8895, "pred": "cat cat meow cat cat", "gold": "cat cat meow cat cat"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0008, "pred": "dog dog woof dog dog", "gold": "dog dog woof dog dog"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "all the world all the world is a stage all the world all the world is a stage all the world all the world is a stage all the world", "gold": "all the world all the world is a stage all the world all the world is a stage all the world all the world is a stage all the world"}
-{"task": "repeat_copy_logic", "ok": false, "secs": 0.0005, "pred": "logic logic logic true logic logic logic logic logic logic logic logic", "gold": "logic logic logic true logic logic logic logic logic true logic logic logic"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0004, "pred": "cat mouse cat mouse cat mouse cat mouse cat mouse", "gold": "cat mouse cat mouse cat mouse cat mouse cat mouse"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 102.219, "pred": "cat cat meow cat cat", "gold": "cat cat meow cat cat"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0006, "pred": "dog dog woof dog dog", "gold": "dog dog woof dog dog"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0004, "pred": "all the world all the world is a stage all the world all the world is a stage all the world all the world is a stage all the world", "gold": "all the world all the world is a stage all the world all the world is a stage all the world all the world is a stage all the world"}
+{"task": "repeat_copy_logic", "ok": false, "secs": 0.0004, "pred": "logic logic logic true logic logic logic logic logic logic logic logic", "gold": "logic logic logic true logic logic logic logic logic true logic logic logic"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0003, "pred": "cat mouse cat mouse cat mouse cat mouse cat mouse", "gold": "cat mouse cat mouse cat mouse cat mouse cat mouse"}
 {"task": "repeat_copy_logic", "ok": true, "secs": 0.0002, "pred": "whole note quarter note quarter note quarter note whole note quarter note quarter note quarter note", "gold": "whole note quarter note quarter note quarter note whole note quarter note quarter note quarter note"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0003, "pred": "if you teach a person to fish you will if you teach a person to fish you will if you teach a person to fish you will", "gold": "if you teach a person to fish you will if you teach a person to fish you will if you teach a person to fish you will"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0004, "pred": "The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music", "gold": "The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music"}
-{"task": "repeat_copy_logic", "ok": false, "secs": 0.0022, "pred": "inhabitants in the urban area inhabitants in the urban area distance distance distance", "gold": "inhabitants in the urban area inhabitants in the urban area live in walking distance live in walking distance live in walking distance"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "historic wow church wow building wow historic wow church wow building wow", "gold": "historic wow church wow building wow historic wow church wow building wow"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "election to cool the council cool election to cool the council cool election to cool the council cool", "gold": "election to cool the council cool election to cool the council cool election to cool the council cool"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0022, "pred": "the administrative district the administrative district hello world the administrative district", "gold": "the administrative district the administrative district hello world the administrative district"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0011, "pred": "the village has a population larger than California the village has a population the village has a population larger than California the village has a population the village has a population larger than California", "gold": "the village has a population larger than California the village has a population the village has a population larger than California the village has a population the village has a population larger than California"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0007, "pred": "a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? The happy family", "gold": "a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? The happy family"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0002, "pred": "fish are healthy fish are healthy", "gold": "fish are healthy fish are healthy"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0014, "pred": "Who plays the bass loud? The School of Music The School of Music The School of Music", "gold": "Who plays the bass loud? The School of Music The School of Music The School of Music"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0004, "pred": "cheese cheese cheese whiz cheese cheese cheese whiz cheese", "gold": "cheese cheese cheese whiz cheese cheese cheese whiz cheese"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "hello world hello hello world hello hello world", "gold": "hello world hello hello world hello hello world"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0007, "pred": "all work and no play makes Jill all work and no play makes Jack all work and no play makes Jill", "gold": "all work and no play makes Jill all work and no play makes Jack all work and no play makes Jill"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0007, "pred": "a woodchuck chucks five pounds of wood a woodchuck chucks two tons of wood", "gold": "a woodchuck chucks five pounds of wood a woodchuck chucks two tons of wood"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0008, "pred": "pickup a handful of green beans pickup a bunch of green beans", "gold": "pickup a handful of green beans pickup a bunch of green beans"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0006, "pred": "they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious", "gold": "they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0011, "pred": "wish I had some chocolate wish I had some chocolate", "gold": "wish I had some chocolate wish I had some chocolate"}
-{"task": "repeat_copy_logic", "ok": false, "secs": 0.0004, "pred": "", "gold": "A C E G I K M O Q S U W Y"}
-{"task": "repeat_copy_logic", "ok": true, "secs": 0.0017, "pred": "cars gas all cars eat gas cars gas all cars eat gas", "gold": "cars gas all cars eat gas cars gas all cars eat gas"}
-{"task": "repeat_copy_logic", "ok": false, "secs": 0.0005, "pred": "the days of the week but only the weekend days the days of the week but only the weekend days", "gold": "Saturday Sunday Saturday Sunday"}
-{"task": "repeat_copy_logic", "ok": false, "secs": 0.0008, "pred": "the botanical gardens are the botanical gardens are the botanical gardens are the botanical gardens are the botanical gardens are", "gold": "the botanical gardens are great the botanical gardens are beautiful the botanical gardens are wonderful the botanical gardens are beautiful the botanical gardens are great"}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0048, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0002, "pred": "if you teach a person to fish you will if you teach a person to fish you will if you teach a person to fish you will", "gold": "if you teach a person to fish you will if you teach a person to fish you will if you teach a person to fish you will"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0003, "pred": "The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music", "gold": "The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music The School of Music"}
+{"task": "repeat_copy_logic", "ok": false, "secs": 0.0016, "pred": "inhabitants in the urban area inhabitants in the urban area distance distance distance", "gold": "inhabitants in the urban area inhabitants in the urban area live in walking distance live in walking distance live in walking distance"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0004, "pred": "historic wow church wow building wow historic wow church wow building wow", "gold": "historic wow church wow building wow historic wow church wow building wow"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0004, "pred": "election to cool the council cool election to cool the council cool election to cool the council cool", "gold": "election to cool the council cool election to cool the council cool election to cool the council cool"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0016, "pred": "the administrative district the administrative district hello world the administrative district", "gold": "the administrative district the administrative district hello world the administrative district"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0008, "pred": "the village has a population larger than California the village has a population the village has a population larger than California the village has a population the village has a population larger than California", "gold": "the village has a population larger than California the village has a population the village has a population larger than California the village has a population the village has a population larger than California"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? The happy family", "gold": "a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? a genus of plants in what family? The happy family"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0001, "pred": "fish are healthy fish are healthy", "gold": "fish are healthy fish are healthy"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0009, "pred": "Who plays the bass loud? The School of Music The School of Music The School of Music", "gold": "Who plays the bass loud? The School of Music The School of Music The School of Music"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0003, "pred": "cheese cheese cheese whiz cheese cheese cheese whiz cheese", "gold": "cheese cheese cheese whiz cheese cheese cheese whiz cheese"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0003, "pred": "hello world hello hello world hello hello world", "gold": "hello world hello hello world hello hello world"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "all work and no play makes Jill all work and no play makes Jack all work and no play makes Jill", "gold": "all work and no play makes Jill all work and no play makes Jack all work and no play makes Jill"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "a woodchuck chucks five pounds of wood a woodchuck chucks two tons of wood", "gold": "a woodchuck chucks five pounds of wood a woodchuck chucks two tons of wood"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0006, "pred": "pickup a handful of green beans pickup a bunch of green beans", "gold": "pickup a handful of green beans pickup a bunch of green beans"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0005, "pred": "they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious", "gold": "they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious they're delicious"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0008, "pred": "wish I had some chocolate wish I had some chocolate", "gold": "wish I had some chocolate wish I had some chocolate"}
+{"task": "repeat_copy_logic", "ok": false, "secs": 0.0003, "pred": "", "gold": "A C E G I K M O Q S U W Y"}
+{"task": "repeat_copy_logic", "ok": true, "secs": 0.0012, "pred": "cars gas all cars eat gas cars gas all cars eat gas", "gold": "cars gas all cars eat gas cars gas all cars eat gas"}
+{"task": "repeat_copy_logic", "ok": false, "secs": 0.0003, "pred": "the days of the week but only the weekend days the days of the week but only the weekend days", "gold": "Saturday Sunday Saturday Sunday"}
+{"task": "repeat_copy_logic", "ok": false, "secs": 0.0006, "pred": "the botanical gardens are the botanical gardens are the botanical gardens are the botanical gardens are the botanical gardens are", "gold": "the botanical gardens are great the botanical gardens are beautiful the botanical gardens are wonderful the botanical gardens are beautiful the botanical gardens are great"}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0043, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0009, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 0}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0021, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0047, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0029, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0007, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.004, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0023, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "3", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0038, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0028, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0007, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0031, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0022, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0009, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "0", "gold": 3}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0005, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0016, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0004, "pred": "1", "gold": 1}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "3", "gold": 3}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0018, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0007, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0015, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "2", "gold": 3}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.008, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0065, "pred": "0", "gold": 1}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "1", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.002, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "1", "gold": 0}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0016, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.003, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0025, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0008, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0025, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "1", "gold": 3}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0016, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.003, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0022, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "1", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0008, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0023, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0013, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0013, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0026, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "2", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0012, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0019, "pred": "1", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0039, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0008, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "1", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0043, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0023, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0009, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0032, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0038, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0016, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0018, "pred": "1", "gold": 0}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "0", "gold": 0}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 3}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "3", "gold": 3}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "3", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0024, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.002, "pred": "0", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "0", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0015, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0004, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0013, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "2", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0022, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0018, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0055, "pred": "3", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0048, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0029, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "1", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0023, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0058, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0008, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0007, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0026, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.002, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0051, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0006, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0006, "pred": "2", "gold": 1}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "0", "gold": 0}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0024, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0016, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0005, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0021, "pred": "0", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0026, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0004, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0009, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0022, "pred": "3", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "1", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "2", "gold": 2}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "3", "gold": 3}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "1", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0004, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0047, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0021, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.001, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "1", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0041, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0009, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0008, "pred": "3", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0004, "pred": "3", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0031, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0017, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0024, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "0", "gold": 1}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0023, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0027, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0029, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0013, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0031, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0008, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0023, "pred": "3", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0004, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0032, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0022, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0024, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0016, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0025, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0003, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0028, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0019, "pred": "2", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0071, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0016, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0062, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "1", "gold": 3}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "2", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0009, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0018, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0017, "pred": "3", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.002, "pred": "3", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0039, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0042, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "1", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0035, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0014, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0014, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "2", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0007, "pred": "2", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0013, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0015, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0015, "pred": "3", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0016, "pred": "3", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0029, "pred": "2", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0034, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0028, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0012, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0008, "pred": "1", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "3", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "2", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 0}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "0", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0028, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0002, "pred": "1", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0025, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "1", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "1", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0029, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0068, "pred": "2", "gold": 1}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0005, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0025, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0058, "pred": "2", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "2", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "0", "gold": 2}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 1}
 {"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0014, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0011, "pred": "0", "gold": 0}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0001, "pred": "2", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0027, "pred": "1", "gold": 3}
-{"task": "mmlu_redux", "ok": false, "secs": 0.001, "pred": "0", "gold": 1}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0023, "pred": "1", "gold": 3}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "0", "gold": 1}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "3", "gold": 0}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0017, "pred": "0", "gold": 0}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0004, "pred": "0", "gold": 2}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0001, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.0011, "pred": "0", "gold": 3}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0012, "pred": "2", "gold": 2}
-{"task": "mmlu_redux", "ok": false, "secs": 0.002, "pred": "3", "gold": 1}
-{"task": "mmlu_redux", "ok": true, "secs": 0.0032, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0013, "pred": "0", "gold": 0}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0003, "pred": "0", "gold": 2}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0009, "pred": "0", "gold": 3}
+{"task": "mmlu_redux", "ok": true, "secs": 0.001, "pred": "2", "gold": 2}
+{"task": "mmlu_redux", "ok": false, "secs": 0.0018, "pred": "3", "gold": 1}
+{"task": "mmlu_redux", "ok": true, "secs": 0.0027, "pred": "0", "gold": 0}
 {"task": "mmlu_redux", "ok": false, "secs": 0.0002, "pred": "1", "gold": 0}
-{"task": "gsm8k", "ok": false, "secs": 0.0015, "pred": "0", "gold": "52"}
+{"task": "gsm8k", "ok": false, "secs": 0.0011, "pred": "0", "gold": "52"}
 {"task": "gsm8k", "ok": false, "secs": 0.0, "pred": "0", "gold": "5"}
 {"task": "gsm8k", "ok": false, "secs": 0.0, "pred": "0", "gold": "83"}
 {"task": "gsm8k", "ok": false, "secs": 0.0, "pred": "0", "gold": "10"}

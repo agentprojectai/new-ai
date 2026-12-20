@@ -56,11 +56,11 @@ Cloning into 'work/bigbench-clone'...
 + break
 + '[' 1 = 0 ']'
 + cd work/bigbench-clone
-+ git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing bigbench/benchmark_tasks/repeat_copy_logic
++ git sparse-checkout set bigbench/benchmark_tasks/simple_text_editing bigbench/benchmark_tasks/repeat_copy_logic bigbench/benchmark_tasks/date_understanding bigbench/benchmark_tasks/word_sorting bigbench/benchmark_tasks/dyck_languages
 + git checkout
 Your branch is up to date with 'origin/main'.
 + mkdir -p work/deps/bigbench/bigbench/benchmark_tasks
-+ cp -r work/bigbench-clone/bigbench/benchmark_tasks/simple_text_editing work/bigbench-clone/bigbench/benchmark_tasks/repeat_copy_logic work/deps/bigbench/bigbench/benchmark_tasks/
++ cp -r work/bigbench-clone/bigbench/benchmark_tasks/simple_text_editing work/bigbench-clone/bigbench/benchmark_tasks/repeat_copy_logic work/bigbench-clone/bigbench/benchmark_tasks/date_understanding work/bigbench-clone/bigbench/benchmark_tasks/word_sorting work/bigbench-clone/bigbench/benchmark_tasks/dyck_languages work/deps/bigbench/bigbench/benchmark_tasks/
 + echo '== 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) =='
 == 6. Raw training corpus (Project Gutenberg, Brown, Shakespeare, Plato) ==
 + '[' '!' -f work/corpus/raw.txt ']'

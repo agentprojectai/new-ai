@@ -1,22 +1,24 @@
 {
- "train_secs": null,
+ "train_secs": 21.552406787872314,
  "model_bytes": 5271596,
- "protocol": "identical induced system (same corpus, same 5 demos); items disjoint from BBH by normalized text",
  "superset": {
   "date_understanding": {
    "n": 119,
    "correct": 116,
-   "acc": 0.9747899159663865
+   "acc": 0.9747899159663865,
+   "bbh_n": 245
   },
   "word_sorting": {
    "n": 1650,
    "correct": 1650,
-   "acc": 1.0
+   "acc": 1.0,
+   "bbh_n": 245
   },
   "dyck_languages": {
    "n": 750,
    "correct": 750,
-   "acc": 1.0
+   "acc": 1.0,
+   "bbh_n": 245
   }
  },
  "siblings": {

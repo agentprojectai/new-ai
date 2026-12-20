@@ -12,8 +12,8 @@
   "weft": {
    "corpus_bytes": 24046985,
    "model_bytes": 5271596,
-   "train_secs": 35.37565088272095,
-   "peak_rss_kb": 619840
+   "train_secs": 21.550020217895508,
+   "peak_rss_kb": 620344
   }
  },
  "tasks": {
@@ -22,8 +22,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 15.7072,
-    "secs_first": 15.7072,
+    "secs_total": 11.2582,
+    "secs_first": 11.2582,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -40,8 +40,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 15.8703,
-    "secs_first": 15.8703,
+    "secs_total": 10.731,
+    "secs_first": 10.731,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -58,8 +58,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 148.586,
-    "secs_first": 148.586,
+    "secs_total": 99.6249,
+    "secs_first": 99.6249,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -76,8 +76,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 19.0119,
-    "secs_first": 19.0119,
+    "secs_total": 12.6867,
+    "secs_first": 12.6867,
     "secs_median_steady": 0.0
    },
    "llm": null
@@ -87,9 +87,9 @@
     "n": 27,
     "correct": 22,
     "acc": 0.8148148148148148,
-    "secs_total": 147.90959999999995,
-    "secs_first": 147.8895,
-    "secs_median_steady": 0.0005499999999999999
+    "secs_total": 102.2336,
+    "secs_first": 102.219,
+    "secs_median_steady": 0.00045
    },
    "llm": {
     "n": 27,
@@ -105,8 +105,8 @@
     "n": 42,
     "correct": 41,
     "acc": 0.9761904761904762,
-    "secs_total": 7.320099999999997,
-    "secs_first": 7.3191,
+    "secs_total": 5.113599999999999,
+    "secs_first": 5.1131,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -123,8 +123,8 @@
     "n": 245,
     "correct": 228,
     "acc": 0.9306122448979591,
-    "secs_total": 97.4650000000008,
-    "secs_first": 0.0026,
+    "secs_total": 67.23700000000072,
+    "secs_first": 0.002,
     "secs_median_steady": 0.0001
    },
    "llm": {
@@ -141,8 +141,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 0.025299999999999902,
-    "secs_first": 0.0009,
+    "secs_total": 0.019699999999999936,
+    "secs_first": 0.0007,
     "secs_median_steady": 0.0001
    },
    "llm": {
@@ -159,8 +159,8 @@
     "n": 245,
     "correct": 245,
     "acc": 1.0,
-    "secs_total": 170.2579000000008,
-    "secs_first": 170.2335,
+    "secs_total": 115.5345000000008,
+    "secs_first": 115.5101,
     "secs_median_steady": 0.0001
    },
    "llm": {
@@ -177,9 +177,9 @@
     "n": 240,
     "correct": 57,
     "acc": 0.2375,
-    "secs_total": 0.27119999999999983,
-    "secs_first": 0.0048,
-    "secs_median_steady": 0.0006
+    "secs_total": 0.22530000000000003,
+    "secs_first": 0.0043,
+    "secs_median_steady": 0.0005
    },
    "llm": {
     "n": 240,
@@ -195,8 +195,8 @@
     "n": 100,
     "correct": 0,
     "acc": 0.0,
-    "secs_total": 0.0015,
-    "secs_first": 0.0015,
+    "secs_total": 0.0011,
+    "secs_first": 0.0011,
     "secs_median_steady": 0.0
    },
    "llm": {
@@ -252,7 +252,7 @@
    "weft_n": 27,
    "llm_acc": 0.07407407407407407,
    "llm_n": 27,
-   "weft_steady_s": 0.0005499999999999999,
+   "weft_steady_s": 0.00045,
    "llm_s_per_item": 3.9304296296296304
   },
   {
@@ -297,7 +297,7 @@
    "weft_n": 240,
    "llm_acc": 0.5833333333333334,
    "llm_n": 240,
-   "weft_steady_s": 0.0006,
+   "weft_steady_s": 0.0005,
    "llm_s_per_item": 2.6405466666666655
   },
   {
