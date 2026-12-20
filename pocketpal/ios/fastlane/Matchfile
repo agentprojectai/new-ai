@@ -1,0 +1,24 @@
+git_url(ENV['MATCH_GIT_URL'])
+
+# Through the env variable, not git_basic_authorization(...): fastlane prints
+# Matchfile option values unmasked.
+token = ENV['MATCH_GITHUB_TOKEN'].to_s
+unless token.empty?
+  require 'base64'
+  ENV['MATCH_GIT_BASIC_AUTHORIZATION'] ||= Base64.strict_encode64("x-access-token:#{token}")
+end
+
+storage_mode("git")
+
+type("appstore") # The default type, can be: appstore, adhoc, enterprise or development
+
+app_identifier(["ai.pocketpal"]) 
+username(ENV['APP_STORE_CONNECT_USER_ID'])
+
+# app_identifier(["tools.fastlane.app", "tools.fastlane.app2"])
+# username("user@fastlane.tools") # Your Apple Developer Portal username
+
+# For all available options run `fastlane match --help`
+# Remove the # in the beginning of the line to enable the other options
+
+# The docs are available on https://docs.fastlane.tools/actions/match

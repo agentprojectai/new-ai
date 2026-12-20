@@ -1,0 +1,880 @@
+{
+  "$schema": "https://raw.githubusercontent.com/a-ghorbani/pocketpal-device-rules/main/schema/rules.v2.schema.json",
+  "schema_version": "2.0.0",
+  "platform": "ios",
+  "rules_version": "2026-11-06.1",
+  "updated_at": "2026-11-06T00:00:00Z",
+  "_status": "v1-partial-measured",
+  "_quant_policy": "Q4_K_M is primary for Q4 family on Metal (no Q4_0 fastpath like Android Hex). Metal HAS a Q1_0 fastpath that Android lacks — Bonsai variants are real speed+footprint plays on iOS.",
+  "_selection_policy": {
+    "rule": "Candidate enters tier T iff (Metal TG ngl=99 on rep_device[T] >= tier_floors_metal_tg[T]) AND (peak_load_mem fits ram_band[T] with iOS jetsam margin). Within a tier, candidates are ORDERED — first per model is the primary recommendation.",
+    "tier_floors_metal_tg": {
+      "low": 5,
+      "mid": 8,
+      "high": 10,
+      "flagship": 12
+    },
+    "rep_devices": {
+      "low": {
+        "name": "iPhone XR / iPhone 11",
+        "chip": "A12 / A13",
+        "ram_band": "3-4"
+      },
+      "mid": {
+        "name": "iPhone 13 Pro (iPhone14,2)",
+        "chip": "A15",
+        "ram_band": "4-6"
+      },
+      "high": {
+        "name": "iPhone 15 / iPhone 16",
+        "chip": "A16 / A18",
+        "ram_band": "6-8"
+      },
+      "flagship_A": {
+        "name": "iPhone 17 Pro / Pro Max / Air",
+        "chip": "A18 Pro / A19 / A19 Pro",
+        "ram_band": "8-plus"
+      },
+      "flagship_M": {
+        "name": "iPad Pro M2+ / iPad Air M3+",
+        "chip": "M2 / M3 / M4 / M5",
+        "ram_band": "8-plus"
+      }
+    },
+    "flagship_split_note": "Flagship is bifurcated: A-Pro iPhones ≈ 12-15 TG vs M-series 22-29 TG on 3-4B Q4_K_M. Floor is checked on flagship_A (conservative); numbers that only clear on M-series are listed but flagged as 'iPad/Mac usable'.",
+    "os_killer_margin": "iOS jetsam: 6 GiB iPhone tolerates ~1.7 GB peak (Bonsai-8B Q1_0); 8 GiB iPhone ~3-3.5 GB; M-series iPad 8+ GiB ~6 GB. Used to exclude Qwen3.5-9B Q4_K_M on 8 GiB iPhones."
+  },
+  "classifier": {
+    "ram_bands": [
+      {
+        "id": "lt-3",
+        "max_bytes": 3221225472,
+        "label": "< 3 GiB"
+      },
+      {
+        "id": "3-4",
+        "max_bytes": 4294967296,
+        "label": "3-4 GiB"
+      },
+      {
+        "id": "4-6",
+        "max_bytes": 6442450944,
+        "label": "4-6 GiB"
+      },
+      {
+        "id": "6-8",
+        "max_bytes": 8589934592,
+        "label": "6-8 GiB"
+      },
+      {
+        "id": "8-plus",
+        "max_bytes": null,
+        "label": "8+ GiB"
+      }
+    ],
+    "soc_classes": [
+      "entry",
+      "mid",
+      "flagship"
+    ],
+    "device_id_to_chip": {
+      "iPhone10,1": "A11",
+      "iPhone10,2": "A11",
+      "iPhone10,3": "A11",
+      "iPhone10,4": "A11",
+      "iPhone10,5": "A11",
+      "iPhone10,6": "A11",
+      "iPhone11,2": "A12",
+      "iPhone11,4": "A12",
+      "iPhone11,6": "A12",
+      "iPhone11,8": "A12",
+      "iPhone12,1": "A13",
+      "iPhone12,3": "A13",
+      "iPhone12,5": "A13",
+      "iPhone12,8": "A13",
+      "iPhone13,1": "A14",
+      "iPhone13,2": "A14",
+      "iPhone13,3": "A14",
+      "iPhone13,4": "A14",
+      "iPhone14,2": "A15",
+      "iPhone14,3": "A15",
+      "iPhone14,4": "A15",
+      "iPhone14,5": "A15",
+      "iPhone14,6": "A15",
+      "iPhone14,7": "A15",
+      "iPhone14,8": "A15",
+      "iPhone15,2": "A16",
+      "iPhone15,3": "A16",
+      "iPhone15,4": "A16",
+      "iPhone15,5": "A16",
+      "iPhone16,1": "A17 Pro",
+      "iPhone16,2": "A17 Pro",
+      "iPhone17,1": "A18 Pro",
+      "iPhone17,2": "A18 Pro",
+      "iPhone17,3": "A18",
+      "iPhone17,4": "A18",
+      "iPhone17,5": "A18",
+      "iPhone18,1": "A19 Pro",
+      "iPhone18,2": "A19 Pro",
+      "iPhone18,3": "A19",
+      "iPhone18,4": "A19",
+      "iPad7,11": "A10",
+      "iPad7,12": "A10",
+      "iPad11,1": "A12",
+      "iPad11,2": "A12",
+      "iPad11,3": "A12",
+      "iPad11,4": "A12",
+      "iPad11,6": "A13",
+      "iPad11,7": "A13",
+      "iPad12,1": "A13",
+      "iPad12,2": "A13",
+      "iPad13,1": "A14",
+      "iPad13,2": "A14",
+      "iPad13,4": "M1",
+      "iPad13,5": "M1",
+      "iPad13,6": "M1",
+      "iPad13,7": "M1",
+      "iPad13,8": "M1",
+      "iPad13,9": "M1",
+      "iPad13,10": "M1",
+      "iPad13,11": "M1",
+      "iPad13,16": "M1",
+      "iPad13,17": "M1",
+      "iPad13,18": "A14",
+      "iPad13,19": "A14",
+      "iPad14,1": "A15",
+      "iPad14,2": "A15",
+      "iPad14,3": "M2",
+      "iPad14,4": "M2",
+      "iPad14,5": "M2",
+      "iPad14,6": "M2",
+      "iPad14,8": "M2",
+      "iPad14,9": "M2",
+      "iPad14,10": "M2",
+      "iPad14,11": "M2",
+      "iPad15,3": "M3",
+      "iPad15,4": "M3",
+      "iPad15,5": "M3",
+      "iPad15,6": "M3",
+      "iPad15,7": "A16",
+      "iPad15,8": "A16",
+      "iPad16,1": "A17 Pro",
+      "iPad16,2": "A17 Pro",
+      "iPad16,3": "M4",
+      "iPad16,4": "M4",
+      "iPad16,5": "M4",
+      "iPad16,6": "M4",
+      "iPad17,1": "M5",
+      "iPad17,2": "M5",
+      "iPad17,3": "M5",
+      "iPad17,4": "M5"
+    },
+    "chip_to_class": {
+      "A10": "entry",
+      "A11": "entry",
+      "A12": "entry",
+      "A12X": "entry",
+      "A12Z": "entry",
+      "A13": "entry",
+      "A14": "mid",
+      "A15": "mid",
+      "A16": "mid",
+      "A17": "mid",
+      "A17 Pro": "flagship",
+      "A18": "mid",
+      "A18 Pro": "flagship",
+      "A19": "flagship",
+      "A19 Pro": "flagship",
+      "M1": "flagship",
+      "M2": "flagship",
+      "M3": "flagship",
+      "M4": "flagship",
+      "M5": "flagship"
+    },
+    "device_family_fallback": {
+      "rules": [
+        {
+          "match": {
+            "id_prefix": "iPhone",
+            "id_major_min": 18
+          },
+          "class": "flagship"
+        },
+        {
+          "match": {
+            "id_prefix": "iPhone",
+            "id_major_min": 15
+          },
+          "class": "mid"
+        },
+        {
+          "match": {
+            "id_prefix": "iPad",
+            "id_major_min": 16,
+            "min_ram_bytes": 8589934592
+          },
+          "class": "flagship"
+        },
+        {
+          "match": {
+            "id_prefix": "iPad"
+          },
+          "class": "mid"
+        },
+        {
+          "match": {},
+          "class": "entry"
+        }
+      ]
+    },
+    "tier_matrix": [
+      {
+        "ram_band": "lt-3",
+        "soc_class": "entry",
+        "tier": "low"
+      },
+      {
+        "ram_band": "lt-3",
+        "soc_class": "mid",
+        "tier": "low"
+      },
+      {
+        "ram_band": "lt-3",
+        "soc_class": "flagship",
+        "tier": "low"
+      },
+      {
+        "ram_band": "3-4",
+        "soc_class": "entry",
+        "tier": "low"
+      },
+      {
+        "ram_band": "3-4",
+        "soc_class": "mid",
+        "tier": "low"
+      },
+      {
+        "ram_band": "3-4",
+        "soc_class": "flagship",
+        "tier": "mid"
+      },
+      {
+        "ram_band": "4-6",
+        "soc_class": "entry",
+        "tier": "low"
+      },
+      {
+        "ram_band": "4-6",
+        "soc_class": "mid",
+        "tier": "mid"
+      },
+      {
+        "ram_band": "4-6",
+        "soc_class": "flagship",
+        "tier": "high"
+      },
+      {
+        "ram_band": "6-8",
+        "soc_class": "entry",
+        "tier": "mid"
+      },
+      {
+        "ram_band": "6-8",
+        "soc_class": "mid",
+        "tier": "high"
+      },
+      {
+        "ram_band": "6-8",
+        "soc_class": "flagship",
+        "tier": "high"
+      },
+      {
+        "ram_band": "8-plus",
+        "soc_class": "entry",
+        "tier": "mid"
+      },
+      {
+        "ram_band": "8-plus",
+        "soc_class": "mid",
+        "tier": "high"
+      },
+      {
+        "ram_band": "8-plus",
+        "soc_class": "flagship",
+        "tier": "flagship"
+      }
+    ]
+  },
+  "tiers": {
+    "low": {
+      "description": "5 candidate(s); primary: gemma-3-1b. Validated against community benchmarks.",
+      "candidates": [
+        {
+          "model": "gemma-3-1b",
+          "display_name": "Gemma 3 1B",
+          "quant": "q4_k_m",
+          "hf_repo": "ggml-org/gemma-3-1b-it-GGUF",
+          "hf_filename": "gemma-3-1b-it-Q4_K_M.gguf",
+          "params": 999885952,
+          "size_bytes": 806058240,
+          "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
+          "min_ram_gb": 1.8,
+          "obs_tg": 30.0
+        },
+        {
+          "model": "bonsai-1.7b",
+          "display_name": "Bonsai 1.7B",
+          "quant": "q1_0",
+          "hf_repo": "prism-ml/Bonsai-1.7B-gguf",
+          "hf_filename": "Bonsai-1.7B-Q1_0.gguf",
+          "params": 1720028160,
+          "size_bytes": 248302272,
+          "sha256": "3d7c6c90dd98717a203adb22d5eacd2581850e40aa5327e144b97766cae5f7e3",
+          "min_ram_gb": 1.3,
+          "obs_tg": 51.2,
+          "native_low_bit": true
+        },
+        {
+          "model": "qwen3.5-0.8b",
+          "display_name": "Qwen3.5 0.8B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
+          "hf_filename": "Qwen3.5-0.8B-Q4_K_M.gguf",
+          "params": 752393024,
+          "size_bytes": 532517120,
+          "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+          "min_ram_gb": 2.0,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 204987232,
+            "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "lfm2.5-350m",
+          "display_name": "LFM2.5 350M",
+          "quant": "q4_k_m",
+          "hf_repo": "LiquidAI/LFM2.5-350M-GGUF",
+          "hf_filename": "LFM2.5-350M-Q4_K_M.gguf",
+          "params": 354483968,
+          "size_bytes": 229312224,
+          "sha256": "7e6f72643caafc9a68256686638c4d7916f2cec76d1df478d4c3ddcd95a6aed4",
+          "min_ram_gb": 1.1,
+          "obs_tg": 88.2
+        },
+        {
+          "model": "lfm2.5-vl-450m",
+          "display_name": "LFM2.5-VL 450M",
+          "quant": "q4_k_m",
+          "hf_repo": "LiquidAI/LFM2.5-VL-450M-GGUF",
+          "hf_filename": "LFM2.5-VL-450M-Q4_K_M.gguf",
+          "params": 354483968,
+          "size_bytes": 229313568,
+          "sha256": "1093f1331319199bbcacdbd7ecc9aa6e5678db6b55073948d0f508be90c8ab68",
+          "min_ram_gb": 1.2,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "LiquidAI/LFM2.5-VL-450M-GGUF",
+            "hf_filename": "mmproj-LFM2.5-VL-450m-Q8_0.gguf",
+            "size_bytes": 102815168,
+            "sha256": "ebfc428baa37efad8bae93864f914b2634a09009f91ad59f974fe1a1565d8561",
+            "modalities": ["vision"]
+          }
+        }
+      ]
+    },
+    "mid": {
+      "description": "9 candidate(s); primary: smollm3-3b. Validated against community benchmarks.",
+      "candidates": [
+        {
+          "model": "smollm3-3b",
+          "display_name": "SmolLM3 3B",
+          "quant": "q4_k_m",
+          "hf_repo": "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF",
+          "hf_filename": "HuggingFaceTB_SmolLM3-3B-Q4_K_M.gguf",
+          "params": 3075098624,
+          "size_bytes": 1915305792,
+          "sha256": "519732558d5fa7420ab058e1b776dcfe73da78013c2fe59c7ca43c325ef89132",
+          "min_ram_gb": 2.8
+        },
+        {
+          "model": "lfm2.5-2.6b",
+          "display_name": "LFM2.5 2.6B",
+          "quant": "q4_k_m",
+          "hf_repo": "LiquidAI/LFM2.5-2.6B-GGUF",
+          "hf_filename": "LFM2.5-2.6B-Q4_K_M.gguf",
+          "params": 2697198592,
+          "size_bytes": 1674455040,
+          "sha256": "02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed",
+          "min_ram_gb": 2.6
+        },
+        {
+          "model": "lfm3-1.7b",
+          "display_name": "LFM3 1.7B",
+          "quant": "q4_0",
+          "hf_repo": "LiquidAI/LFM3-1.7B-GGUF",
+          "hf_filename": "LFM3-1.7B-QAD-Q4_0.gguf",
+          "params": 1728801600,
+          "size_bytes": 1049615680,
+          "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+          "min_ram_gb": 1.9,
+          "min_app_version": "1.22.0"
+        },
+        {
+          "model": "qwen3.5-2b",
+          "display_name": "Qwen3.5 2B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/Qwen3.5-2B-GGUF",
+          "hf_filename": "Qwen3.5-2B-Q4_K_M.gguf",
+          "params": 1881825088,
+          "size_bytes": 1280835840,
+          "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+          "min_ram_gb": 2.4,
+          "obs_tg": 18.8,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/Qwen3.5-2B-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 668227264,
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "lfm3-vl-2b",
+          "display_name": "LFM3-VL 2B",
+          "quant": "q4_0",
+          "hf_repo": "LiquidAI/LFM3-VL-2B-GGUF",
+          "hf_filename": "LFM3-VL-2B-QAD-Q4_0.gguf",
+          "params": 1728801600,
+          "size_bytes": 1049615648,
+          "sha256": "621c455376cb96a20891697deb9975c6fb47dd5ea98ed3ad1f3b7e8f24f0b1e6",
+          "min_ram_gb": 2.5,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "LiquidAI/LFM3-VL-2B-GGUF",
+            "hf_filename": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+            "size_bytes": 203031872,
+            "sha256": "c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab",
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "gemma-3-1b",
+          "display_name": "Gemma 3 1B",
+          "quant": "q4_k_m",
+          "hf_repo": "ggml-org/gemma-3-1b-it-GGUF",
+          "hf_filename": "gemma-3-1b-it-Q4_K_M.gguf",
+          "params": 999885952,
+          "size_bytes": 806058240,
+          "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
+          "min_ram_gb": 1.8,
+          "obs_tg": 36.2
+        },
+        {
+          "model": "spark-x2.6-1.7b",
+          "display_name": "Spark-X2.6 1.7B",
+          "quant": "q4_k_m",
+          "hf_repo": "XHToken/Spark-X2.6-1.7B-GGUF",
+          "hf_filename": "Spark-X2.6-1.7B-Q4_K_M.gguf",
+          "params": 1976092672,
+          "size_bytes": 1768720512,
+          "sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+          "min_ram_gb": 2.8,
+          "min_app_version": "1.17.3"
+        },
+        {
+          "model": "ternary-bonsai-2-2b",
+          "display_name": "Ternary Bonsai 2 2B",
+          "quant": "q2_0",
+          "hf_repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+          "hf_filename": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+          "params": 1881825088,
+          "size_bytes": 546689504,
+          "sha256": "c2893fa6f951daee8b7263d5f49b455e57989ef56417a22125b03566dc560650",
+          "min_ram_gb": 2.0,
+          "native_low_bit": true,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+            "hf_filename": "Ternary-Bonsai-2-2B-mmproj-Q8_0.gguf",
+            "size_bytes": 364664352,
+            "sha256": "ac9934e8d7966d0d62442c202ec8fdad99a045dea79366c1a4a246a46f5c0533",
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "ternary-bonsai-2-4b",
+          "display_name": "Ternary Bonsai 2 4B",
+          "quant": "q2_0",
+          "hf_repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+          "hf_filename": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+          "params": 4205751296,
+          "size_bytes": 1212103520,
+          "sha256": "64a5183b44921bdb5ac4a6f5f92007821d6ebe5c66997d3c147fd214ab9433d4",
+          "min_ram_gb": 2.9,
+          "native_low_bit": true,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+            "hf_filename": "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf",
+            "size_bytes": 366894624,
+            "sha256": "db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d",
+            "modalities": ["vision"]
+          }
+        }
+      ]
+    },
+    "high": {
+      "description": "11 candidate(s); primary: gemma-3-4b. Validated against community benchmarks.",
+      "candidates": [
+        {
+          "model": "gemma-3-4b",
+          "display_name": "Gemma 3 4B",
+          "quant": "q4_k_m",
+          "hf_repo": "ggml-org/gemma-3-4b-it-GGUF",
+          "hf_filename": "gemma-3-4b-it-Q4_K_M.gguf",
+          "params": 3880099328,
+          "size_bytes": 2489757856,
+          "sha256": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
+          "min_ram_gb": 4.1,
+          "obs_tg": 11.2
+        },
+        {
+          "model": "gemma-4-e2b",
+          "display_name": "Gemma 4 E2B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/gemma-4-E2B-it-GGUF",
+          "hf_filename": "gemma-4-E2B-it-Q4_K_M.gguf",
+          "params": 4647450147,
+          "size_bytes": 3106738272,
+          "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8",
+          "min_ram_gb": 4.1,
+          "obs_tg": 33.0,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/gemma-4-E2B-it-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 985654080,
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "qwen3.5-4b",
+          "display_name": "Qwen3.5 4B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/Qwen3.5-4B-GGUF",
+          "hf_filename": "Qwen3.5-4B-Q4_K_M.gguf",
+          "params": 4205751296,
+          "size_bytes": 2740937888,
+          "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+          "min_ram_gb": 4.5,
+          "obs_tg": 10.5,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/Qwen3.5-4B-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 672423616,
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "lfm3-vl-2b",
+          "display_name": "LFM3-VL 2B",
+          "quant": "q4_0",
+          "hf_repo": "LiquidAI/LFM3-VL-2B-GGUF",
+          "hf_filename": "LFM3-VL-2B-QAD-Q4_0.gguf",
+          "params": 1728801600,
+          "size_bytes": 1049615648,
+          "sha256": "621c455376cb96a20891697deb9975c6fb47dd5ea98ed3ad1f3b7e8f24f0b1e6",
+          "min_ram_gb": 2.5,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "LiquidAI/LFM3-VL-2B-GGUF",
+            "hf_filename": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+            "size_bytes": 203031872,
+            "sha256": "c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab",
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "lfm3-1.7b",
+          "display_name": "LFM3 1.7B",
+          "quant": "q4_0",
+          "hf_repo": "LiquidAI/LFM3-1.7B-GGUF",
+          "hf_filename": "LFM3-1.7B-QAD-Q4_0.gguf",
+          "params": 1728801600,
+          "size_bytes": 1049615680,
+          "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+          "min_ram_gb": 1.9,
+          "min_app_version": "1.22.0"
+        },
+        {
+          "model": "ministral-3-3b",
+          "display_name": "Ministral 3 3B",
+          "quant": "q4_k_m",
+          "hf_repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+          "hf_filename": "mistralai_Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+          "params": 3429006336,
+          "size_bytes": 2146498528,
+          "sha256": "fec9d28c7f8dab7c6857d54b56c8264cce57d6f6d9003bd4110f6457f071c65a",
+          "min_ram_gb": 3.4,
+          "obs_tg": 36.0
+        },
+        {
+          "model": "tiny-aya-global",
+          "display_name": "Tiny Aya Global 3.35B",
+          "quant": "q4_k_m",
+          "hf_repo": "CohereLabs/tiny-aya-global-GGUF",
+          "hf_filename": "tiny-aya-global-q4_k_m.gguf",
+          "params": 3349227520,
+          "size_bytes": 2143977056,
+          "sha256": "d01d995272af305b2b843efcff8a10cf9869cf53e764cb72b0e91b777484570a",
+          "min_ram_gb": 3.2
+        },
+        {
+          "model": "granite-4.2-3b",
+          "display_name": "Granite 4.2 3B",
+          "quant": "q4_k_m",
+          "hf_repo": "ibm-granite/granite-4.2-3b-GGUF",
+          "hf_filename": "granite-4.2-3b-Q4_K_M.gguf",
+          "params": 3659737600,
+          "size_bytes": 2244011552,
+          "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5",
+          "min_ram_gb": 2.9
+        },
+        {
+          "model": "gemma-3-1b",
+          "display_name": "Gemma 3 1B",
+          "quant": "q4_k_m",
+          "hf_repo": "ggml-org/gemma-3-1b-it-GGUF",
+          "hf_filename": "gemma-3-1b-it-Q4_K_M.gguf",
+          "params": 999885952,
+          "size_bytes": 806058240,
+          "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
+          "min_ram_gb": 1.8,
+          "obs_tg": 45.7
+        },
+        {
+          "model": "spark-x2.6-1.7b",
+          "display_name": "Spark-X2.6 1.7B",
+          "quant": "q4_k_m",
+          "hf_repo": "XHToken/Spark-X2.6-1.7B-GGUF",
+          "hf_filename": "Spark-X2.6-1.7B-Q4_K_M.gguf",
+          "params": 1976092672,
+          "size_bytes": 1768720512,
+          "sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+          "min_ram_gb": 2.8,
+          "min_app_version": "1.17.3"
+        },
+        {
+          "model": "ternary-bonsai-2-4b",
+          "display_name": "Ternary Bonsai 2 4B",
+          "quant": "q2_0",
+          "hf_repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+          "hf_filename": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+          "params": 4205751296,
+          "size_bytes": 1212103520,
+          "sha256": "64a5183b44921bdb5ac4a6f5f92007821d6ebe5c66997d3c147fd214ab9433d4",
+          "min_ram_gb": 2.9,
+          "native_low_bit": true,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+            "hf_filename": "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf",
+            "size_bytes": 366894624,
+            "sha256": "db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d",
+            "modalities": ["vision"]
+          }
+        }
+      ]
+    },
+    "flagship": {
+      "description": "12 candidate(s); primary: gemma-3-4b. Validated against community benchmarks.",
+      "candidates": [
+        {
+          "model": "gemma-3-4b",
+          "display_name": "Gemma 3 4B",
+          "quant": "q4_k_m",
+          "hf_repo": "ggml-org/gemma-3-4b-it-GGUF",
+          "hf_filename": "gemma-3-4b-it-Q4_K_M.gguf",
+          "params": 3880099328,
+          "size_bytes": 2489757856,
+          "sha256": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
+          "min_ram_gb": 4.1
+        },
+        {
+          "model": "gemma-4-e4b",
+          "display_name": "Gemma 4 E4B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/gemma-4-E4B-it-GGUF",
+          "hf_filename": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "params": 7518069290,
+          "size_bytes": 4977171584,
+          "sha256": "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87",
+          "min_ram_gb": 7.3,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/gemma-4-E4B-it-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 990372672,
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "gemma-4-e2b",
+          "display_name": "Gemma 4 E2B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/gemma-4-E2B-it-GGUF",
+          "hf_filename": "gemma-4-E2B-it-Q4_K_M.gguf",
+          "params": 4647450147,
+          "size_bytes": 3106738272,
+          "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8",
+          "min_ram_gb": 4.1,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/gemma-4-E2B-it-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 985654080,
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "lfm2.5-8b-a1b",
+          "display_name": "LFM2.5 8B-A1B",
+          "quant": "q4_k_m",
+          "hf_repo": "LiquidAI/LFM2.5-8B-A1B-GGUF",
+          "hf_filename": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+          "params": 8467856832,
+          "size_bytes": 5155564768,
+          "sha256": "4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0",
+          "min_ram_gb": 6.2
+        },
+        {
+          "model": "lfm3-1.7b",
+          "display_name": "LFM3 1.7B",
+          "quant": "q4_0",
+          "hf_repo": "LiquidAI/LFM3-1.7B-GGUF",
+          "hf_filename": "LFM3-1.7B-QAD-Q4_0.gguf",
+          "params": 1728801600,
+          "size_bytes": 1049615680,
+          "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+          "min_ram_gb": 1.9,
+          "min_app_version": "1.22.0"
+        },
+        {
+          "model": "lfm3-vl-2b",
+          "display_name": "LFM3-VL 2B",
+          "quant": "q4_0",
+          "hf_repo": "LiquidAI/LFM3-VL-2B-GGUF",
+          "hf_filename": "LFM3-VL-2B-QAD-Q4_0.gguf",
+          "params": 1728801600,
+          "size_bytes": 1049615648,
+          "sha256": "621c455376cb96a20891697deb9975c6fb47dd5ea98ed3ad1f3b7e8f24f0b1e6",
+          "min_ram_gb": 2.5,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "LiquidAI/LFM3-VL-2B-GGUF",
+            "hf_filename": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+            "size_bytes": 203031872,
+            "sha256": "c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab",
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "qwen3.5-4b",
+          "display_name": "Qwen3.5 4B",
+          "quant": "q4_k_m",
+          "hf_repo": "unsloth/Qwen3.5-4B-GGUF",
+          "hf_filename": "Qwen3.5-4B-Q4_K_M.gguf",
+          "params": 4205751296,
+          "size_bytes": 2740937888,
+          "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+          "min_ram_gb": 4.5,
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "unsloth/Qwen3.5-4B-GGUF",
+            "hf_filename": "mmproj-F16.gguf",
+            "size_bytes": 672423616,
+            "modalities": ["vision"]
+          }
+        },
+        {
+          "model": "tiny-aya-global",
+          "display_name": "Tiny Aya Global 3.35B",
+          "quant": "q4_k_m",
+          "hf_repo": "CohereLabs/tiny-aya-global-GGUF",
+          "hf_filename": "tiny-aya-global-q4_k_m.gguf",
+          "params": 3349227520,
+          "size_bytes": 2143977056,
+          "sha256": "d01d995272af305b2b843efcff8a10cf9869cf53e764cb72b0e91b777484570a",
+          "min_ram_gb": 3.2
+        },
+        {
+          "model": "granite-4.2-3b",
+          "display_name": "Granite 4.2 3B",
+          "quant": "q4_k_m",
+          "hf_repo": "ibm-granite/granite-4.2-3b-GGUF",
+          "hf_filename": "granite-4.2-3b-Q4_K_M.gguf",
+          "params": 3659737600,
+          "size_bytes": 2244011552,
+          "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5",
+          "min_ram_gb": 2.9
+        },
+        {
+          "model": "gemma-3-1b",
+          "display_name": "Gemma 3 1B",
+          "quant": "q4_k_m",
+          "hf_repo": "ggml-org/gemma-3-1b-it-GGUF",
+          "hf_filename": "gemma-3-1b-it-Q4_K_M.gguf",
+          "params": 999885952,
+          "size_bytes": 806058240,
+          "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
+          "min_ram_gb": 1.8,
+          "obs_tg": 85.6
+        },
+        {
+          "model": "spark-x2.6-4b",
+          "display_name": "Spark-X2.6 4B",
+          "quant": "q4_k_m",
+          "hf_repo": "XHToken/Spark-X2.6-4B-GGUF",
+          "hf_filename": "Spark-X2.6-4B-Q4_K_M.gguf",
+          "params": 4447623680,
+          "size_bytes": 3543441312,
+          "sha256": "91cb2811aebb47ac916aa619d27d4cdd7f4143106b7917accb8ead4cd7f5cbd9",
+          "min_ram_gb": 4.8,
+          "min_app_version": "1.17.3"
+        },
+        {
+          "model": "ternary-bonsai-2-4b",
+          "display_name": "Ternary Bonsai 2 4B",
+          "quant": "q2_0",
+          "hf_repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+          "hf_filename": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+          "params": 4205751296,
+          "size_bytes": 1212103520,
+          "sha256": "64a5183b44921bdb5ac4a6f5f92007821d6ebe5c66997d3c147fd214ab9433d4",
+          "min_ram_gb": 2.9,
+          "native_low_bit": true,
+          "min_app_version": "1.22.0",
+          "multimodal": true,
+          "mmproj": {
+            "hf_repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+            "hf_filename": "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf",
+            "size_bytes": 366894624,
+            "sha256": "db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d",
+            "modalities": ["vision"]
+          }
+        }
+      ]
+    }
+  }
+}
