@@ -86,3 +86,15 @@ All raw per-item logs land in `baselogs/`:
 * **E-4** multistep_arithmetic_two program-length barrier (predicted, confirmed)
 * **E-5** full battery: WEFT vs MiniCPM5-2B → `baselogs/*.json`
 * **E-6** deep-thinking subset → `baselogs/llm_think.json`
+* **E-7** MMLU mechanism selection on held-out dev (I-14): evidence-tail
+  PMI, evidence-weighted PMI, log-lift — two candidates falsified, V4
+  tied and failed battery replication; plain PMI retained
+* **E-8** corpus experiment (I-15): +100 MB text8 Wikipedia layer —
+  dev MMLU neutral (−1 item), battery MMLU −12, date's only change was a
+  different chance-level demo-prior rule; **reverted**, corpus back to
+  byte-identical 24,046,985 B
+* **E-9** retrieval engineering (I-15): packed `array('I')` postings +
+  df-cap search — peak RSS 615 MB → 440 MB, train 42 s → 25 s, scores
+  identical
+* **E-10** infix-notation ALU induction (I-13): multistep_arithmetic_two
+  0.4 % → 100 % on 245/245 held-out, `work/runs/weft_i13_multistep.json`

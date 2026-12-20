@@ -169,6 +169,8 @@ def _op_out_join(st, p):
     st.out = p[0].join(st.units)
 
 def _op_out_int(st, p):
+    if st.out == "\x00":          # failed evaluation upstream: stay failed
+        return
     st.out = str(st.n)
 
 def _op_out_if(st, p):
@@ -182,6 +184,190 @@ def _op_out_const_if_units(st, p):
     k, a, b = p
     u0 = st.units[0].lower() if st.units else ""
     st.out = a if k in u0 else b
+
+
+# --------------------------------------------------------------------------
+# Integer ALU extension: infix-notation evaluation with an *induced*
+# semantic convention (iteration I-13).
+#
+# Boundary decision (documented in docs/ITERATIONS.md I-13): the Loom's
+# library grows one domain-agnostic entry — a generic interpreter for infix
+# notation.  The interpreter fixes only the *structure* of notation
+# (tokens, brackets, unary signs — the orthography, like word tokenisation).
+# Everything semantic — what each operator *means*, how tightly it binds,
+# and associativity — is a DATA CONSTANT enumerated by MDL search over the
+# raw demonstrations.  The machine does not know that '*' means
+# multiplication until the demonstrations force that hypothesis to be the
+# unique description-length minimiser.  Nothing here encodes a benchmark,
+# a task, or an arithmetic fact.
+# --------------------------------------------------------------------------
+
+_ARITH_MEANINGS = ("add", "sub", "mul", "div")
+_ARITH_HYPS: List[tuple] = []            # id -> (meanings, prec, assoc)
+
+
+def lex_infix(s: str) -> List[tuple]:
+    """Lexical segmentation of infix arithmetic notation.
+
+    Notation-level only (orthography): digits group into integers, unary
+    signs fold into literals or become a negation marker before brackets,
+    '+-*/' are operator tokens, brackets are structure, '=' terminates.
+    No evaluation semantics live here.
+    """
+    toks: List[tuple] = []
+    last = None          # None | 'val' | 'op' | 'lp' | 'rp'
+    i, n = 0, len(s)
+    while i < n:
+        c = s[i]
+        if c.isspace():
+            i += 1
+            continue
+        if c == "=":
+            break
+        if c.isdigit():
+            j = i
+            while j < n and s[j].isdigit():
+                j += 1
+            toks.append(("num", int(s[i:j])))
+            last, i = "val", j
+            continue
+        if c in "*/":
+            toks.append(("op", c))
+            last, i = "op", i + 1
+            continue
+        if c in "+-":
+            if last in (None, "op", "lp"):
+                if c == "+":                    # unary plus is a no-op
+                    i += 1
+                    continue
+                if i + 1 < n and s[i + 1].isdigit():
+                    j = i + 1
+                    while j < n and s[j].isdigit():
+                        j += 1
+                    toks.append(("num", -int(s[i + 1:j])))
+                    last, i = "val", j
+                    continue
+                toks.append(("neg",))           # negation of a bracketed group
+                last, i = "op", i + 1
+                continue
+            toks.append(("op", c))
+            last, i = "op", i + 1
+            continue
+        if c == "(":
+            toks.append(("lp",))
+            last, i = "lp", i + 1
+            continue
+        if c == ")":
+            toks.append(("rp",))
+            last, i = "rp", i + 1
+            continue
+        i += 1                                 # unknown glyph: skip (notation)
+    return toks
+
+
+def eval_infix(s: str, meanings: dict, prec: dict, assoc: str):
+    """Evaluate infix notation under a *given* convention. Returns None on
+    any malformed input (the stage then reports failure, never a guess)."""
+    toks = lex_infix(s)
+    if not toks:
+        return None
+    pos = 0
+
+    def primary():
+        nonlocal pos
+        if pos >= len(toks):
+            raise ValueError
+        t = toks[pos]
+        if t[0] == "num":
+            pos += 1
+            return t[1]
+        if t[0] == "neg":
+            pos += 1
+            return -primary()
+        if t[0] == "lp":
+            pos += 1
+            v = expr(1)
+            if pos >= len(toks) or toks[pos][0] != "rp":
+                raise ValueError
+            pos += 1
+            return v
+        raise ValueError
+
+    def expr(minp: int):
+        nonlocal pos
+        left = primary()
+        while pos < len(toks) and toks[pos][0] == "op":
+            op = toks[pos][1]
+            p = prec.get(op)
+            if p is None or p < minp:
+                break
+            pos += 1
+            right = expr(p + 1 if assoc == "L" else p)
+            m = meanings[op]
+            if m == "add":
+                left = left + right
+            elif m == "sub":
+                left = left - right
+            elif m == "mul":
+                left = left * right
+            else:
+                if right == 0 or left % right != 0:
+                    raise ValueError
+                left = left // right
+        return left
+
+    try:
+        v = expr(1)
+        return v if pos == len(toks) else None
+    except (ValueError, RecursionError, TypeError):
+        return None
+
+
+def register_arith_hypotheses(demos: List[Tuple[str, str]]) -> List[int]:
+    """Enumerate every reading of the observed notation and keep the ones
+    that are *consistent with all raw demonstrations* (MDL: L(D|h)=0).
+
+    Tie-break among consistent readings is a simplicity prior on the
+    convention itself (fewer distinct binding levels = shorter code),
+    then a deterministic order — data-independent, no task knowledge.
+    """
+    ops = sorted({t[1] for inp, _ in demos
+                  for t in lex_infix(inp) if t[0] == "op"})
+    if not ops:
+        return []
+    import itertools
+    full: List[tuple] = []
+    for means in itertools.product(_ARITH_MEANINGS, repeat=len(ops)):
+        meanings = dict(zip(ops, means))
+        for precs in itertools.product((1, 2, 3), repeat=len(ops)):
+            prec = dict(zip(ops, precs))
+            for assoc in ("L", "R"):
+                hyp = (meanings, prec, assoc)
+                if all((v := eval_infix(inp, meanings, prec, assoc)) is not None
+                       and str(v) == tgt.strip() for inp, tgt in demos):
+                    full.append(hyp)
+    if not full:
+        return []
+    full.sort(key=lambda h: (len(set(h[1].values())),
+                             tuple(h[0].get(o, "") for o in ops),
+                             tuple(h[1][o] for o in ops), h[2]))
+    ids = []
+    for hyp in full[:8]:
+        ids.append(len(_ARITH_HYPS))
+        _ARITH_HYPS.append(hyp)
+    return ids
+
+
+def _op_eval_arith(st: State, p):
+    hyp_id = p[0]
+    hyp = _ARITH_HYPS[hyp_id] if hyp_id < len(_ARITH_HYPS) else None
+    v = eval_infix(st.s, *hyp) if hyp else None
+    if v is None:
+        st.n = 0
+        st.out = "\x00"        # poison: a failed evaluation never matches
+    else:
+        st.n = v
+
 
 OPS: Dict[str, Callable] = {
     "words": _op_words, "chars": _op_chars, "sentences": _op_sentences,
@@ -197,6 +383,7 @@ OPS: Dict[str, Callable] = {
     "parse_at": _op_parse_at,
     "addmod2": _op_addmod2, "mod2": _op_mod2,
     "repjoin": _op_repjoin,
+    "eval_arith": _op_eval_arith,
     "out_join": _op_out_join, "out_int": _op_out_int, "out_if": _op_out_if,
     "out_const_if_units": _op_out_const_if_units,
 }
@@ -261,6 +448,9 @@ class ConstPool:
         self.target_strs = sorted(strs.keys())[:16] + ["Yes", "No"]
         self.seps = [" ", "", "\n", ", ", ", ", "-"]
         self.small_ints = [0, 1, 2, 3, 4, 5, 6, 7, -1]
+        # ids of arithmetic-convention hypotheses consistent with the demos
+        # (filled by induce(); see register_arith_hypotheses)
+        self.arith: List[int] = []
 
     def cost(self, x: str) -> float:
         import math
@@ -280,6 +470,8 @@ def run_program(inp: str, prog: Sequence[Stage], const: str = "") -> str:
     last_out = ""
     for op, p in prog:
         OPS[op](st, p)
+        if st.out == "\x00":
+            return "\x00"        # failed evaluation: propagate, never guess
         if st.out:
             last_out = st.out
     return last_out if last_out else (" ".join(st.units) if st.units else str(st.n))
@@ -339,6 +531,8 @@ def candidates(pool: ConstPool, st: Optional[State] = None) -> List[Stage]:
             for b in pool.target_strs[:4]:
                 if a != b:
                     cands.append(("out_const_if_units", (t, a, b)))
+    for hid in pool.arith:
+        cands.append(("eval_arith", (hid,)))
     return cands
 
 
@@ -463,7 +657,7 @@ def _enum_phased(demos: List[Tuple[str, str]], pool: ConstPool) -> Optional[Solu
                                            "swapends", "sort", "revlist",
                                            "take", "tail", "filter", "replace")]
     accs = [c for c in cands if c[0] in ("count", "count_filter", "sum_int",
-                                          "sum_len", "parse_at")]
+                                          "sum_len", "parse_at", "eval_arith")]
     intmods = [("mod2", ()), ("addmod2", (1,))]
     outs = [c for c in cands if c[0] in ("out_if", "out_const_if_units",
                                           "out_join", "out_int", "repjoin")]
@@ -520,6 +714,7 @@ def induce(demos: List[Tuple[str, str]], depth: int = 6,
     Returns a Solution whose `prog` runs on the raw input string.
     """
     pool = ConstPool(demos, cost_fn=cost_fn)
+    pool.arith = register_arith_hypotheses(demos)
     sol = _beam_search(demos, pool, depth=depth, beam=beam)
     sol2 = _enum_phased(demos, pool)
     if sol2 is not None and (sol is None or (sol2.coverage, -sol2.cost) >

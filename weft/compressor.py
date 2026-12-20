@@ -141,10 +141,11 @@ class InterpolatedNGram:
 
     # ---------------- compression-based QA ----------------
 
-    def pmi_choice(self, question: str, options: List[str]) -> int:
-        best_i, best_s = 0, -1e18
+    def pmi_scores(self, question: str, options: List[str]) -> List[float]:
+        """Compression-based PMI score for each option (nats)."""
+        scores: List[float] = []
         q_ids = [self.vocab.get(t, -1) for t in tokenize(question)]
-        for i, opt in enumerate(options):
+        for opt in options:
             o_toks = tokenize(opt)
             o_ids = [self.vocab.get(t, -1) for t in o_toks]
             joint = [x for x in q_ids if x >= 0] + [x for x in o_ids if x >= 0]
@@ -152,10 +153,12 @@ class InterpolatedNGram:
             s_joint = sum(self.logprob_ids(joint, j) for j in range(qn, len(joint)))
             s_alone = sum(self.logprob_ids(o_ids, j)
                           for j in range(1, len(o_ids)) if o_ids[j] >= 0)
-            s = s_joint - 0.5 * s_alone
-            if s > best_s:
-                best_i, best_s = i, s
-        return best_i
+            scores.append(s_joint - 0.5 * s_alone)
+        return scores
+
+    def pmi_choice(self, question: str, options: List[str]) -> int:
+        scores = self.pmi_scores(question, options)
+        return max(range(len(scores)), key=lambda i: scores[i])
 
     def token_bits(self, tok: str) -> float:
         """Code length in bits of a constant under the language model —
