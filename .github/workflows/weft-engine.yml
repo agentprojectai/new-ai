@@ -1,0 +1,339 @@
+# WEFT engine: prove the TypeScript runtime is byte-identical to the
+# Python reference, keep the vendored PocketPal fork type-clean, and
+# build the PocketPal APK that ships the engine.
+#
+#   weft-equivalence — THE SCIENCE GATE: retrain the WEFT state from the
+#       committed corpus recipe, export + verify the GGUF, compile
+#       pocketpal/src/weft/*.ts, and run the 1,879-item battery. The
+#       job FAILS if a single prediction differs from the Python ground
+#       truth in baselogs/weft.json.items.jsonl.
+#   weft-typecheck   — yarn lint + typecheck + jest on the fork.
+#   weft-apk         — upstream's proven Android recipe (from-source
+#       llama.rn, payload gates) producing the installable APK.
+#
+# Everything runs on free GitHub-hosted runners; the WEFT training that
+# the equivalence job performs is the same 25 s CPU training used in the
+# released results (no GPU, no paid compute).
+
+name: WEFT Engine
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'pocketpal/**'
+      - 'weft/**'
+      - 'eval/**'
+      - 'scripts/**'
+      - '.github/workflows/weft-engine.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'pocketpal/**'
+      - 'weft/**'
+      - 'eval/**'
+      - 'scripts/**'
+      - '.github/workflows/weft-engine.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weft-equivalence:
+    name: Byte-equivalence with Python (1,879 items)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.0'
+
+      - name: Fetch the raw training corpus
+        run: WEFT_CORPUS_ONLY=1 bash scripts/fetch_baseline.sh
+
+      - name: Train (in-process, CPU) and export the GGUF with verification
+        run: python3 scripts/export_gguf.py --out work/models/weft.gguf --verify
+
+      - name: Compile the TypeScript WEFT runtime
+        run: |
+          npx -y -p typescript tsc pocketpal/src/weft/*.ts \
+            --outDir work/weft-js --module commonjs --target es2020 \
+            --esModuleInterop --skipLibCheck
+
+      - name: Byte-equivalence battery (fails on any divergence)
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          node scripts/run_weft_js_battery.js 2>&1 | tee work/js_battery_ci.log
+          # unreachable on mismatch (set -e) — only reached on PASS
+          grep -E 'agreement|macro' work/js_battery_ci.log | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload battery log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weft-js-battery-log
+          path: work/js_battery_ci.log
+          if-no-files-found: ignore
+
+  weft-typecheck:
+    name: Fork lint + typecheck + unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pocketpal
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.0'
+          cache: 'yarn'
+          cache-dependency-path: pocketpal/yarn.lock
+
+      - name: Install Yarn
+        run: npm install -g yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Restore enriched-markdown native assets
+        run: INIT_CWD="$GITHUB_WORKSPACE/pocketpal" node node_modules/react-native-enriched-markdown/postinstall.mjs
+
+      - name: Run ESLint
+        run: yarn lint
+
+      - name: Run TypeScript type check
+        run: yarn typecheck
+
+      - name: Run unit tests
+        run: yarn test --coverage
+
+  weft-apk:
+    name: PocketPal APK with the WEFT engine
+    needs: [weft-equivalence, weft-typecheck]
+    runs-on: ubuntu-latest
+    env:
+      # Declared here rather than in android/gradle.properties: llama.rn's
+      # own android/gradle.properties sets rnllamaBuildFromSource, and a
+      # subproject's value beats the root project's, so only an
+      # environment property or -P wins.
+      ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'true'
+    defaults:
+      run:
+        working-directory: pocketpal
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Maximize build space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          df -h /
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.0'
+          cache: 'yarn'
+          cache-dependency-path: pocketpal/yarn.lock
+
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: pocketpal/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('pocketpal/yarn.lock', 'pocketpal/patches/**') }}
+
+      - name: Install Yarn
+        run: npm install -g yarn
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Restore enriched-markdown native assets
+        run: INIT_CWD="$GITHUB_WORKSPACE/pocketpal" node node_modules/react-native-enriched-markdown/postinstall.mjs
+
+      - name: Derive the rnllama variant allowlist from the payload manifest
+        run: |
+          set -euo pipefail
+          VARIANTS=$(node scripts/verify-android-payload.js --print-variants)
+          echo "Declared allowlist: $VARIANTS"
+          echo "ORG_GRADLE_PROJECT_rnllamaVariants=$VARIANTS" >> "$GITHUB_ENV"
+
+      - name: Cache llama.rn native build tree
+        uses: actions/cache@v4
+        with:
+          path: pocketpal/node_modules/llama.rn/android/.cxx
+          key: ${{ runner.os }}-cxx-${{ hashFiles('pocketpal/yarn.lock', 'pocketpal/patches/**', 'pocketpal/scripts/android-payload-manifest.json') }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+          cache-dependency-path: 'pocketpal/android/**/*.gradle*'
+
+      - name: Set up the Hexagon SDK
+        uses: ./pocketpal/.github/actions/setup-hexagon-sdk
+
+      - name: Set up ccache
+        uses: ./pocketpal/.github/actions/setup-ccache
+
+      - name: Create dummy google-services.json for CI
+        run: |
+          cat > android/app/google-services.json << 'EOL'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "dummy-project-for-ci",
+              "storage_bucket": "dummy-project-for-ci.appspot.com"
+            },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                "android_client_info": {
+                  "package_name": "com.pocketpalai"
+                }
+              },
+              "api_key": [{
+                "current_key": "dummy-api-key-for-ci-builds"
+              }]
+            }]
+          }
+          EOL
+
+      - name: Create dummy .env file for CI
+        run: |
+          cat > .env << 'EOL'
+          FIREBASE_FUNCTIONS_URL=https://dummy-firebase-url.com
+
+          # PalsHub/Supabase Configuration
+          SUPABASE_URL=https://dummy-supabase-url.supabase.co
+          SUPABASE_ANON_KEY=dummy-anon-key-for-ci-builds
+          PALSHUB_API_BASE_URL=https://dummy-palshub-api.com
+
+          # App Configuration
+          APP_URL=pocketpal://app
+
+          # Feature Flags (true/false)
+          ENABLE_PALSHUB_INTEGRATION=true
+          ENABLE_AUTHENTICATION=true
+          ENABLE_OFFLINE_MODE=true
+
+          # Google Sign-In Configuration
+          GOOGLE_IOS_CLIENT_ID=dummy-ios-client-id.apps.googleusercontent.com
+          GOOGLE_WEB_CLIENT_ID=dummy-web-client-id.apps.googleusercontent.com
+          EOL
+
+      - name: Create dummy release keystore for CI
+        working-directory: pocketpal/android/app
+        run: |
+          keytool -genkeypair -v \
+            -storetype PKCS12 \
+            -keystore pocketpal-release-key.keystore \
+            -alias pocketpal_key_alias \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass dummy-ci-password \
+            -keypass dummy-ci-password \
+            -dname "CN=CI Build, OU=CI, O=PocketPal, L=CI, S=CI, C=US"
+
+      - name: Build Android Release
+        working-directory: pocketpal/android
+        env:
+          APP_RELEASE_STORE_PASSWORD: dummy-ci-password
+          APP_RELEASE_KEY_PASSWORD: dummy-ci-password
+        run: |
+          set -euo pipefail
+          if [ "${ORG_GRADLE_PROJECT_rnllamaBuildFromSource:-}" != "true" ]; then
+            echo "::error::ORG_GRADLE_PROJECT_rnllamaBuildFromSource is '${ORG_GRADLE_PROJECT_rnllamaBuildFromSource:-<unset>}', expected 'true'."
+            exit 1
+          fi
+          ./gradlew assembleProdRelease 2>&1 | tee android-build.log
+
+      - name: ccache statistics
+        if: always()
+        run: ccache --show-stats || echo "ccache unavailable (its setup step did not complete)"
+
+      - name: Verify the variant allowlist reached the llama.rn build
+        run: |
+          set -euo pipefail
+          VARIANTS=$(node scripts/verify-android-payload.js --print-variants)
+          if ! grep -qF "Building rnllama variants: $VARIANTS" android/android-build.log; then
+            echo "::error::llama.rn did not report building the declared variant set."
+            echo "Expected: $VARIANTS"
+            grep -F "rnllama variants" android/android-build.log || echo "  (no such line at all)"
+            exit 1
+          fi
+          echo "OK: llama.rn reported the declared variant list."
+
+      - name: Verify the Android payload
+        run: |
+          node scripts/verify-android-payload.js \
+            --apk android/app/build/outputs/apk/prod/release/app-prod-release.apk \
+            --report payload-report.txt
+
+      - name: Upload payload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: payload-report
+          path: pocketpal/payload-report.txt
+          if-no-files-found: ignore
+
+      - name: Verify prod APK has no automation-bridge code (DCE sanity check)
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/prod/release/app-prod-release.apk
+          echo "Checking bundle inside $APK for E2E markers..."
+          WORK=$(mktemp -d)
+          unzip -p "$APK" assets/index.android.bundle > "$WORK/bundle" || {
+            echo "FAIL: could not extract assets/index.android.bundle from APK"
+            exit 1
+          }
+          MARKERS=(
+            'AUTOMATION_BRIDGE'
+            'memory-snapshot-label'
+            'memory-snapshot-result'
+            'BENCH_RUN_MATRIX'
+            'bench-runner-screen-status'
+            'ASR_AUTOMATION_STATE'
+            'VOICE_AUTOMATION_STATE'
+            'IAP_API_BASE_OVERRIDE'
+            'IAP_FAKE_STORE'
+            'PLUS_SHIP_OVERRIDE'
+            'PLUS_GATE_PROBE'
+          )
+          FAIL=0
+          for m in "${MARKERS[@]}"; do
+            if grep -q -F "$m" "$WORK/bundle"; then
+              echo "FAIL: prod bundle contains automation marker: $m"
+              FAIL=1
+            fi
+          done
+          if [ "$FAIL" -ne 0 ]; then
+            echo "::error::The automation bridge was not DCE-stripped from the prod build."
+            exit 1
+          fi
+          echo "OK: prod bundle contains zero automation markers."
+
+      - name: Verify the Plus store gate
+        run: scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: weft-pocketpal-apk
+          path: pocketpal/android/app/build/outputs/apk/prod/release/app-prod-release.apk
