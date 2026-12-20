@@ -83,6 +83,23 @@ jobs:
           path: work/js_battery_ci.log
           if-no-files-found: ignore
 
+      - name: Build the offline browser runtime
+        run: node scripts/build_weft_web.js
+
+      - name: Browser-bundle byte-equivalence (same 1,879 items)
+        run: |
+          set -euo pipefail
+          node scripts/run_weft_web_battery.js 2>&1 | tee work/web_battery_ci.log
+          grep -E 'agreement|macro' work/web_battery_ci.log | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload offline web app
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weft-offline-webapp
+          path: weft-web/index.html
+          if-no-files-found: error
+
   weft-typecheck:
     name: Fork lint + typecheck + unit tests
     runs-on: ubuntu-latest
