@@ -54,6 +54,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22.21.0'
+          cache: 'yarn'
+          cache-dependency-path: pocketpal/yarn.lock
+
+      - name: Install Yarn
+        run: npm install -g yarn
+
+      # The RN glue (context.ts/rn.ts) imports app packages for their
+      # types; the engine files themselves are dependency-free. Scripts
+      # are skipped (no natives needed for tsc) but the repo patches are
+      # applied so patched type surfaces match.
+      - name: Install fork dependencies (types for the RN glue)
+        working-directory: pocketpal
+        run: |
+          yarn install --frozen-lockfile --ignore-scripts
+          npx patch-package --error-on-fail
 
       - name: Fetch the raw training corpus
         run: WEFT_CORPUS_ONLY=1 bash scripts/fetch_baseline.sh
