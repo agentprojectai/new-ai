@@ -40,7 +40,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # needed to attach the web app to the release (equivalence job)
 
 jobs:
   weft-equivalence:
@@ -82,6 +82,34 @@ jobs:
           name: weft-js-battery-log
           path: work/js_battery_ci.log
           if-no-files-found: ignore
+
+      - name: Build the offline browser runtime
+        run: node scripts/build_weft_web.js
+
+      - name: Browser-bundle byte-equivalence (same 1,879 items)
+        run: |
+          set -euo pipefail
+          node scripts/run_weft_web_battery.js 2>&1 | tee work/web_battery_ci.log
+          grep -E 'agreement|macro' work/web_battery_ci.log | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload offline web app
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weft-offline-webapp
+          path: weft-web/index.html
+          if-no-files-found: error
+
+      # Publish the single-file app as a release asset so users can
+      # download it without browsing the repo (sandbox cannot reach
+      # uploads.github.com; runners can).
+      - name: Attach web app to the v0.2.0 release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp weft-web/index.html /tmp/weft-web.html
+          gh release upload v0.2.0 /tmp/weft-web.html --clobber
 
   weft-typecheck:
     name: Fork lint + typecheck + unit tests

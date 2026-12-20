@@ -93,7 +93,7 @@ async function main() {
       // (run_battery.py: `"pred": pred_s[:500]`) — compare like for like.
       if (pred.slice(0, 500) === g.pred) match++;
       total++;
-      if (pred !== g.pred) {
+      if (pred.slice(0, 500) !== g.pred) {
         console.log(
           `  MISMATCH ${task.task} #${goldIdx}: js=${JSON.stringify(pred.slice(0, 80))} py=${JSON.stringify(String(g.pred).slice(0, 80))}`,
         );
