@@ -43,19 +43,7 @@ jobs:
               --repo "${{ github.repository }}" \
               --target "${{ github.sha }}" \
               --title "WEFT v0.2.0 — weightless model as GGUF (5.27 MB state)" \
-              --notes "## weft.gguf — the weightless model in a standard GGUF container
-
-**Direct download:** https://github.com/${{ github.repository }}/releases/download/v0.2.0/weft.gguf
-
-- architecture: \`weft\` (general.architecture = weft)
-- contents: interpolated-PPM count tensors (orders 1-5), unigram table, 65,724-token vocabulary, training hyperparameters — the entire trained state of the Weightless Executable Field Theory machine (~25 s of CPU training on 24 MB of raw literature)
-- validated: round-trip verified by \`scripts/export_gguf.py --verify\` and parsed by the official \`gguf-py\` reader (unigram sum = 6,815,336 tokens, exact)
-- size: 23 MB container (5.27 MB pickled runtime state)
-
-### Using it
-Stock llama.cpp / PocketPal refuse unknown architectures by design — no fixed ggml graph executes induced programs. The on-device runtime port is specified in docs/POCKETPAL.md (stage 2). This release is stage 1: the model file itself.
-
-Reproduce: \`python3 scripts/export_gguf.py --out weft.gguf --verify\`."
+              --notes-file docs/RELEASE_V0.2.0.md
           fi
           gh release view v0.2.0 \
             --repo "${{ github.repository }}" \
