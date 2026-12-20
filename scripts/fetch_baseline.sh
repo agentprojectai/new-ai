@@ -77,6 +77,12 @@ for t in simple_text_editing repeat_copy_logic; do
   fi
 done
 
+echo "== 5b. llama.cpp source (needed to build the baseline on cache misses) =="
+if [ ! -d work/deps/llama.cpp/.git ]; then
+  git clone --depth 1 https://github.com/ggml-org/llama.cpp.git \
+    work/deps/llama.cpp
+fi
+
 fi  # WEFT_CORPUS_ONLY
 
 # (I-15 experiment, reverted — see docs/ITERATIONS.md: a text8 Wikipedia
