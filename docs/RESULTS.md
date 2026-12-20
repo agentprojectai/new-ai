@@ -6,8 +6,10 @@
 `MiniCPM5-2B-Q4_K_M.gguf`, the raw corpora and the datasets in one pass,
 trains WEFT, runs both backends and uploads **`weft-battery-report.json`**,
 **`weft-battery.items.jsonl`** (one scored line per item), the raw logs of
-every task and a `battery_summary.md` under **Artifacts**. (A run on a push
-to `main` publishes `results.json` to `gh-pages/results.json`.)
+every task and a `battery_summary.md` under **Artifacts**; the WEFT
+per-task scores are also emitted as check annotations (readable through
+the Checks API). The committed `results.json` in this repository is
+generated from `baselogs/` by `scripts/make_results.py`.
 
 ## Summary — WEFT vs MiniCPM5-2B (2.52 B params, Q4, CPU)
 
