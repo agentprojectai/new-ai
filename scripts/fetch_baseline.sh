@@ -52,8 +52,20 @@ for t in simple_text_editing repeat_copy_logic; do
   d=work/deps/bigbench/bigbench/benchmark_tasks/$t
   if [ ! -f "$d/task.json" ]; then
     mkdir -p "$d"
-    curl -s "https://api.github.com/repos/google/BIG-bench/contents/benchmark_tasks/$t/task.json" \
-      | python3 -c "import json,sys,base64; d=json.load(sys.stdin); open('$d/task.json','wb').write(base64.b64decode(d['content']))"
+    # authenticated fetch (unauthenticated contents API is rate-limited on
+    # shared IPs); gh is preinstalled on GitHub-hosted runners
+    auth_hdr=""
+    if [ -n "${GITHUB_TOKEN:-}" ]; then auth_hdr="Authorization: Bearer $GITHUB_TOKEN"
+    elif [ -n "${GH_TOKEN:-}" ]; then auth_hdr="Authorization: Bearer $GH_TOKEN"; fi
+    if [ -n "$auth_hdr" ]; then
+      curl -s -H "$auth_hdr" \
+        "https://api.github.com/repos/google/BIG-bench/contents/bigbench/benchmark_tasks/$t/task.json" \
+        | python3 -c "import json,sys,base64; d=json.load(sys.stdin); open('$d/task.json','wb').write(base64.b64decode(d['content']))"
+    else
+      gh api repos/google/BIG-bench/contents/bigbench/benchmark_tasks/$t/task.json --jq .content \
+        | base64 -d > "$d/task.json"
+    fi
+    test -s "$d/task.json"
   fi
 done
 
