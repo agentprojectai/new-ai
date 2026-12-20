@@ -3,7 +3,7 @@
 # items up to that point are preserved in llm_direct.json.items.jsonl).
 # Order: high-value MC block first; zero-signal multistep last.
 set -u
-cd /home/user/new-ai
+cd "$(dirname "$0")/.."
 python3 -u eval/run_battery.py --backend llama \
   --tasks date_understanding,logical_deduction_three_objects,tracking_shuffled_objects_three_objects \
   --out baselogs/llm_mc1.json

@@ -7,15 +7,16 @@ item is included — test data never enters training.
 import glob
 import os
 
-OUT = "/home/user/new-ai/work/corpus/raw.txt"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "work", "corpus", "raw.txt")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 files = [
-    "/home/user/new-ai/work/deps/char-rnn-master/data/tinyshakespeare/input.txt",
-    "/home/user/new-ai/work/deps/plato/republic.txt",
+    os.path.join(ROOT, "work/deps/char-rnn-master/data/tinyshakespeare/input.txt"),
+    os.path.join(ROOT, "work/deps/plato/republic.txt"),
 ]
-files += sorted(glob.glob("/home/user/new-ai/work/deps/nlu1/brown/*"))
-files += sorted(glob.glob("/home/user/new-ai/work/deps/nlu1/gutenberg/*.txt"))
+files += sorted(glob.glob(os.path.join(ROOT, "work/deps/nlu1/brown/*")))
+files += sorted(glob.glob(os.path.join(ROOT, "work/deps/nlu1/gutenberg/*.txt")))
 
 n = 0
 with open(OUT, "w", encoding="utf-8") as out:

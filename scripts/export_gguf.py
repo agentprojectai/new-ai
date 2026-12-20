@@ -175,7 +175,8 @@ def export(out_path: str, corpus_paths=None) -> dict:
         "vocab_size": len(lm.ivocab),
         "total_tokens": lm.total,
         "corpus_bytes": sum(os.path.getsize(p) for p in
-                            (corpus_paths or ["/home/user/new-ai/work/corpus/raw.txt"])
+                            (corpus_paths or [os.path.join(ROOT,
+                             "work", "corpus", "raw.txt")])
                             if os.path.isfile(p)),
     }
 
