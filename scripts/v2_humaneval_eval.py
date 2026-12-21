@@ -39,6 +39,9 @@ def chat_completion(host, prompt, max_tokens=512):
         "temperature": 0.0,
         "top_p": 1.0,
         "max_tokens": max_tokens,
+        # MiniCPM5's template preserves reasoning by default — thinking eats
+        # the whole budget and leaves `content` empty. Force it off.
+        "chat_template_kwargs": {"enable_thinking": False},
     }
     last = None
     for attempt in range(5):
