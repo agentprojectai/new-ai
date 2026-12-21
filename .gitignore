@@ -7,3 +7,5 @@ __pycache__/
 .venv/
 weft-web/v2-model*.f32
 weft-web/v2-model*_manifest.json
+weft-web/model.f32
+weft-web/model_manifest.json
