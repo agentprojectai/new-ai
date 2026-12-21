@@ -313,6 +313,29 @@ def get_batch(data, B, T):
     return x, y
 
 
+def def_offsets(data):
+    """Line offsets starting with 'def '/'class ' (byte-prefix match on
+    raw bytes — a data-windowing choice like sentence packing, NOT a
+    parser or solver). Used by --anchor-def to align training windows
+    with the function-completion protocol evaluated in E6."""
+    import re
+    b = bytes(data)
+    return torch.tensor(
+        [m.start() for m in re.finditer(rb"(?m)^(def |class )", b)],
+        dtype=torch.long)
+
+
+def get_batch_anchored(data, B, T, offs, tail=1):
+    """Windows that START at a def/class line (train split only)."""
+    valid = offs[offs <= len(data) - T - 1 - tail]
+    if len(valid) == 0:
+        return get_batch(data, B, T)
+    ix = valid[torch.randint(len(valid), (B,))]
+    x = torch.stack([data[i:i + T] for i in ix])
+    y = torch.stack([data[i + 1:i + T + 1 + tail - 1] for i in ix])
+    return x, y
+
+
 def aggregate(paths, out):
     state = None
     for p in paths:
@@ -344,6 +367,9 @@ def main():
     ap.add_argument("--aggregate", default=None,
                     help="comma-separated ckpts to average, then exit")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--anchor-def", action="store_true",
+                    help="train windows start at def/class lines "
+                         "(format-alignment experiment; val stays random)")
     ap.add_argument("--save-init", action="store_true",
                     help="save the (seeded) initial weights and exit — "
                          "shared-init artifact for sharded workflows")
@@ -386,6 +412,16 @@ def main():
 
     train, val = load_code(args.chars, args.shard, args.num_shards)
     print(f"data: {len(train):,} train bytes, {len(val):,} val bytes")
+    if args.anchor_def:
+        _offs = def_offsets(train)
+        _base_fn = batch_fn
+        print(f"anchor-def: {len(_offs)} def/class starts in train split")
+
+        def batch_fn(data, B, T, _o=_offs, _f=_base_fn):  # noqa: F811
+            if data is train:
+                tail = 1 if args.arch == "plain" else 4
+                return get_batch_anchored(data, B, T, _o, tail)
+            return _f(data, B, T)  # val stays uniformly random
     if len(train) < args.ctx + 2:
         raise SystemExit("shard too small — increase --chars")
 
