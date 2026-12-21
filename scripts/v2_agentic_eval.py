@@ -291,7 +291,8 @@ def main():
     ap.add_argument("--host", default="http://127.0.0.1:8090")
     ap.add_argument("--checkpoint",
                     default=os.path.join(ROOT, "work", "v2_proposer.pt"))
-    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+    ap.add_argument("--arch", choices=["plain", "conv", "convar"],
+                    default="plain",
                     help="must match the checkpoint's training arch")
     ap.add_argument("--ctx", type=int, default=256,
                     help="must match the checkpoint's training ctx")
@@ -312,8 +313,10 @@ def main():
             return gen_minicpm(args.host, prompt, args.max_tokens)
     else:
         import torch
-        from v2_train_proposer import ProposerLM, ConvProposer
-        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch](
+        from v2_train_proposer import (ProposerLM, ConvProposer,
+                                       ConvARProposer)
+        model = {"plain": ProposerLM, "conv": ConvProposer,
+                 "convar": ConvARProposer}[args.arch](
             ctx=args.ctx)
         model.load_state_dict(
             torch.load(args.checkpoint, map_location="cpu"))

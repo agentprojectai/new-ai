@@ -26,7 +26,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from v2_train_proposer import (  # noqa: E402
-    ProposerLM, ConvProposer, load_code, get_batch, get_batch_grouped)
+    ProposerLM, ConvProposer, ConvARProposer, load_code, get_batch,
+    get_batch_grouped)
 
 CHARS = 8_000_000
 SHARD, N_SHARDS = 0, 2
@@ -57,7 +58,8 @@ def main():
     for spec in args.ckpt:
         path, arch, ctx = spec.rsplit(":", 2)
         ctx = int(ctx)
-        cls = {"plain": ProposerLM, "conv": ConvProposer}[arch]
+        cls = {"plain": ProposerLM, "conv": ConvProposer,
+               "convar": ConvARProposer}[arch]
         m = cls(ctx=ctx)
         m.load_state_dict(torch.load(path, map_location="cpu"))
         m.eval()
