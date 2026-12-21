@@ -291,6 +291,8 @@ def main():
     ap.add_argument("--host", default="http://127.0.0.1:8090")
     ap.add_argument("--checkpoint",
                     default=os.path.join(ROOT, "work", "v2_proposer.pt"))
+    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+                    help="must match the checkpoint's training arch")
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-turns", type=int, default=6)
     ap.add_argument("--max-tokens", type=int, default=700)
@@ -303,8 +305,8 @@ def main():
             return gen_minicpm(args.host, prompt, args.max_tokens)
     else:
         import torch
-        from v2_train_proposer import ProposerLM
-        model = ProposerLM()
+        from v2_train_proposer import ProposerLM, ConvProposer
+        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch]()
         model.load_state_dict(
             torch.load(args.checkpoint, map_location="cpu"))
         model.eval()

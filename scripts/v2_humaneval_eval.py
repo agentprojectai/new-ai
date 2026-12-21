@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--backend", choices=["minicpm", "proposer"], required=True)
     ap.add_argument("--host", default="http://127.0.0.1:8090")
     ap.add_argument("--checkpoint", default=os.path.join(ROOT, "work", "v2_proposer.pt"))
+    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+                    help="must match the checkpoint's training arch")
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0, help="0 = all 164")
     ap.add_argument("--max-tokens", type=int, default=512)
@@ -101,8 +103,8 @@ def main():
     model = None
     if args.backend == "proposer":
         import torch
-        from v2_train_proposer import ProposerLM, encode
-        model = ProposerLM()
+        from v2_train_proposer import ProposerLM, ConvProposer, encode
+        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch]()
         model.load_state_dict(torch.load(args.checkpoint, map_location="cpu"))
         model.eval()
         print(f"loaded proposer ({os.path.basename(args.checkpoint)})")
