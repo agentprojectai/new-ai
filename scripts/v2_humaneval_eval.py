@@ -26,6 +26,10 @@ import sys
 import time
 import urllib.request
 
+# pin threads BEFORE any torch import (proposer backend): evals often run
+# parallel to trainings; unbounded threads thrash (5x slowdown observed)
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -95,13 +99,18 @@ def main():
                     help="must match the checkpoint's training ctx")
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0, help="0 = all 164")
+    ap.add_argument("--offset", type=int, default=0,
+                    help="start index into the sorted task list — "
+                         "eval sharding across VMs (164/20 = ~8 tasks each)")
     ap.add_argument("--max-tokens", type=int, default=512)
     args = ap.parse_args()
 
     problems = read_problems()
     task_ids = sorted(problems)
     if args.limit:
-        task_ids = task_ids[:args.limit]
+        task_ids = task_ids[args.offset:args.offset + args.limit]
+    else:
+        task_ids = task_ids[args.offset:]
 
     # resume: keep completed results if the out file exists (server
     # restarts / OOM must not cost hours of finished evaluations)
