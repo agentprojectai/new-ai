@@ -3,13 +3,14 @@
 # Runs N shard jobs in parallel (torch threads split across cores),
 # waits, averages the checkpoints (federated round), prints metrics.
 #
-#   bash scripts/v2_train_round.sh <arch> <steps> <chars> <N> [init] [prefix]
+#   bash scripts/v2_train_round.sh <arch> <steps> <chars> <N> [init] [prefix] [B]
 #     arch    plain | conv
 #     steps   optimizer steps per shard
 #     chars   bytes per shard
 #     N       parallel shards (<= nproc recommended for speed; RAM ~1.5 GB/shard)
 #     init    optional warm-start checkpoint (round r-1 average)
 #     prefix  output prefix (default work/v2_round)
+#     B       batch size (default 16; use 8 to save RAM, 4 for conv@1024)
 #
 # Resume-friendly: skips a shard whose checkpoint already exists.
 set -euo pipefail
@@ -21,6 +22,7 @@ CHARS=${3:?chars}
 N=${4:?shards}
 INIT=${5:-}
 PREFIX=${6:-work/v2_round}
+B=${7:-}
 PY=${PY:-/tmp/tv/bin/python}
 THREADS=$(( $(nproc) / N )); [ "$THREADS" -ge 1 ] || THREADS=1
 
@@ -37,6 +39,7 @@ for i in $(seq 0 $((N - 1))); do
   OMP_NUM_THREADS=$THREADS "$PY" scripts/v2_train_proposer.py \
     --arch "$ARCH" --shard "$i" --num-shards "$N" \
     --steps "$STEPS" --chars "$CHARS" \
+    ${B:+--B "$B"} \
     ${INIT:+--init "$INIT"} --out "$out" \
     > "${PREFIX}_s${i}.log" 2>&1 &
   pids+=($!)
