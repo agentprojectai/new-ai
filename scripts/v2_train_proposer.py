@@ -97,6 +97,112 @@ class ProposerLM(nn.Module):
         return out[len(ids):]
 
 
+class ConvProposer(nn.Module):
+    """A1 — byte-hierarchy conv tokenizer (V2_IDEAS.md).
+
+    One causal conv (kernel 8, stride 4, left-pad 4) turns bytes into a
+    4x shorter sequence: position t encodes bytes [4t-4 .. 4t+3] and the
+    head predicts the NEXT group of 4 bytes [4t+4 .. 4t+7] (as 4x128
+    logits). Consequences vs the plain model:
+      * transformer sees T/4 positions -> attention 16x cheaper,
+        FFN 4x cheaper per window at the same byte throughput;
+      * decode emits 4 bytes per forward pass (~4x faster generation);
+      * receptive field of the stem is 8 bytes before the group (vs 1),
+        while the vocabulary stays 128 (no tokenizer, no OOV).
+    Targets are the y-shifted groups y[4t+3 : 4t+7] where y[j] = next
+    byte after x[j]; the first 3 bytes of each window are context-only
+    (~1.2% of tokens) — the cost of strict causality.
+    """
+
+    STRIDE = 4
+    STEM_K = 8
+
+    def __init__(self, d=384, layers=6, heads=6, ffn=1536, ctx=256,
+                 vocab=128):
+        super().__init__()
+        assert ctx % self.STRIDE == 0
+        self.ctx = ctx
+        self.vocab = vocab
+        self.stem = nn.Conv1d(vocab, d, kernel_size=self.STEM_K,
+                              stride=self.STRIDE, padding=0)
+        self.stem_norm = nn.LayerNorm(d)
+        self.pos = nn.Embedding(ctx // self.STRIDE, d)
+        self.blocks = nn.ModuleList([
+            nn.TransformerEncoderLayer(
+                d, heads, ffn, dropout=0.0, batch_first=True,
+                norm_first=True, activation="gelu")
+            for _ in range(layers)
+        ])
+        self.ln_f = nn.LayerNorm(d)
+        self.head = nn.Linear(d, self.STRIDE * vocab, bias=False)
+
+    def featurize(self, idx):
+        """(B, T) bytes -> (B, T/4, d) causal group features."""
+        B, T = idx.shape
+        x = F.one_hot(idx, self.vocab).transpose(1, 2).float()
+        x = F.pad(x, (self.STRIDE, 0))          # window t: [4t-4 .. 4t+3]
+        h = self.stem(x).transpose(1, 2)        # (B, T/4, d)
+        h = self.stem_norm(h)
+        p = torch.arange(h.size(1), device=idx.device)
+        return h + self.pos(p)[None]
+
+    def forward(self, idx, targets=None):
+        """idx: (B, T) bytes. targets: (B, T+3) next-bytes (y)."""
+        h = self.featurize(idx)
+        T4 = h.size(1)
+        mask = torch.triu(torch.ones(T4, T4, device=idx.device), 1).bool()
+        for blk in self.blocks:
+            h = blk(h, src_mask=mask)
+        logits = self.head(self.ln_f(h))        # (B, T/4, 4*vocab)
+        loss = None
+        if targets is not None:
+            # group t predicts y[4t+3 : 4t+7]
+            tgt = torch.stack(
+                [targets[:, 3 + self.STRIDE * t: 7 + self.STRIDE * t]
+                 for t in range(T4)], dim=1)    # (B, T/4, 4)
+            # CE wants class dim at index 1: (N, vocab, STRIDE)
+            loss = F.cross_entropy(
+                logits.view(-1, self.vocab, self.STRIDE),
+                tgt.reshape(-1, self.STRIDE))
+        return logits, loss
+
+    @torch.no_grad()
+    def generate(self, ids, max_new=512, temperature=0.0):
+        out = list(ids)
+        while len(out) - len(ids) < max_new:
+            take = min(self.ctx, (len(out) // self.STRIDE) * self.STRIDE)
+            ctx = out[-take:] if take else out[-1:]
+            if len(ctx) < self.STRIDE:
+                ctx = [0] * (self.STRIDE - len(ctx)) + ctx
+            idx = torch.tensor([ctx], dtype=torch.long)
+            h = self.featurize(idx)
+            T4 = h.size(1)
+            mask = torch.triu(torch.ones(T4, T4), 1).bool()
+            for blk in self.blocks:
+                h = blk(h, src_mask=mask)
+            logits = self.head(self.ln_f(h))[0, -1]   # (4*vocab,)
+            logits = logits.view(self.STRIDE, self.vocab)
+            for g in range(self.STRIDE):
+                if len(out) - len(ids) >= max_new:
+                    break
+                gl = logits[g]
+                if temperature and temperature > 0:
+                    probs = F.softmax(gl / temperature, dim=-1)
+                    nxt = int(torch.multinomial(probs, 1).item())
+                else:
+                    nxt = int(domain_mask(gl).argmax().item())
+                out.append(nxt)
+        return out[len(ids):]
+
+
+def get_batch_grouped(data, B, T):
+    """x = T bytes, y = T+3 next-bytes (conv model's target layout)."""
+    ix = torch.randint(len(data) - T - 4, (B,))
+    x = torch.stack([data[i:i + T] for i in ix])
+    y = torch.stack([data[i + 1:i + T + 4] for i in ix])
+    return x, y
+
+
 def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
     """Concatenate .py files (sorted, deterministic), take a data slice."""
     files = []
@@ -164,6 +270,9 @@ def main():
     ap.add_argument("--aggregate", default=None,
                     help="comma-separated ckpts to average, then exit")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+                    help="plain = H3 v0 byte transformer; conv = A1 "
+                         "byte-hierarchy conv tokenizer (V2_IDEAS.md)")
     args = ap.parse_args()
 
     if args.aggregate:
@@ -173,12 +282,14 @@ def main():
     random.seed(args.seed + args.shard)
     torch.manual_seed(args.seed + args.shard)
 
-    model = ProposerLM(d=args.d, layers=args.layers, ctx=args.ctx)
+    cls = {"plain": ProposerLM, "conv": ConvProposer}[args.arch]
+    model = cls(d=args.d, layers=args.layers, ctx=args.ctx)
+    batch_fn = get_batch if args.arch == "plain" else get_batch_grouped
     if args.init:
         model.load_state_dict(torch.load(args.init, map_location="cpu"))
         print(f"warm start from {args.init}")
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"proposer v0: {n_params:,} params | shard "
+    print(f"proposer v0[{args.arch}]: {n_params:,} params | shard "
           f"{args.shard}/{args.num_shards}")
 
     train, val = load_code(args.chars, args.shard, args.num_shards)
@@ -192,7 +303,7 @@ def main():
     model.train()
     last = {}
     for step in range(1, args.steps + 1):
-        x, y = get_batch(train, args.B, args.ctx)
+        x, y = batch_fn(train, args.B, args.ctx)
         _, loss = model(x, y)
         opt.zero_grad(set_to_none=True)
         loss.backward()
@@ -201,7 +312,7 @@ def main():
         sched.step()
         if step % 50 == 0 or step == 1:
             model.eval()
-            vx, vy = get_batch(val, 8, args.ctx)
+            vx, vy = batch_fn(val, 8, args.ctx)
             with torch.no_grad():
                 _, vloss = model(vx, vy)
             model.train()
@@ -212,7 +323,7 @@ def main():
     model.eval()
 
     torch.save(model.state_dict(), args.out)
-    metrics = {"params": n_params, "shard": args.shard,
+    metrics = {"params": n_params, "arch": args.arch, "shard": args.shard,
                "num_shards": args.num_shards, "last": last,
                "wall_s": time.time() - t0, "out": args.out}
     with open(args.out + ".metrics.json", "w") as f:
