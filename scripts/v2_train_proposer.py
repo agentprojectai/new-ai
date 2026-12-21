@@ -319,7 +319,9 @@ def def_offsets(data):
     parser or solver). Used by --anchor-def to align training windows
     with the function-completion protocol evaluated in E6."""
     import re
-    b = bytes(data)
+    # data is an int64 tensor of byte values: bytes(data) would box 5M
+    # python ints (~3 GB, OOM) — cast to uint8 first (vectorized copy).
+    b = data.to(torch.uint8).numpy().tobytes()
     return torch.tensor(
         [m.start() for m in re.finditer(rb"(?m)^(def |class )", b)],
         dtype=torch.long)
