@@ -40,6 +40,23 @@ alongside training. Audit log below; new batches get appended.
 | run-length/byte-duration head for whitespace runs | unverified (no exact hit; compression↔prediction essays only) | candidate component, needs deeper search |
 | on-policy self-generated data mixing, verification-gradient, model soup, gradient routing, registers, adaptive span, self-speculative, TTT, contrastive LM, cycle consistency, latent stacks… | **STRUCK** en bloc | each has an established family (STaR/ReST; RLVR; SWA/soup; Gradient Routing; registers; Sukhbaatar span; spec-decoding; TTT; CPC; cycle-consistency; neural stacks) |
 
+### Audit log — batch 3 (generated during big-round training)
+
+| idea | verdict | closest prior art |
+|---|---|---|
+| federated CPU training recipe (shards + checkpoint averaging) | **STRUCK as mechanism** | FedAvg (McMahan 2017) and its many LLM applications (EuroHPC federated 27B training, FedLoRA guides, serverless FedAvg arXiv 2604.22072). Retained only as our *measured recipe* (incl. the shared-init failure finding), not as an invention |
+| per-layer / adaptive-depth multi-token deep supervision | **STRUCK** | AdaMTP (arXiv 2608.00434), block-local NTP deep supervision (arXiv 2610.04867), MTP heads (Gloeckle/DeepSeek-V3) |
+| byte-level mobile niche (tokenizer-free, ≤25 MB, agentic, Snapdragon) | **UNOCCUPIED** (verified: mobile tiny models are all tokenized; byte-level stops at 6.5 B research models — EvaByte) | this is a positioning claim, not a mechanism claim |
+
+Cumulative verdict after three batches: **mechanism-level novelty in
+LM architecture is essentially saturated** — every single-mechanism
+idea generated so far has a close prior. The project's honest novelty
+resides in (1) the unoccupied system niche, (2) empirical findings at
+this scale (federated-init failure, A1 quality gap, context-starvation
+measurements), and (3) continued search — batches 4+ run with each new
+training cycle until a genuinely unclaimed mechanism survives a deep
+search.
+
 ### Positioning finding (survives the audit)
 
 The mechanism space of *large* LMs is saturated, but the **niche** is
