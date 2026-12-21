@@ -67,10 +67,8 @@ def main():
     out = ["# V2 E6/E7 comparison (auto-collected)", ""]
 
     def sig(path):
-        rows = load(path)
-        return tuple(sorted(
-            (k, bool(r.get("passed", r.get("solved"))))
-            for k, r in rows.items()))
+        import hashlib
+        return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
     out += ["## E6 — official HumanEval pass@1", "",
             "| system | passed | pass@1 |", "|---|---|---|"]
