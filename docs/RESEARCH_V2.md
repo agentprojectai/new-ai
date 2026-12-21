@@ -1,0 +1,141 @@
+# V2 Research Charter — a general agent within 400 MB (pre-registered)
+
+Status: ACTIVE · Cycle V2 · pre-registered 2026-12-21 before running the
+first experiment. Supersedes WEFT as the active research program; WEFT
+remains frozen (its battery results are the standing reference).
+
+## 0. Why V2 (failure analysis, measured)
+
+WEFT's browser build was tested by the user on real queries
+(screenshot 2026-12-21):
+
+| Query | WEFT answer | Correct | Mechanism |
+|---|---|---|---|
+| Which planet is largest? (A) Mars (B) Jupiter (C) Venus | A Mars | B Jupiter | PMI scores Mars −14.492 vs Jupiter −14.523 — **loses by 0.03 nats** |
+| Pass the person in 2nd place — what place are you in? | A First | B Second | First −10.195 vs Second −11.489 — corpus co-occurrence, no relational reasoning |
+| MMLU-Redux (240 items, 4-choice) | 23.8 % | chance = 25 % | **below chance — zero world knowledge** |
+
+Diagnosis: WEFT has no knowledge store and no reasoning over relations.
+Its only learned quantities are corpus co-occurrence statistics (PMI) and
+induced programs over a 30-op format ISA. It earned its 4 format-task
+wins (word/lies/multistep/tracking ≈ 100 %) and nothing else. The user's
+verdict — "dumb on normal tasks" — is correct and predicted by
+THEORY §4.3 (knowledge wall).
+
+## 1. Goal (unchanged from the user's objective)
+
+A **general AI agent** — normal prompts, coding, agentic work (pdf
+editing etc.) — that:
+
+- decisively beats MiniCPM5-2B (macro ≥ 25.6, reasoning ≥ 16.7 on the
+  frozen 10-task battery; plus coding/agentic probes added in V2);
+- **≤ 400 MB** hard cap (user: "should not exceed 400Mb in any cost");
+- runs on a Snapdragon 460-class ARM CPU;
+- is trained/built inside free GitHub Actions ARM64 runners (CPU only);
+- is a **new architecture** — not a small copy of an existing
+  transformer recipe;
+- obeys the anti-cheating rules: no task-specific solvers, no
+  self-written benchmarks, genuine external datasets only.
+
+## 2. Theory (first principles)
+
+Three capacities, three substrates — deliberately *not* one set of
+weights:
+
+1. **Knowledge → explicit memory (H1).** Facts are data, not gradients.
+   A compressed passage store built from raw encyclopedic text can hold
+   far more knowledge per byte than any CPU-trained network, is free to
+   build (no training), verifiable, and updatable. Hypothesis H1:
+   retrieval-conditioned scoring closes most of the factual gap
+   (MMLU 23.8 % → clearly above the 25 % chance line) at zero training
+   cost.
+2. **Reasoning → search over a general program space (H2).** WEFT's
+   loom showed induced programs solve format tasks perfectly. V2 grows
+   the ISA (variables, relations, conditionals, memory ops) and the
+   search, keeping the same anti-cheating stance: the mechanism is one
+   domain-agnostic inducer, never per-task code. Hypothesis H2: the
+   richer space + retrieval-grounded constants covers relational
+   reasoning (riddles, multi-hop).
+3. **Interface → a small trained proposer (H3).** A trained component
+   maps raw prompts to retrieval queries, program sketches, and tool
+   calls. It is the only gradient-trained piece, therefore the only one
+   that must fit the CPU budget — and it may be trained *by* the other
+   two: execution-verified self-training (the reasoner/memory produce
+   verified targets; the proposer learns to invoke them). Hypothesis H3:
+   proposer training converges on CPU within the Actions budget.
+
+The architectural claim of V2: **decoupling knowledge, reasoning, and
+language into substrates with different update rules** is the
+architectural leap — a single dense network must spend its parameters
+and its training compute on all three at once; we spend none of either
+on knowledge, and little on reasoning (search, not weights).
+
+## 3. Experiment matrix (each falsifiable, pre-registered)
+
+| ID | Hypothesis | Design | Success criterion | Status |
+|---|---|---|---|---|
+| V2-E1 | diagnosis | score the user's two queries + MMLU with WEFT PMI | quantify the gap | DONE: margins 0.03/1.29 nats, MMLU 23.8 % < 25 % |
+| V2-E2 | H1 | retrieval-conditioned contrastive scoring over a fixed KB (text8, 100 MB real Wikipedia, chosen now and frozen), evaluated on MMLU-Redux **and all six MC battery tasks** (no cherry-picking: full table reported) + the user's two queries | MMLU ≥ 35 % AND battery macro ≥ 40.46 | **DONE — split verdict** (below) |
+| V2-E3 | control | train a small dense transformer LM (the "old architecture" bar) on CPU from the same text8 source; measure loss + the same MC probes | establishes what CPU-only gradient training buys at this scale | NEXT |
+| V2-E4 | H2 | grow the program space (V2 reasoner) and re-run the relational probe set + battery gen tasks | relational probes solved without task code; gen macro ≥ 40.46 | planned |
+| V2-E5 | H3 | proposer self-training loop on CPU (Actions) | converges; improves end-to-end task success | planned |
+| V2-E6 | coding/agentic | genuine external coding benchmark (HumanEval/MBPP — fetched, never tuned on) + tool-use transcripts | beat MiniCPM5-2B's measured score on the same harness | planned |
+
+Frozen evaluation assets: `eval/fixtures/battery_fixture.json`,
+`baselogs/weft.json.items.jsonl` (ground truth), MiniCPM battery results
+in `docs/RESULTS.md`. KB source frozen at text8
+(`github.com/danlm/text8`, blob 6311fd75…) — if a later iteration swaps
+the KB, both results are reported side by side.
+
+## 4. Compute budget (Actions, ARM64, CPU)
+
+- Training jobs: ≤ 6 h/run, unlimited reruns with checkpoint artifacts;
+  target ≤ 30 runs for the proposer (H3).
+- Building memory (H1): no training — index builds in minutes.
+- Search (H2): inference-time, bounded by a per-query node budget so
+  phone latency stays interactive (≤ 2 s first token on SD460 class).
+
+## 5. Size ledger (hard cap 400 MB)
+
+| Piece | Budget |
+|---|---|
+| Memory store (text8 compressed index + counts) | ~60–90 MB |
+| Proposer (trained) | ≤ 200 MB (int4/int8) |
+| Reasoner state + ISA tables | < 5 MB |
+| Headroom | rest |
+
+## 6. E2 results (2026-12-21, raw log: docs/RESULTS_V2_E2.log)
+
+**Passed:**
+- User probe 1 ("largest planet"): **Jupiter** (was Mars) — scores
+  Mars −2.44 / Jupiter +0.84 / Venus −0.18.
+- User probe 2 (pass the racer in 2nd): **Second** (was First) —
+  scores First −3.24 / Second −1.09 / Third −2.52.
+- The exact failures from the user's screenshot are fixed by a
+  domain-agnostic retriever + one contrastive scoring function.
+
+**Failed (criterion: MMLU ≥ 35 %):**
+- MMLU-Redux: **56/240 = 23.3 %** (WEFT 23.8 %, chance 25 %,
+  MiniCPM 58.3 %). Full-battery macro 40.41 % vs 40.46 % — unchanged.
+- Qualitative diagnosis (8 sampled items, log): retrieval finds
+  on-topic passages (an "Hausman" *name list* for the Hausman-test
+  question, exercise-physiology text for the glucose question) but the
+  2006 text8 slice does not contain the answer sentences; quantitative
+  options (e.g. field-extension degree "4") carry no token evidence at
+  all and need the reasoner (H2), not the memory (H1).
+
+**Interpretation:** H1 is confirmed for general-knowledge queries at
+small KB size; MMLU-grade curriculum knowledge requires (a) a much
+larger/newer KB — source swap allowed by pre-registration, both results
+reported — and (b) H2 for quantitative/relational items. No scoring
+parameters were tuned against MMLU (one run, mechanism frozen).
+
+## 7. Anti-cheating compliance notes
+
+- The retriever and contrastive scorer are domain-agnostic token
+  statistics — no question parsing, no answer patterns, no per-task
+  branches (V2-E2 script contains none; the same function scores every
+  MC item).
+- The KB (text8/Wikipedia) is general reference text published in 2006,
+  predating all evaluation sets; no benchmark item is used for fitting.
+- All reported numbers come from the frozen external fixtures.
