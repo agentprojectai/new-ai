@@ -90,6 +90,8 @@ def main():
     ap.add_argument("--checkpoint", default=os.path.join(ROOT, "work", "v2_proposer.pt"))
     ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
                     help="must match the checkpoint's training arch")
+    ap.add_argument("--ctx", type=int, default=256,
+                    help="must match the checkpoint's training ctx")
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0, help="0 = all 164")
     ap.add_argument("--max-tokens", type=int, default=512)
@@ -123,7 +125,8 @@ def main():
     if args.backend == "proposer":
         import torch
         from v2_train_proposer import ProposerLM, ConvProposer, encode
-        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch]()
+        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch](
+            ctx=args.ctx)
         model.load_state_dict(torch.load(args.checkpoint, map_location="cpu"))
         model.eval()
         print(f"loaded proposer ({os.path.basename(args.checkpoint)})")
