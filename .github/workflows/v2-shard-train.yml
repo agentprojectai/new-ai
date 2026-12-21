@@ -1,17 +1,20 @@
-# V2 sharded proposer training — the answer to the single-server CPU
-# bottleneck (user directive: split training across parallel Actions
-# instances, up to ~20 concurrent).
+# V2 sharded proposer training — the 20-parallel-VM answer to the
+# single-server CPU bottleneck (user directive: split training across
+# up to ~20 concurrent GitHub Actions instances on ARM64).
 #
-# Scheme: round-based federated averaging.
-#   round r:  N matrix jobs, each warm-starts from round r-1's averaged
-#             checkpoint, trains on its DISJOINT data shard
-#             (--shard i --num-shards N), uploads its checkpoint;
-#             one aggregate job averages the N checkpoints
-#             (--aggregate) -> round r model.
-#   Every stage is resumable: artifacts carry the weights between jobs.
+# Scheme: round-based federated averaging with SHARED INIT.
+#   init job:   seeded model -> work/init.pt (identical weights everywhere;
+#               different-init averaging is known-garbage, see charter)
+#   round r:    N matrix jobs (up to 20), each warm-starts from the shared
+#               checkpoint, trains on its DISJOINT data shard
+#               (--shard i --num-shards N), uploads its checkpoint;
+#   aggregate:  one job averages the N checkpoints (--aggregate) -> round r
+#   final:      val-eval the round-r model on the common held-out stream
+#               (v2_val_eval.py) so Actions numbers are comparable to the
+#               sandbox's.
 # Same scripts run locally in the sandbox (demonstrated with 2 parallel
-# shards); this workflow scales to N=8+ within the 20-job concurrency
-# cap. Dispatch manually (workflow_dispatch) — cost-controlled.
+# shards); this workflow scales to N=20 within the concurrency cap.
+# Dispatch manually (workflow_dispatch) — cost-controlled.
 
 name: V2 shard training
 
@@ -19,20 +22,28 @@ on:
   workflow_dispatch:
     inputs:
       rounds:
-        description: 'federated averaging rounds'
+        description: 'federated averaging rounds (1 or 2)'
         default: '2'
         required: true
       steps_per_shard:
         description: 'optimizer steps per shard per round'
         default: '1000'
         required: true
-      shards:
-        description: 'parallel shards (matrix size, <= 8 recommended)'
-        default: '4'
+      shards_json:
+        description: 'JSON array of shard ids (matrix); up to 20 entries'
+        default: '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]'
         required: true
       chars_per_shard:
         description: 'code bytes consumed by each shard'
         default: '4000000'
+        required: true
+      arch:
+        description: 'model architecture'
+        default: 'plain'
+        required: true
+      ctx:
+        description: 'context length (must match eval --ctx)'
+        default: '256'
         required: true
 
 permissions:
@@ -40,15 +51,10 @@ permissions:
   actions: write # download artifacts across jobs in the same run
 
 jobs:
-  # ---- round 1 --------------------------------------------------------
-  shard_r1:
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+  # ---- shared init (identical weights on every runner) ---------------
+  init:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,22 +64,61 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-torch-pip-v1
+          key: ${{ runner.os }}-torch-pip-v2
+      - name: Install torch
+        run: pip install torch
+      - name: Create shared init checkpoint
+        run: |
+          python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
+            --ctx ${{ inputs.ctx }} --save-init --out work/init.pt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-init
+          path: work/init.pt
+          if-no-files-found: error
+
+  # ---- round 1 --------------------------------------------------------
+  shard_r1:
+    needs: init
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards_json) }}
+    env:
+      SHARDS_JSON: ${{ toJSON(fromJSON(inputs.shards_json)) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cache torch
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
       - name: Fetch code corpus
-        run: bash scripts/fetch_code_corpus.sh
-      - name: Train shard ${{ matrix.shard }}
-        if: matrix.shard < fromJSON(inputs.shards)
         run: |
-          python scripts/v2_train_proposer.py \
-            --shard ${{ matrix.shard }} --num-shards ${{ inputs.shards }} \
+          bash scripts/fetch_code_corpus.sh
+      - name: Download shared init
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-init
+          path: work
+      - name: Train shard ${{ matrix.shard }}
+        run: |
+          N=$(python -c "import json,os;print(len(json.loads(os.environ['SHARDS_JSON'])))")
+          python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
+            --ctx ${{ inputs.ctx }} \
+            --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
+            --init work/init.pt \
             --out work/proposer_r1_s${{ matrix.shard }}.pt
-      - name: Upload shard checkpoint
-        if: matrix.shard < fromJSON(inputs.shards)
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: proposer-r1-s${{ matrix.shard }}
           path: work/proposer_r1_s${{ matrix.shard }}.pt
@@ -81,7 +126,8 @@ jobs:
 
   aggregate_r1:
     needs: shard_r1
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -98,25 +144,27 @@ jobs:
       - name: Average (federated round 1)
         run: |
           CKPTS=$(ls work/ckpts/*.pt | paste -sd,)
-          python scripts/v2_train_proposer.py \
+          python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
+            --ctx ${{ inputs.ctx }} \
             --aggregate "$CKPTS" --out work/proposer_r1_avg.pt
-      - name: Upload round-1 model
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: proposer-r1-avg
           path: work/proposer_r1_avg.pt
           if-no-files-found: error
 
-  # ---- round 2 (warm-started from round 1) ----------------------------
+  # ---- round 2 (optional, warm-started from round 1) ------------------
   shard_r2:
     needs: aggregate_r1
-    runs-on: ubuntu-latest
+    if: inputs.rounds != '1'
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
     strategy:
       fail-fast: false
-      max-parallel: 8
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: ${{ fromJSON(inputs.shards_json) }}
+    env:
+      SHARDS_JSON: ${{ toJSON(fromJSON(inputs.shards_json)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -126,7 +174,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-torch-pip-v1
+          key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
       - name: Fetch code corpus
@@ -137,17 +185,16 @@ jobs:
           name: proposer-r1-avg
           path: work
       - name: Train shard ${{ matrix.shard }}
-        if: matrix.shard < fromJSON(inputs.shards)
         run: |
-          python scripts/v2_train_proposer.py \
-            --shard ${{ matrix.shard }} --num-shards ${{ inputs.shards }} \
+          N=$(python -c "import json,os;print(len(json.loads(os.environ['SHARDS_JSON'])))")
+          python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
+            --ctx ${{ inputs.ctx }} \
+            --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
             --init work/proposer_r1_avg.pt \
             --out work/proposer_r2_s${{ matrix.shard }}.pt
-      - name: Upload shard checkpoint
-        if: matrix.shard < fromJSON(inputs.shards)
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: proposer-r2-s${{ matrix.shard }}
           path: work/proposer_r2_s${{ matrix.shard }}.pt
@@ -155,7 +202,9 @@ jobs:
 
   aggregate_r2:
     needs: shard_r2
-    runs-on: ubuntu-latest
+    if: inputs.rounds != '1'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -163,8 +212,7 @@ jobs:
           python-version: '3.11'
       - name: Install torch
         run: pip install torch
-      - name: Download shard checkpoints
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           pattern: proposer-r2-s*
           path: work/ckpts
@@ -172,11 +220,44 @@ jobs:
       - name: Average (federated round 2)
         run: |
           CKPTS=$(ls work/ckpts/*.pt | paste -sd,)
-          python scripts/v2_train_proposer.py \
+          python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
+            --ctx ${{ inputs.ctx }} \
             --aggregate "$CKPTS" --out work/proposer_r2_avg.pt
-      - name: Upload round-2 model
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: proposer-r2-avg
           path: work/proposer_r2_avg.pt
           if-no-files-found: error
+
+  # ---- common-protocol val (comparable to sandbox numbers) ------------
+  val:
+    needs: [aggregate_r1, aggregate_r2]
+    # run after whichever aggregate finished (round2 may be skipped)
+    if: always() && needs.aggregate_r1.result == 'success'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install torch
+        run: pip install torch
+      - name: Fetch code corpus
+        run: bash scripts/fetch_code_corpus.sh
+      - name: Download final model
+        uses: actions/download-artifact@v4
+        with:
+          pattern: proposer-r*-avg
+          path: work/ckpts
+          merge-multiple: true
+      - name: Val eval (common held-out stream)
+        run: |
+          # prefer round-2 model when present
+          if [ -f work/ckpts/proposer_r2_avg.pt ]; then
+            M=work/ckpts/proposer_r2_avg.pt
+          else
+            M=work/ckpts/proposer_r1_avg.pt
+          fi
+          python scripts/v2_val_eval.py \
+            --ckpt "$M:${{ inputs.arch }}:${{ inputs.ctx }}"

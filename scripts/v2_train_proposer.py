@@ -344,6 +344,9 @@ def main():
     ap.add_argument("--aggregate", default=None,
                     help="comma-separated ckpts to average, then exit")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--save-init", action="store_true",
+                    help="save the (seeded) initial weights and exit — "
+                         "shared-init artifact for sharded workflows")
     ap.add_argument("--arch", choices=["plain", "conv", "convar"],
                     default="plain",
                     help="plain = H3 v0 byte transformer; conv = A1 "
@@ -373,6 +376,10 @@ def main():
     n_params = sum(p.numel() for p in model.parameters())
     print(f"proposer v0[{args.arch}]: {n_params:,} params | shard "
           f"{args.shard}/{args.num_shards}")
+    if args.save_init:
+        torch.save(model.state_dict(), args.out)
+        print(f"saved shared init -> {args.out}")
+        return
 
     train, val = load_code(args.chars, args.shard, args.num_shards)
     print(f"data: {len(train):,} train bytes, {len(val):,} val bytes")
