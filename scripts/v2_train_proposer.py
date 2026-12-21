@@ -195,6 +195,80 @@ class ConvProposer(nn.Module):
         return out[len(ids):]
 
 
+class ConvARProposer(ConvProposer):
+    """A1.1 — micro-autoregressive group head (A1's quality fix).
+
+    A1's joint 4-byte head must predict a group without seeing its own
+    earlier bytes — strictly harder than next-byte prediction, which is
+    why it lost 0.56 nats/byte. A1.1 keeps the SAME stem/transformer
+    (4x shorter sequence, 4 bytes decoded per transformer pass) but
+    decodes each group with a 4-step recurrence through a tiny shared
+    head: byte g conditions on h_t, sub-step g, and byte g-1. Cost per
+    group = 1 transformer pass + 4 cheap head steps (~3x plain decode
+    speed), while every byte conditions on all previous bytes.
+    """
+
+    def __init__(self, d=384, layers=6, heads=6, ffn=1536, ctx=256,
+                 vocab=128):
+        super().__init__(d, layers, heads, ffn, ctx, vocab)
+        self.head = nn.Linear(d, vocab, bias=False)      # replace joint head
+        self.byte_emb = nn.Embedding(vocab, d)
+        self.sub_emb = nn.Embedding(self.STRIDE, d)
+
+    def _sub_logits(self, h, prev, g):
+        return self.head(h + self.sub_emb.weight[g] + self.byte_emb(prev))
+
+    def forward(self, idx, targets=None):
+        """idx: (B, T) bytes. targets: (B, T+3) next-bytes (y)."""
+        h = self.featurize(idx)
+        T4 = h.size(1)
+        mask = torch.triu(torch.ones(T4, T4, device=idx.device), 1).bool()
+        for blk in self.blocks:
+            h = blk(h, src_mask=mask)
+        h = self.ln_f(h)
+        if targets is None:
+            return h, None
+        # group t sub-g target = y[4t+3+g]; prev_0 = x[4t+3] (window end)
+        prev = torch.stack([idx[:, 3 + self.STRIDE * t]
+                            for t in range(T4)], dim=1)      # (B, T4)
+        loss = h.new_zeros(())
+        for g in range(self.STRIDE):
+            tgt = torch.stack(
+                [targets[:, 3 + self.STRIDE * t + g]
+                 for t in range(T4)], dim=1)                 # (B, T4)
+            logits = self._sub_logits(h, prev, g)
+            loss = loss + F.cross_entropy(
+                logits.reshape(-1, self.vocab), tgt.reshape(-1)) \
+                / self.STRIDE
+            prev = tgt                                       # teacher force
+        return h, loss
+
+    @torch.no_grad()
+    def generate(self, ids, max_new=512, temperature=0.0):
+        out = list(ids)
+        while len(out) - len(ids) < max_new:
+            take = min(self.ctx, (len(out) // self.STRIDE) * self.STRIDE)
+            ctx = out[-take:] if take else out[-1:]
+            if len(ctx) < self.STRIDE:
+                ctx = [0] * (self.STRIDE - len(ctx)) + ctx
+            idx = torch.tensor([ctx], dtype=torch.long)
+            h, _ = self.forward(idx)                # targets None -> h
+            h_last = h[0, -1]
+            prev = torch.tensor([[ctx[-1]]], dtype=torch.long)  # (1, 1)
+            for g in range(self.STRIDE):
+                if len(out) - len(ids) >= max_new:
+                    break
+                logits = self._sub_logits(h_last[None], prev, g)[0, 0]
+                if temperature and temperature > 0:
+                    probs = F.softmax(logits / temperature, dim=-1)
+                    nxt = int(torch.multinomial(probs, 1).item())
+                else:
+                    nxt = int(domain_mask(logits).argmax().item())
+                out.append(nxt)
+                prev = torch.tensor([[nxt]], dtype=torch.long)
+        return out[len(ids):]
+
+
 def get_batch_grouped(data, B, T):
     """x = T bytes, y = T+3 next-bytes (conv model's target layout)."""
     ix = torch.randint(len(data) - T - 4, (B,))
@@ -270,9 +344,11 @@ def main():
     ap.add_argument("--aggregate", default=None,
                     help="comma-separated ckpts to average, then exit")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+    ap.add_argument("--arch", choices=["plain", "conv", "convar"],
+                    default="plain",
                     help="plain = H3 v0 byte transformer; conv = A1 "
-                         "byte-hierarchy conv tokenizer (V2_IDEAS.md)")
+                         "byte-hierarchy conv tokenizer; convar = A1.1 "
+                         "conv + micro-AR group head (V2_IDEAS.md)")
     args = ap.parse_args()
 
     if args.aggregate:
@@ -287,7 +363,8 @@ def main():
     random.seed(args.seed)
     torch.manual_seed(args.seed)
 
-    cls = {"plain": ProposerLM, "conv": ConvProposer}[args.arch]
+    cls = {"plain": ProposerLM, "conv": ConvProposer,
+           "convar": ConvARProposer}[args.arch]
     model = cls(d=args.d, layers=args.layers, ctx=args.ctx)
     batch_fn = get_batch if args.arch == "plain" else get_batch_grouped
     if args.init:
