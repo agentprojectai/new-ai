@@ -45,6 +45,14 @@ on:
         description: 'context length (must match eval --ctx)'
         default: '256'
         required: true
+      d:
+        description: 'model width'
+        default: '384'
+        required: true
+      layers:
+        description: 'model depth'
+        default: '6'
+        required: true
       wave2:
         description: 'wave-2 corpus (merge pypdf/reportlab/algorithms, 52MB extra)'
         default: 'false'
@@ -74,7 +82,7 @@ jobs:
       - name: Create shared init checkpoint
         run: |
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} --save-init --out work/init.pt
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} --save-init --out work/init.pt
       - uses: actions/upload-artifact@v4
         with:
           name: v2-init
@@ -119,7 +127,7 @@ jobs:
         run: |
           N=$(python -c "import json,os;print(len(json.loads(os.environ['SHARDS_JSON'])))")
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} \
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
             --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
@@ -152,7 +160,7 @@ jobs:
         run: |
           CKPTS=$(ls work/ckpts/*.pt | paste -sd,)
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} \
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
             --aggregate "$CKPTS" --out work/proposer_r1_avg.pt
       - uses: actions/upload-artifact@v4
         with:
@@ -198,7 +206,7 @@ jobs:
         run: |
           N=$(python -c "import json,os;print(len(json.loads(os.environ['SHARDS_JSON'])))")
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} \
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
             --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
@@ -231,7 +239,7 @@ jobs:
         run: |
           CKPTS=$(ls work/ckpts/*.pt | paste -sd,)
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} \
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
             --aggregate "$CKPTS" --out work/proposer_r2_avg.pt
       - uses: actions/upload-artifact@v4
         with:
@@ -273,4 +281,5 @@ jobs:
             M=work/ckpts/proposer_r1_avg.pt
           fi
           python scripts/v2_val_eval.py \
+            --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
             --ckpt "$M:${{ inputs.arch }}:${{ inputs.ctx }}"

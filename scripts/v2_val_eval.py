@@ -59,6 +59,10 @@ def main():
                     help="evaluate with N-byte windows regardless of the "
                          "model's ctx (N <= ctx; isolates model quality "
                          "from window-length effects)")
+    ap.add_argument("--d", type=int, default=384,
+                    help="model width (must match training)")
+    ap.add_argument("--layers", type=int, default=6,
+                    help="model depth (must match training)")
     args = ap.parse_args()
 
     _, val = load_code(CHARS, SHARD, N_SHARDS)
@@ -68,7 +72,7 @@ def main():
         ctx = int(ctx)
         cls = {"plain": ProposerLM, "conv": ConvProposer,
                "convar": ConvARProposer}[arch]
-        m = cls(ctx=ctx)
+        m = cls(d=args.d, layers=args.layers, ctx=ctx)
         m.load_state_dict(torch.load(path, map_location="cpu"))
         m.eval()
         win = args.window if args.window else ctx
