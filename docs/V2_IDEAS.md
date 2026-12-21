@@ -7,6 +7,58 @@ on the same data, same budget, same eval. Losers are struck out with
 the reason. Nothing here may become a task-specific solver — all
 learning is domain-agnostic gradient descent on raw bytes.
 
+## Novelty protocol (user directive, 2026-12-21)
+
+Ideas are generated first, then **web-searched for prior art before
+being used**. If it exists, it is struck — we do not present existing
+architecture as new. Most generated ideas DO exist (they came from the
+same literature the idea-generator was trained on); finding the
+non-existing ones is itself a research project, run continuously
+alongside training. Audit log below; new batches get appended.
+
+### Audit log — batch 1 (original A-set), searched 2026-12-21
+
+| idea | verdict | closest prior art |
+|---|---|---|
+| A1 conv byte-hierarchy, 4-bytes/step | **STRUCK** | MegaByte (Yu et al. 2023, fixed-stride patches); BLT (Meta, arXiv 2412.09871, entropy patches + local encoder/decoder) |
+| A1.1 micro-AR group head | **STRUCK** | EvaByte (HKU 2025, multi-byte heads + self-speculative decode); Dynamic Multi-Byte Prediction / Latent Causal Attention (arXiv 2608.15454, 2026); MegaByte local decoder |
+| A2 surprise-weighted loss | **STRUCK** | uncertainty-weighted curriculum learning (VideoQA/NMT literature), SPL re-weighting |
+| A3 twin-system entropy gate | **STRUCK** | AMOR (arXiv 2602.13215, entropy gate SSM→attention), Mixture-of-Depths, TriRoute, dual-path deep/wide gating (2605.30202) |
+| A4 weight-tied adaptive depth | **STRUCK** | ACT (Graves 2016), Universal Transformers, PonderNet, Mixture-of-Recursions |
+| A5 differentiable scratchpad | **STRUCK** (as mechanism) | NTM/DNC, Memory Transformer, Unlimiformer; tool-scratchpads are widespread in agents |
+| A6 forward-forward training | **STRUCK** | Hinton 2022 + Scalable FF (2501.03176) and follow-ups |
+| A7 ternary/LUT runtime | **STRUCK** | TWN/XNOR/BitNet family (BitNet-b1.58 mobile deployments documented) |
+| A8 retrieval-wrapped reasoning | not new as mechanism (RAG/RETRO); **kept only as a SYSTEM component**, never claimed as an invention | RAG, RETRO, retrieval heads |
+
+### Audit log — batch 2 (generated during first training run)
+
+| idea | verdict | closest prior art |
+|---|---|---|
+| online self-extending vocabulary during training | **STRUCK** | Vocabulary Curriculum Learning (arXiv 2502.17910), AVocaDo (2021), I-BPE |
+| multi-horizon anticipatory loss | **STRUCK** | Multi-Token Prediction (Gloeckle 2024; DeepSeek-V3 MTP) |
+| differentiable structural positions (indent/paren depth from raw bytes, no parser) | weak — tree-based PE exists (Tree-Enhanced CodeBERTa 2507.04003, Tree-Transformer, DASTT) but all require **tree-sitter parsers**; the no-parser differentiable stream is unverified | keep as candidate component, test only, no novelty claim |
+| run-length/byte-duration head for whitespace runs | unverified (no exact hit; compression↔prediction essays only) | candidate component, needs deeper search |
+| on-policy self-generated data mixing, verification-gradient, model soup, gradient routing, registers, adaptive span, self-speculative, TTT, contrastive LM, cycle consistency, latent stacks… | **STRUCK** en bloc | each has an established family (STaR/ReST; RLVR; SWA/soup; Gradient Routing; registers; Sukhbaatar span; spec-decoding; TTT; CPC; cycle-consistency; neural stacks) |
+
+### Positioning finding (survives the audit)
+
+The mechanism space of *large* LMs is saturated, but the **niche** is
+not: no existing model is a **tokenizer-free byte-level agentic coder
+under ~25 MB, trained federated-CPU, targeting Snapdragon-class
+phones** (mobile tiny models are all tokenized: FunctionGemma 270M,
+LFM2.5-350M, TinyChat15M, BitNet — byte-level work stops at 6.5 B
+research models). Our claim to novelty will rest on (a) this unoccupied
+system design, (b) the measured federated-CPU training recipe
+(shared-init averaging and its failure mode), and (c) whichever
+*components* survive controlled experiments — presented as components,
+never as first-in-world mechanisms unless a deeper search confirms.
+
+**Future bar (user, 2026-12-21):** after beating MiniCPM5-2B
+*reliably*, the target moves to **MiniCPM5-15B-A2.5B** for agentic
+tasks — its runtime must use the **dedicated minicpm5 tool-call
+parser**. Same size constraints (phone, Snapdragon 460) still apply.
+Recorded here so the escalation is pre-registered before it begins.
+
 Hard constraints (from charter): ≤ 400 MB weights (target ≈ 25 MB),
 CPU-only training on GitHub Actions ARM64 (≤ 4 cores × 6 h/run),
 inference interactive on Snapdragon 460 (no GPU), runs in PocketPal /
