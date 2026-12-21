@@ -149,7 +149,7 @@
           bq = this.w[P + "self_attn.in_proj_bias"];
         const kRow = this.kvK[l].subarray(t * d, t * d + d);
         const vRow = this.kvV[l].subarray(t * d, t * d + d);
-        for (let j = 0; j < d; j++) {
+        for (let j = 0; j < 3 * d; j++) {
           let s = bq[j];
           const wo = j * d;
           for (let i = 0; i < d; i++) s += Wq[wo + i] * n1[i];
