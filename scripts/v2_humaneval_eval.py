@@ -21,6 +21,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -57,6 +58,19 @@ def chat_completion(host, prompt, max_tokens=512):
             last = e
             time.sleep(3 + 4 * attempt)
     raise RuntimeError(f"chat failed: {last}")
+
+
+def extract_code(text: str) -> str:
+    """Pull the implementation out of a chat response: prefer a fenced
+    block, else drop any prose preamble before the first code line."""
+    m = re.search(r"```(?:python)?[ \t]*\n(.*?)```", text, re.S)
+    if m:
+        return m.group(1)
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if re.match(r"\s*(def |class |import |from |@)", line):
+            return "\n".join(lines[i:])
+    return text
 
 
 def check(task_id, problem, completion, timeout=3.0):
@@ -98,9 +112,12 @@ def main():
     with open(args.out, "w") as f:
         for i, tid in enumerate(task_ids, 1):
             prompt = problems[tid]["prompt"]
+            # Same suffix for both backends: a code-only instruction the
+            # byte model simply continues past, and MiniCPM obeys.
+            prompt = prompt + "\n# Output only the completed function code.\n"
             if args.backend == "minicpm":
-                completion_text = chat_completion(
-                    args.host, prompt, args.max_tokens)
+                completion_text = extract_code(chat_completion(
+                    args.host, prompt, args.max_tokens))
                 code = prompt + completion_text
             else:
                 with torch.no_grad():
