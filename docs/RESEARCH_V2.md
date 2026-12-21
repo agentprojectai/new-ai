@@ -76,7 +76,7 @@ on knowledge, and little on reasoning (search, not weights).
 |---|---|---|---|---|
 | V2-E1 | diagnosis | score the user's two queries + MMLU with WEFT PMI | quantify the gap | DONE: margins 0.03/1.29 nats, MMLU 23.8 % < 25 % |
 | V2-E2 | H1 | retrieval-conditioned contrastive scoring over a fixed KB (text8, 100 MB real Wikipedia, chosen now and frozen), evaluated on MMLU-Redux **and all six MC battery tasks** (no cherry-picking: full table reported) + the user's two queries | MMLU ≥ 35 % AND battery macro ≥ 40.46 | **DONE — split verdict** (below) |
-| V2-E3 | control | train a small dense transformer LM (the "old architecture" bar) on CPU from the same text8 source; measure loss + the same MC probes | establishes what CPU-only gradient training buys at this scale | NEXT |
+| V2-E3 | control | train a small dense transformer LM (the "old architecture" bar) on CPU from the same text8 source; measure loss + the same MC probes | establishes what CPU-only gradient training buys at this scale | **DONE** (below) |
 | V2-E4 | H2 | grow the program space (V2 reasoner) and re-run the relational probe set + battery gen tasks | relational probes solved without task code; gen macro ≥ 40.46 | planned |
 | V2-E5 | H3 | proposer self-training loop on CPU (Actions) | converges; improves end-to-end task success | planned |
 | V2-E6 | coding/agentic | genuine external coding benchmark (HumanEval/MBPP — fetched, never tuned on) + tool-use transcripts | beat MiniCPM5-2B's measured score on the same harness | planned |
@@ -104,7 +104,9 @@ the KB, both results are reported side by side.
 | Reasoner state + ISA tables | < 5 MB |
 | Headroom | rest |
 
-## 6. E2 results (2026-12-21, raw log: docs/RESULTS_V2_E2.log)
+## 6. Results
+
+### E2 (2026-12-21, raw log: docs/RESULTS_V2_E2.log)
 
 **Passed:**
 - User probe 1 ("largest planet"): **Jupiter** (was Mars) — scores
@@ -129,6 +131,36 @@ small KB size; MMLU-grade curriculum knowledge requires (a) a much
 larger/newer KB — source swap allowed by pre-registration, both results
 reported — and (b) H2 for quantitative/relational items. No scoring
 parameters were tuned against MMLU (one run, mechanism frozen).
+
+### E3 control (2026-12-21, raw log: docs/RESULTS_V2_E3.log)
+
+Standard pre-LN byte-level transformer, 1.85 M params, trained on
+4.1 M tokens of the same text8 source (2,000 steps, 6,294 tok/s,
+~11 min on the sandbox CPU):
+
+| metric | result |
+|---|---|
+| val loss | 4.85 (uniform) → **1.92** — the language IS learned (samples show word formation) |
+| user probes | **0/2** — picks Mars and First, the *same* failure mode as WEFT |
+| MMLU-Redux | **54/240 = 22.5 %** — below chance (25 %), below WEFT (23.8) and E2 (23.3) |
+
+**Cross-system table (this cycle's evidence):**
+
+| system | user probes | MMLU | training cost |
+|---|---|---|---|
+| MiniCPM5-2B | (general LM, answers these) | 58.3 % | trillions of tokens, GPU cluster |
+| WEFT (PMI, frozen) | 0/2 | 23.8 % | 25 s CPU |
+| **V2-E2 retrieval** | **2/2** | 23.3 % | **0 training** (8 s index) |
+| V2-E3 dense control (CPU) | 0/2 | 22.5 % | 11 min CPU (4.1 M tokens) |
+| chance | — | 25 % | — |
+
+**Conclusion of the first cycle:** at CPU-feasible scale the existing
+architecture buys fluent text statistics (loss 1.92) but *no* general
+intelligence — below-chance MMLU and the identical probe failures —
+while the zero-training memory substrate already fixes the user's real
+queries. This is the measured justification for pursuing the V2
+substrate design (H2 reasoner, H3 proposer) instead of shrinking an
+existing neural recipe.
 
 ## 7. Anti-cheating compliance notes
 
