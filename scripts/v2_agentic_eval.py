@@ -212,6 +212,14 @@ Rules:
 Input files: {files}
 """
 
+AGENT_PROMPT_BYTE = """{ref}# Python coding agent: solve the task by writing one script.
+# Runs in the current directory; the input files are already there.
+# Installed: pypdf, reportlab, standard library.
+# Task: {instruction}
+# Input files: {files}
+{feedback}# solution:
+"""
+
 EXEC_TIMEOUT = 25
 
 
@@ -240,27 +248,45 @@ def gen_proposer(model, prompt, max_tokens):
     import torch
     from v2_train_proposer import encode
     with torch.no_grad():
-        ids = encode(prompt).tolist()[-model.ctx:]
+        ids = encode(prompt).tolist()[:model.ctx]  # head-keep: instruction first
         new_ids = model.generate(ids, max_new=max_tokens)
     return "".join(chr(b) for b in new_ids if 9 <= b < 128)
 
 
-def run_task(name, spec, gen, max_turns, ref=""):
+def run_task(name, spec, gen, max_turns, ref="", byte_format=False):
     ws = tempfile.mkdtemp(prefix=f"e7_{name}_")
     spec["setup"](ws)
-    prompt = AGENT_PROMPT.format(instruction=spec["instruction"],
-                                 files=", ".join(spec["files"]), ref=ref)
+    if byte_format:
+        # Byte-LM native format: everything except the solution is a
+        # comment block (corpus has file-header comments -> code), the
+        # model CONTINUES after "# solution:", and retry feedback is
+        # injected as comments so continuation stays in-distribution.
+        def build(fb):
+            fbc = ""
+            if fb:
+                lines = fb.strip().splitlines()[:4]
+                fbc = "".join(f"#   {l}\n" for l in lines)
+                fbc = "# previous attempt failed:\n" + fbc
+            return AGENT_PROMPT_BYTE.format(
+                instruction=spec["instruction"],
+                files=", ".join(spec["files"]), ref=ref, feedback=fbc)
+    else:
+        def build(fb):
+            p = AGENT_PROMPT.format(instruction=spec["instruction"],
+                                    files=", ".join(spec["files"]), ref=ref)
+            if fb:
+                p += "\n\nPrevious attempt feedback:\n" + fb
+            return p
     transcript = []
     t0 = time.time()
     solved = False
     feedback = ""
     for turn in range(1, max_turns + 1):
-        if feedback:
-            full = prompt + "\n\nPrevious attempt feedback:\n" + feedback
-        else:
-            full = prompt
+        full = build(feedback)
         raw = gen(full)
-        code = extract_code(raw)
+        # In byte format the raw continuation IS the code (it starts
+        # right after "# solution:"); no fence extraction applies.
+        code = raw if byte_format else extract_code(raw)
         transcript.append({"turn": turn, "raw": raw[:4000],
                            "code": code[:4000]})
         if not code.strip():
@@ -291,7 +317,8 @@ def main():
     ap.add_argument("--host", default="http://127.0.0.1:8090")
     ap.add_argument("--checkpoint",
                     default=os.path.join(ROOT, "work", "v2_proposer.pt"))
-    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+    ap.add_argument("--arch", choices=["plain", "conv", "convar"],
+                    default="plain",
                     help="must match the checkpoint's training arch")
     ap.add_argument("--ctx", type=int, default=256,
                     help="must match the checkpoint's training ctx")
@@ -299,6 +326,10 @@ def main():
     ap.add_argument("--max-turns", type=int, default=6)
     ap.add_argument("--max-tokens", type=int, default=700)
     ap.add_argument("--tasks", default="pdf,csv,refactor")
+    ap.add_argument("--byte-format", action="store_true",
+                    help="byte-LM native prompt: comment block + "
+                         "'# solution:' continuation; retry feedback as "
+                         "comments; raw continuation = code (no fences)")
     ap.add_argument("--rag", action="store_true",
                     help="prepend a retrieved reference code window "
                          "(TF-IDF over the corpus) to every task prompt")
@@ -312,8 +343,10 @@ def main():
             return gen_minicpm(args.host, prompt, args.max_tokens)
     else:
         import torch
-        from v2_train_proposer import ProposerLM, ConvProposer
-        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch](
+        from v2_train_proposer import (ProposerLM, ConvProposer,
+                                       ConvARProposer)
+        model = {"plain": ProposerLM, "conv": ConvProposer,
+                 "convar": ConvARProposer}[args.arch](
             ctx=args.ctx)
         model.load_state_dict(
             torch.load(args.checkpoint, map_location="cpu"))
@@ -341,7 +374,8 @@ def main():
                         "utf-8", "replace")
                     ref = ("# Reference code (patterns to reuse):\n"
                            f"```python\n{w}\n```\n\n")
-            r = run_task(name, TASKS[name], gen, args.max_turns, ref=ref)
+            r = run_task(name, TASKS[name], gen, args.max_turns, ref=ref,
+                         byte_format=args.byte_format)
             results.append(r)
             f.write(json.dumps(r) + "\n")
             f.flush()

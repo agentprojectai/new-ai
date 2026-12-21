@@ -1,0 +1,49 @@
+# Wave-1 structured tests — gaps, hypotheses, decision rules
+
+Framework: spot gap → hypothesis → experiment → prototype → measure →
+scale → transfer. Small batches run on the sandbox while the 20-VM
+Actions fleet trains in parallel. Winners scale; losers are discarded
+with reasons.
+
+## 1. Measured gaps / anomalies (all from real runs, not guesses)
+
+| # | anomaly | evidence |
+|---|---|---|
+| G1 | **E6 = 0/164** on both architectures | `docs/RESULTS_V2_E6_proposer_*.jsonl` |
+| G2 | **every prompt truncated** (tail-keep hid the def signature in 133/164 tasks; model invented wrong names) | diagnosis pass over jsonls, 2026-12-21 |
+| G3 | completions contain `def` in 111/164 but **0 parseable** — repetition collapse (`_comptextextext…`) | same pass |
+| G4 | **conv model emits binary noise** (0/164 parseable) — joint 4-byte head cannot condition on its own group bytes | `RESULTS_V2_E6_proposer_conv.jsonl` sample |
+| G5 | **@512 costs almost nothing**: ~1,130 vs ~1,310 tok/s at equal bytes/step — attention is not the bottleneck at this scale | t1 training logs |
+| G6 | **E7 pdf = API ignorance**: corpus has zero pypdf/reportlab; MiniCPM itself hallucinated `pypdf.constants.PageLayout` | E7 transcripts; corpus scan |
+| G7 | byte LM **cannot follow instructions** (no instruction data in corpus); the instruction line also broke body indentation in executed code | E6 protocol review |
+
+## 2. Testable hypotheses (pre-registered decision rules)
+
+| # | hypothesis | experiment (equal 4.1 MB bytes, common val slice) | decision rule |
+|---|---|---|---|
+| H1 | longer context wins E6: prompt-fit 19 % → 72 % → 96 % at ctx 256/512/1024 outweighs any per-byte cost | **T1** plain@256 vs @512 (running); @1024 added only if signal is strong | adopt smallest ctx with val NLL ≤ best + 0.05 AND prompt-fit covering ≥ 90 % of tasks |
+| H2 | train/eval format alignment: windows starting at `def/class` beat uniform-random windows | **T2** `--anchor-def` @512 vs T1-c512 (orchestrator) | adopt if val ≤ c512 + 0.05 AND E6-limit40 passes ≥ random arm |
+| H3 | A1.1 `convar` (micro-AR group head) fixes G4: decode quality ≈ plain, speed ≥ 1.5×, long ctx free | **T3** convar@1024 B2, equal bytes (orchestrator) | adopt for the big model if val ≤ c512 + 0.15 AND decode tok/s ≥ 1.5× plain |
+| H4 | corpus composition: pypdf + reportlab + TheAlgorithms lifts E6/E7 | wave-2 after merge (`scripts/fetch_e7_corpus.sh`, 52 MB staged) | adopt if E6-limit40 or E7 solved-count beats the wave-1 winner |
+| H5 | byte-native E7 format (comment block → `# solution:` continuation, feedback as comments) unlocks multi-turn repair | E7 `--byte-format` on wave-2 winner vs old format (0/3) | adopt if solved ≥ 1/3 (MiniCPM = 1/3 @1200 tok primary) |
+| H6 | retrieval covers API gaps regardless of training data | E6R/E7R `--rag` on winner | adopt if lift ≥ +1 task solved |
+
+## 3. Prototype status
+
+- T1: t1_c256 trained; t1_c512 finishing; val under way
+- T2/T3: chained by `scripts/wave1_orchestrator.sh` (background,
+  `work/orch.log`, final table `work/wave1_final_val.txt`); T2 relaunch
+  guarded against the OOM that killed its first start
+- H4: corpus staged in `work/deps/codecorpus_extra` (52 MB) — merged
+  only after wave-1 val so the common val slice stays comparable
+- H5: implemented (`--byte-format`), pending trained models
+- H6: harnesses ready (`--rag` on both evals)
+
+## 4. Scale path for winners (the 20-VM lever)
+
+Winners retrain at scale on Actions (`V2 shard training`: 20 ARM64
+shards × federated rounds, `work/` artifacts), with the merged wave-2
+corpus. Full-protocol gates: E6 (164 tasks) + E7 (3 tasks). Fixed
+MiniCPM5-2B baselines: E6 127/164 = 77.4 %, E7 1/3 @1200 tok
+(primary), 2/3 @700 tok. Post-victory bar: MiniCPM5-15B-A2.5B with
+its dedicated minicpm5 tool-call parser.

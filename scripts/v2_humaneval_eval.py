@@ -88,7 +88,8 @@ def main():
     ap.add_argument("--backend", choices=["minicpm", "proposer"], required=True)
     ap.add_argument("--host", default="http://127.0.0.1:8090")
     ap.add_argument("--checkpoint", default=os.path.join(ROOT, "work", "v2_proposer.pt"))
-    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+    ap.add_argument("--arch", choices=["plain", "conv", "convar"],
+                    default="plain",
                     help="must match the checkpoint's training arch")
     ap.add_argument("--ctx", type=int, default=256,
                     help="must match the checkpoint's training ctx")
@@ -124,8 +125,10 @@ def main():
     model = None
     if args.backend == "proposer":
         import torch
-        from v2_train_proposer import ProposerLM, ConvProposer, encode
-        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch](
+        from v2_train_proposer import (ProposerLM, ConvProposer,
+                                       ConvARProposer, encode)
+        model = {"plain": ProposerLM, "conv": ConvProposer,
+                 "convar": ConvARProposer}[args.arch](
             ctx=args.ctx)
         model.load_state_dict(torch.load(args.checkpoint, map_location="cpu"))
         model.eval()
@@ -135,21 +138,27 @@ def main():
     t0 = time.time()
     with open(args.out, "a") as f:
         for i, tid in enumerate(task_ids, 1):
-            prompt = problems[tid]["prompt"]
-            # Same suffix for both backends: a code-only instruction the
-            # byte model simply continues past, and MiniCPM obeys.
-            prompt = prompt + "\n# Output only the completed function code.\n"
+            raw_prompt = problems[tid]["prompt"]
             if args.backend == "minicpm":
+                # Chat model: a code-only instruction it obeys.
+                prompt = (raw_prompt +
+                          "\n# Output only the completed function code.\n")
                 completion_text = extract_code(chat_completion(
                     args.host, prompt, args.max_tokens))
-                code = prompt + completion_text
+                code = raw_prompt + completion_text
             else:
+                # Raw byte LM: it was trained to CONTINUE code, not to
+                # follow instructions (no instruction data in corpus).
+                # Protocol = original HumanEval completion: continue the
+                # prompt itself (docstring end -> function body). Keep the
+                # prompt HEAD so the signature stays visible (the old
+                # tail-keep hid it in 133/164 tasks).
                 with torch.no_grad():
-                    ids = encode(prompt).tolist()[-model.ctx:]
+                    ids = encode(raw_prompt).tolist()[:model.ctx]
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
-                code = prompt + completion_text
+                code = raw_prompt + completion_text
             passed, raw = check(tid, problems[tid], code)
             n_pass += passed
             f.write(json.dumps({

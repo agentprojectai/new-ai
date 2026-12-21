@@ -26,7 +26,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from v2_train_proposer import (  # noqa: E402
-    ProposerLM, ConvProposer, load_code, get_batch, get_batch_grouped)
+    ProposerLM, ConvProposer, ConvARProposer, load_code, get_batch,
+    get_batch_grouped)
 
 CHARS = 8_000_000
 SHARD, N_SHARDS = 0, 2
@@ -50,6 +51,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", action="append", required=True,
                     help="path:arch:ctx (repeatable)")
+    ap.add_argument("--window", type=int, default=None,
+                    help="evaluate with N-byte windows regardless of the "
+                         "model's ctx (N <= ctx; isolates model quality "
+                         "from window-length effects)")
     args = ap.parse_args()
 
     _, val = load_code(CHARS, SHARD, N_SHARDS)
@@ -57,13 +62,16 @@ def main():
     for spec in args.ckpt:
         path, arch, ctx = spec.rsplit(":", 2)
         ctx = int(ctx)
-        cls = {"plain": ProposerLM, "conv": ConvProposer}[arch]
+        cls = {"plain": ProposerLM, "conv": ConvProposer,
+               "convar": ConvARProposer}[arch]
         m = cls(ctx=ctx)
         m.load_state_dict(torch.load(path, map_location="cpu"))
         m.eval()
-        nll = evaluate(m, arch, ctx, val)
+        win = args.window if args.window else ctx
+        assert win <= ctx, "--window must be <= model ctx"
+        nll = evaluate(m, arch, win, val)
         name = os.path.basename(path)
-        print(f"{name:28s} arch={arch:5s} ctx={ctx:4d}  "
+        print(f"{name:28s} arch={arch:5s} ctx={ctx:4d} win={win:4d}  "
               f"val NLL = {nll:.3f} nats/byte")
 
 

@@ -192,7 +192,7 @@ def main():
                 import torch
                 from v2_train_proposer import encode
                 with torch.no_grad():
-                    ids = encode(full_prompt).tolist()[-args.ctx:]
+                    ids = encode(full_prompt).tolist()[:args.ctx]  # head: ref + signature
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion = "".join(chr(b) for b in new_ids
                                      if 9 <= b < 128)

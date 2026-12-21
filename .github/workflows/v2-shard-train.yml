@@ -45,6 +45,10 @@ on:
         description: 'context length (must match eval --ctx)'
         default: '256'
         required: true
+      wave2:
+        description: 'wave-2 corpus (merge pypdf/reportlab/algorithms, 52MB extra)'
+        default: 'false'
+        required: true
 
 permissions:
   contents: read
@@ -103,6 +107,9 @@ jobs:
       - name: Fetch code corpus
         run: |
           bash scripts/fetch_code_corpus.sh
+      - name: Fetch wave-2 corpus
+        if: inputs.wave2 == 'true'
+        run: MERGE=1 bash scripts/fetch_e7_corpus.sh
       - name: Download shared init
         uses: actions/download-artifact@v4
         with:
@@ -179,6 +186,9 @@ jobs:
         run: pip install torch
       - name: Fetch code corpus
         run: bash scripts/fetch_code_corpus.sh
+      - name: Fetch wave-2 corpus
+        if: inputs.wave2 == 'true'
+        run: MERGE=1 bash scripts/fetch_e7_corpus.sh
       - name: Download round-1 model
         uses: actions/download-artifact@v4
         with:
@@ -245,6 +255,9 @@ jobs:
         run: pip install torch
       - name: Fetch code corpus
         run: bash scripts/fetch_code_corpus.sh
+      - name: Fetch wave-2 corpus
+        if: inputs.wave2 == 'true'
+        run: MERGE=1 bash scripts/fetch_e7_corpus.sh
       - name: Download final model
         uses: actions/download-artifact@v4
         with:
