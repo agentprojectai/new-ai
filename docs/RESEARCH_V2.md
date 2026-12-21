@@ -95,6 +95,27 @@ the KB, both results are reported side by side.
 - Search (H2): inference-time, bounded by a per-query node budget so
   phone latency stays interactive (≤ 2 s first token on SD460 class).
 
+### 4.1 Sharded parallel training (user directive — implemented)
+
+To beat the single-server CPU bottleneck, training is split across
+parallel instances (GitHub Actions supports ~20 concurrent jobs; the
+sandbox runs the same scripts in parallel processes):
+
+- **Scheme:** round-based federated averaging. Round *r*: N matrix
+  jobs warm-start from round *r−1*'s averaged checkpoint, each trains
+  on a **disjoint data shard** (`--shard i --num-shards N`, round-robin
+  over files), then one job averages the N checkpoints
+  (`--aggregate`, plain state-dict mean) → round *r* model. Artifacts
+  carry weights between jobs; every stage is resumable.
+- **Workflow:** `.github/workflows/v2-shard-train.yml`
+  (`workflow_dispatch`: rounds, steps/shard, shards ≤ 8, bytes/shard;
+  unrolled r1→r2 chains, `max-parallel: 8` — inside the 20-job cap).
+- **Same code locally:** `scripts/v2_train_proposer.py` with
+  `OMP_NUM_THREADS` split — the v0 run trains with 2 shards × 2 threads
+  in parallel, then aggregates, in the sandbox.
+- **Scaling math:** 8 shards × 4 cores = 32 effective cores per round;
+  R rounds × ~2 h ≈ a 64-core-hour model built from free compute.
+
 ## 5. Size ledger (hard cap 400 MB)
 
 | Piece | Budget |
