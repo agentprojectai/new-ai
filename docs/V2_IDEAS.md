@@ -220,3 +220,43 @@ MiniCPM5-2B vs proposer — identical harness, temperature 0.
 6. **A8 retrieval-in-the-loop** for agentic tasks (already evidenced).
 
 Struck ideas will be recorded here with their failure numbers.
+
+---
+
+# Batch 4 — deeper search (2026-12-21, during big round)
+
+Protocol followed strictly: generate first, then search each with
+multiple phrasings; strike on any solid prior art. Five candidates,
+five strikes — but with much stronger specific neighbours than
+batch 1–3 found (these document *where* the remaining white space is).
+
+| # | idea (first-principles form) | verdict | decisive prior art |
+|---|---|---|---|
+| B4-1 | **(byte, run-length) output alphabet** — the LM emits `(b, k)` pairs so one forward pass writes k identical bytes; code's whitespace runs would shrink decode passes ~2× | **STRUCK** (occupied class) | H-Net dynamic chunking (2507.07955, learned end-to-end chunking matching BPE at >1B — the radical form of this idea); RLT run-length tokenization (2411.05222, NeurIPS'24, input side, video); RLE output tokens for segmentation (2602.21627, Pix2Seq); PCAP-LM motif RLE (2607.28100) |
+| B4-2 | **asymmetric-precision I/O** — cheap/quantized input side, full-precision output head | **STRUCK** | mixed-precision architectures are standard practice (BitNet hybrids keep embeddings/head BF16/FP8 while body is ternary; Muse-Glimmer NVFP4/INT4 schemes; BitEmbed multi-precision outputs) |
+| B4-3 | **optimizer-velocity as inference memory** — AdamW first moments carried into decode as session memory/fast weights | **STRUCK** | TTT family (2505.23884 LaCT; E²-TTT explicitly closes over fast-weight *momentum* states); Plastic Transformers (Hebbian/gradient plastic FFNs, meta-trained two-timescale loop, TMLR submission) |
+| B4-4 | **auxiliary reverse-direction loss** — every position also supervised to predict its LEFT context, densifying the training signal 2× | **STRUCK** | Meet-in-the-Middle (Microsoft — forward+backward LM agreement regularizer); REDER duplex bidirectional training (NeurIPS'21); reverse-modeling pretraining (2410.09817); reversal-invariance analysis (2511.00341) |
+| B4-5 | **next-occurrence-distance auxiliary head** — head predicts how far until each byte repeats, giving explicit copy pointers | **STRUCK** | Token Order Prediction (2508.19228) — auxiliary ListNet head ranking upcoming tokens by next-occurrence distance; MTP/adaptive-MTP heads (2608.00434) cover the offset-prediction class |
+
+## Cumulative verdict after batch 4 (30+ ideas searched)
+
+Mechanism-level saturation confirmed under deeper search: every
+single-mechanism architecture/training idea struck within 1–3
+searches of specific, often recent, prior art. The strongest prior
+art found (H-Net, TTT/momentum-TTT, MIM, TOP, mixed-precision
+native-BitNet, EvaByte/LCA) now maps the boundary precisely:
+
+* **tokenization-free modeling** → H-Net owns the learned-chunking form;
+* **adaptive compute / test-time state** → TTT, ACT/MoD, CALM own it;
+* **bidirectional + multi-horizon supervision** → MIM, MTP/TOP own it;
+* **quantization-native mixed precision** → BitNet family owns it;
+* **what remains unoccupied** = the *system niche*: tokenizer-free
+  byte-level ≤25 MB agentic coder, trained federated-across-CPU-VMs,
+  running on Snapdragon-class phones — plus our empirical findings
+  (shared-init federated failure, A1 falsification, context-starvation
+  diagnosis) and the weak-but-live C3 (parser-free structural positions).
+
+Batch 5 candidates to generate next cycle: attack corners NOT adjacent
+to the five occupied families above (e.g. communication-constrained
+training schemes specific to artifact-only VM clusters; phone-side
+runtime/accuracy co-design; corpus-traversal orders).
