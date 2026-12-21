@@ -100,6 +100,25 @@ def main():
     if args.limit:
         task_ids = task_ids[:args.limit]
 
+    # resume: keep completed results if the out file exists (server
+    # restarts / OOM must not cost hours of finished evaluations)
+    done = {}
+    if os.path.exists(args.out):
+        with open(args.out) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                    done[r["task_id"]] = r
+                except (ValueError, KeyError):
+                    continue
+    if done:
+        print(f"resume: {len(done)} results already in {args.out}",
+              flush=True)
+        task_ids = [t for t in task_ids if t not in done]
+        n_pass = sum(1 for r in done.values() if r.get("passed"))
+    else:
+        n_pass = 0
+
     model = None
     if args.backend == "proposer":
         import torch
@@ -109,9 +128,9 @@ def main():
         model.eval()
         print(f"loaded proposer ({os.path.basename(args.checkpoint)})")
 
-    n_pass = 0
+    total = len(done) + len(task_ids)
     t0 = time.time()
-    with open(args.out, "w") as f:
+    with open(args.out, "a") as f:
         for i, tid in enumerate(task_ids, 1):
             prompt = problems[tid]["prompt"]
             # Same suffix for both backends: a code-only instruction the
@@ -137,12 +156,13 @@ def main():
             }) + "\n")
             f.flush()
             if i % 10 == 0 or i == len(task_ids):
-                rate = 100 * n_pass / i
-                print(f"[{i}/{len(task_ids)}] pass@1 = {n_pass}/{i} "
+                seen = len(done) + i
+                rate = 100 * n_pass / seen
+                print(f"[{seen}/{total}] pass@1 = {n_pass}/{seen} "
                       f"({rate:.1f}%)  elapsed {time.time()-t0:.0f}s",
                       flush=True)
-    print(f"\nFINAL {args.backend}: pass@1 = {n_pass}/{len(task_ids)} "
-          f"= {100*n_pass/len(task_ids):.1f}%  "
+    print(f"\nFINAL {args.backend}: pass@1 = {n_pass}/{total} "
+          f"= {100*n_pass/total:.1f}%  "
           f"({time.time()-t0:.0f}s) -> {args.out}")
 
 
