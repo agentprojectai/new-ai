@@ -5,3 +5,5 @@ work/
 __pycache__/
 *.pyc
 .venv/
+weft-web/v2-model*.f32
+weft-web/v2-model*_manifest.json

@@ -1,0 +1,71 @@
+"""V2: held-out val comparison across checkpoints/architectures.
+
+Protocol (fixed, so numbers are comparable):
+  * data: shard-0's held-out slice from load_code(8M, shard 0, 2)
+    (the last 1% of corpus files[0::2] — never trained on by shard 0;
+    shard-1 models never saw these files at all);
+  * 100 random windows per model, seeded (torch.manual_seed(42));
+  * plain models: 256-byte windows (their context), conv models:
+    1024-byte windows (their context) — same slice, same seed,
+    window counts chosen so both cover the slice densely;
+  * report mean negative log-likelihood in nats/byte (lower = better).
+
+Usage:
+  python3 scripts/v2_val_eval.py \
+      --ckpt work/v2_plain2_avg.pt:plain:256 \
+      --ckpt work/v2_conv3_avg.pt:conv:1024
+"""
+import argparse
+import os
+import sys
+
+import torch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+from v2_train_proposer import (  # noqa: E402
+    ProposerLM, ConvProposer, load_code, get_batch, get_batch_grouped)
+
+CHARS = 8_000_000
+SHARD, N_SHARDS = 0, 2
+WINDOWS = 100
+
+
+def evaluate(model, arch, ctx, val, seed=42):
+    torch.manual_seed(seed)
+    fn = get_batch if arch == "plain" else get_batch_grouped
+    tot, n = 0.0, 0
+    with torch.no_grad():
+        for _ in range(WINDOWS):
+            x, y = fn(val, 4, ctx)
+            _, loss = model(x, y)
+            tot += float(loss)
+            n += 1
+    return tot / n
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ckpt", action="append", required=True,
+                    help="path:arch:ctx (repeatable)")
+    args = ap.parse_args()
+
+    _, val = load_code(CHARS, SHARD, N_SHARDS)
+    print(f"held-out slice: {len(val):,} bytes (shard {SHARD}/{N_SHARDS})")
+    for spec in args.ckpt:
+        path, arch, ctx = spec.rsplit(":", 2)
+        ctx = int(ctx)
+        cls = {"plain": ProposerLM, "conv": ConvProposer}[arch]
+        m = cls(ctx=ctx)
+        m.load_state_dict(torch.load(path, map_location="cpu"))
+        m.eval()
+        nll = evaluate(m, arch, ctx, val)
+        name = os.path.basename(path)
+        print(f"{name:28s} arch={arch:5s} ctx={ctx:4d}  "
+              f"val NLL = {nll:.3f} nats/byte")
+
+
+if __name__ == "__main__":
+    main()

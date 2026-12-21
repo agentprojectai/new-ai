@@ -1,0 +1,173 @@
+"""V2-E6: coding benchmark — official HumanEval (openai/human-eval),
+executed with the official test harness. Genuine external dataset; no
+benchmark text is ever used for training (corpus is cpython/django/etc).
+
+Backends:
+  --backend minicpm   MiniCPM5-2B Q4 via llama-server chat (baseline)
+  --backend proposer  the V2 proposer checkpoint (raw byte continuation)
+
+Protocol (identical information for both):
+  * input  = the official HumanEval prompt (signature + docstring);
+  * MiniCPM receives it as chat user content (its natural interface,
+    same wrapper as the battery's LlamaBackend), temperature 0.0;
+  * the proposer continues the bytes greedily;
+  * official check_correctness executes each completion (3 s timeout).
+
+Usage:
+  python3 scripts/v2_humaneval_eval.py --backend minicpm --out work/e6_minicpm.jsonl
+  python3 scripts/v2_humaneval_eval.py --backend proposer \
+      --checkpoint work/v2_proposer.pt --out work/e6_proposer.jsonl
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+from human_eval.data import read_problems  # noqa: E402
+from human_eval.execution import check_correctness  # noqa: E402
+
+
+def chat_completion(host, prompt, max_tokens=512):
+    body = {
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_tokens": max_tokens,
+        # MiniCPM5's template preserves reasoning by default — thinking eats
+        # the whole budget and leaves `content` empty. Force it off.
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    last = None
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(
+                host + "/v1/chat/completions",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                resp = json.load(r)
+            return resp["choices"][0]["message"].get("content") or ""
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(3 + 4 * attempt)
+    raise RuntimeError(f"chat failed: {last}")
+
+
+def extract_code(text: str) -> str:
+    """Pull the implementation out of a chat response: prefer a fenced
+    block, else drop any prose preamble before the first code line."""
+    m = re.search(r"```(?:python)?[ \t]*\n(.*?)```", text, re.S)
+    if m:
+        return m.group(1)
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if re.match(r"\s*(def |class |import |from |@)", line):
+            return "\n".join(lines[i:])
+    return text
+
+
+def check(task_id, problem, completion, timeout=3.0):
+    """Official harness — signature differs across human-eval versions:
+    modern takes the problem dict, older takes the task-id string."""
+    try:
+        res = check_correctness(problem, completion, timeout=timeout)
+    except TypeError:
+        res = check_correctness(task_id, completion, timeout=timeout)
+    return res.get("passed", res.get("result") == "passed"), res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backend", choices=["minicpm", "proposer"], required=True)
+    ap.add_argument("--host", default="http://127.0.0.1:8090")
+    ap.add_argument("--checkpoint", default=os.path.join(ROOT, "work", "v2_proposer.pt"))
+    ap.add_argument("--arch", choices=["plain", "conv"], default="plain",
+                    help="must match the checkpoint's training arch")
+    ap.add_argument("--ctx", type=int, default=256,
+                    help="must match the checkpoint's training ctx")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--limit", type=int, default=0, help="0 = all 164")
+    ap.add_argument("--max-tokens", type=int, default=512)
+    args = ap.parse_args()
+
+    problems = read_problems()
+    task_ids = sorted(problems)
+    if args.limit:
+        task_ids = task_ids[:args.limit]
+
+    # resume: keep completed results if the out file exists (server
+    # restarts / OOM must not cost hours of finished evaluations)
+    done = {}
+    if os.path.exists(args.out):
+        with open(args.out) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                    done[r["task_id"]] = r
+                except (ValueError, KeyError):
+                    continue
+    if done:
+        print(f"resume: {len(done)} results already in {args.out}",
+              flush=True)
+        task_ids = [t for t in task_ids if t not in done]
+        n_pass = sum(1 for r in done.values() if r.get("passed"))
+    else:
+        n_pass = 0
+
+    model = None
+    if args.backend == "proposer":
+        import torch
+        from v2_train_proposer import ProposerLM, ConvProposer, encode
+        model = {"plain": ProposerLM, "conv": ConvProposer}[args.arch](
+            ctx=args.ctx)
+        model.load_state_dict(torch.load(args.checkpoint, map_location="cpu"))
+        model.eval()
+        print(f"loaded proposer ({os.path.basename(args.checkpoint)})")
+
+    total = len(done) + len(task_ids)
+    t0 = time.time()
+    with open(args.out, "a") as f:
+        for i, tid in enumerate(task_ids, 1):
+            prompt = problems[tid]["prompt"]
+            # Same suffix for both backends: a code-only instruction the
+            # byte model simply continues past, and MiniCPM obeys.
+            prompt = prompt + "\n# Output only the completed function code.\n"
+            if args.backend == "minicpm":
+                completion_text = extract_code(chat_completion(
+                    args.host, prompt, args.max_tokens))
+                code = prompt + completion_text
+            else:
+                with torch.no_grad():
+                    ids = encode(prompt).tolist()[-model.ctx:]
+                    new_ids = model.generate(ids, max_new=args.max_tokens)
+                completion_text = "".join(chr(b) for b in new_ids
+                                         if 9 <= b < 128)
+                code = prompt + completion_text
+            passed, raw = check(tid, problems[tid], code)
+            n_pass += passed
+            f.write(json.dumps({
+                "task_id": tid, "passed": passed,
+                "completion": completion_text[:4000],
+                "result": raw.get("result"),
+            }) + "\n")
+            f.flush()
+            if i % 10 == 0 or i == len(task_ids):
+                seen = len(done) + i
+                rate = 100 * n_pass / seen
+                print(f"[{seen}/{total}] pass@1 = {n_pass}/{seen} "
+                      f"({rate:.1f}%)  elapsed {time.time()-t0:.0f}s",
+                      flush=True)
+    print(f"\nFINAL {args.backend}: pass@1 = {n_pass}/{total} "
+          f"= {100*n_pass/total:.1f}%  "
+          f"({time.time()-t0:.0f}s) -> {args.out}")
+
+
+if __name__ == "__main__":
+    main()
