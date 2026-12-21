@@ -145,7 +145,13 @@ def main():
                 code = prompt + completion_text
             else:
                 with torch.no_grad():
-                    ids = encode(prompt).tolist()[-model.ctx:]
+                    # keep the prompt HEAD (signature + docstring start):
+                    # the old tail-keep hid the function signature from the
+                    # model in 133/164 tasks (measured) — the model then
+                    # invented wrong def names. Output is concatenated after
+                    # the FULL prompt anyway, so head-keep is both fairer
+                    # and positionally correct.
+                    ids = encode(prompt).tolist()[:model.ctx]
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)

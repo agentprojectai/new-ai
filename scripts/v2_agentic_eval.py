@@ -240,7 +240,7 @@ def gen_proposer(model, prompt, max_tokens):
     import torch
     from v2_train_proposer import encode
     with torch.no_grad():
-        ids = encode(prompt).tolist()[-model.ctx:]
+        ids = encode(prompt).tolist()[:model.ctx]  # head-keep: instruction first
         new_ids = model.generate(ids, max_new=max_tokens)
     return "".join(chr(b) for b in new_ids if 9 <= b < 128)
 
