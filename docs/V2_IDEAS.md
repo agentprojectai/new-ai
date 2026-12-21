@@ -260,3 +260,30 @@ Batch 5 candidates to generate next cycle: attack corners NOT adjacent
 to the five occupied families above (e.g. communication-constrained
 training schemes specific to artifact-only VM clusters; phone-side
 runtime/accuracy co-design; corpus-traversal orders).
+
+---
+
+# Batch 5 — non-adjacent corners (2026-12-21)
+
+Candidates deliberately drawn OUTSIDE the five occupied families:
+
+| # | idea | verdict | decisive prior art |
+|---|---|---|---|
+| B5-1 | **newline-derived (line, col) 2D positions** — parser-free two-axis positions from `\n` bytes only, for code structure without tree-sitters | **STRUCK** | 2D-RoPE (2607.16072: newline as row separator, (row,col) RoPE, + learned Auto-2D-RoPE); BiPE (He et al. 2024: segment boundaries from full stops/line breaks, abs-PE within + RoPE across); CoDE (ACL 2025: code as lines×tokens with SAE line-anchor dependency encoding) |
+| B5-2 | **line-hierarchical attention** — shallow layers model within-line tokens, deep layers model line-to-line | **STRUCK** | Bugsplorer (2312.11889: two-level token/line transformers); DeepLineDP/BAFLineDP (Bi-GRU + line pooling); CoDE layer split (shallow in-line, deep inter-line); H-Net covers the generative form |
+| B5-3 | **artifact-mediated 20-runner training cluster** — VMs exchange state only via CI artifacts (high-latency bus), FedAvg over checkpoints | **STRUCK** (system) | NeuralMesh (github SouthPaw302/NeuralMesh): 20 parallel GitHub Actions runners ×2 waves, artifact checkpoint exchange, cross-run continuation — explicitly a distributed-learning-on-Actions prototype; mechanism underneath = FedAvg (Wikipedia/SC'25 epoch-end weight averaging) |
+
+## Cumulative verdict after batch 5 (35+ ideas searched)
+
+Even the *non-adjacent* corners are occupied — including the exact
+system pattern this project uses (20 Actions runners + artifacts
+exists as a prototype elsewhere). NeuralMesh's own headline result
+is a negative one (peer distillation +0.48% MSE, no promotion),
+independently echoing our shared-init federated failure finding.
+
+Standing conclusion (unchanged, now with 5 batches of evidence):
+the publishable core = (a) the unoccupied *combination* — tokenizer-free
+byte-level ≤25 MB agentic coder trained federated-on-CI for Snapdragon,
+(b) empirical findings + falsifications, (c) benchmark wins vs
+MiniCPM5-2B → MiniCPM5-15B-A2.5B. Novel single-mechanism claims are
+not available; stop claiming them, keep testing components on merit.
