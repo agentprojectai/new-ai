@@ -208,7 +208,7 @@ Rules:
 - Installed packages: pypdf, reportlab (and the standard library).
 - If execution fails you will receive the error; fix your script and reply again.
 
-Task: {instruction}
+{ref}Task: {instruction}
 Input files: {files}
 """
 
@@ -245,11 +245,11 @@ def gen_proposer(model, prompt, max_tokens):
     return "".join(chr(b) for b in new_ids if 9 <= b < 128)
 
 
-def run_task(name, spec, gen, max_turns):
+def run_task(name, spec, gen, max_turns, ref=""):
     ws = tempfile.mkdtemp(prefix=f"e7_{name}_")
     spec["setup"](ws)
     prompt = AGENT_PROMPT.format(instruction=spec["instruction"],
-                                 files=", ".join(spec["files"]))
+                                 files=", ".join(spec["files"]), ref=ref)
     transcript = []
     t0 = time.time()
     solved = False
@@ -299,6 +299,11 @@ def main():
     ap.add_argument("--max-turns", type=int, default=6)
     ap.add_argument("--max-tokens", type=int, default=700)
     ap.add_argument("--tasks", default="pdf,csv,refactor")
+    ap.add_argument("--rag", action="store_true",
+                    help="prepend a retrieved reference code window "
+                         "(TF-IDF over the corpus) to every task prompt")
+    ap.add_argument("--index-bytes", type=int, default=0,
+                    help="corpus cap for the RAG index (0 = full)")
     args = ap.parse_args()
 
     gen = None
@@ -321,8 +326,22 @@ def main():
     results = []
     t0 = time.time()
     with open(args.out, "w") as f:
+        rag_idx = None
+        if args.rag:
+            from v2_rag_humaneval import build_index, retrieve, window_bytes
+            rag_idx = build_index(args.index_bytes)
         for name in names:
-            r = run_task(name, TASKS[name], gen, args.max_turns)
+            ref = ""
+            if rag_idx is not None:
+                q = (TASKS[name]["instruction"] + " "
+                     + " ".join(TASKS[name]["files"]))
+                hits = retrieve(rag_idx, q.encode(), k=1)
+                if hits:
+                    w = window_bytes(rag_idx, hits[0]).decode(
+                        "utf-8", "replace")
+                    ref = ("# Reference code (patterns to reuse):\n"
+                           f"```python\n{w}\n```\n\n")
+            r = run_task(name, TASKS[name], gen, args.max_turns, ref=ref)
             results.append(r)
             f.write(json.dumps(r) + "\n")
             f.flush()
