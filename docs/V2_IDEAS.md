@@ -220,3 +220,18 @@ MiniCPM5-2B vs proposer — identical harness, temperature 0.
 6. **A8 retrieval-in-the-loop** for agentic tasks (already evidenced).
 
 Struck ideas will be recorded here with their failure numbers.
+
+---
+
+# Batch 6 — beef-facing candidates (2026-12-21, during ctx-ablation tests)
+
+| # | idea | verdict | decisive prior art |
+|---|---|---|---|
+| B6-1 | **context-length curriculum** — train short→long (128→256→512→1024) within a run, cheap tokens first | **STRUCK** | GrowLength (Jin et al. 2023: staged sequence-length pretraining, same-token budget, faster convergence); staged 4K→32K→128K→1M adaptation is standard long-context practice (CMU 11-768 notes; Llama-3; ProLong two-stage 64K→512K) |
+| B6-2 | **barrier-free rolling aggregation** — shards upload partial checkpoints continuously; coordinator averages whatever exists (no round barriers) | **STRUCK** | FedFa (2404.11015: fully async, sliding-window buffered aggregation, no barriers); FedAsync (staleness-weighted); Meta async FL @100M devices; Hogwild |
+
+Note for next batches: recipe/curriculum and async-FL corners are as
+saturated as architecture corners. Remaining untested-in-our-project
+levers are empirical, not novel: ctx operating point (test matrix T1
+running), A1.1 convar decode (test arm pending RAM), corpus
+composition (wave 2), retrieval value (needs trained models).
