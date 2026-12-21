@@ -354,6 +354,9 @@ def main():
                          "conv + micro-AR group head (V2_IDEAS.md)")
     args = ap.parse_args()
 
+    if os.path.dirname(args.out):
+        os.makedirs(os.path.dirname(args.out), exist_ok=True)
+
     if args.aggregate:
         aggregate([p for p in args.aggregate.split(",") if p], args.out)
         return
