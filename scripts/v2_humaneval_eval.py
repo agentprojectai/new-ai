@@ -138,27 +138,27 @@ def main():
     t0 = time.time()
     with open(args.out, "a") as f:
         for i, tid in enumerate(task_ids, 1):
-            prompt = problems[tid]["prompt"]
-            # Same suffix for both backends: a code-only instruction the
-            # byte model simply continues past, and MiniCPM obeys.
-            prompt = prompt + "\n# Output only the completed function code.\n"
+            raw_prompt = problems[tid]["prompt"]
             if args.backend == "minicpm":
+                # Chat model: a code-only instruction it obeys.
+                prompt = (raw_prompt +
+                          "\n# Output only the completed function code.\n")
                 completion_text = extract_code(chat_completion(
                     args.host, prompt, args.max_tokens))
-                code = prompt + completion_text
+                code = raw_prompt + completion_text
             else:
+                # Raw byte LM: it was trained to CONTINUE code, not to
+                # follow instructions (no instruction data in corpus).
+                # Protocol = original HumanEval completion: continue the
+                # prompt itself (docstring end -> function body). Keep the
+                # prompt HEAD so the signature stays visible (the old
+                # tail-keep hid it in 133/164 tasks).
                 with torch.no_grad():
-                    # keep the prompt HEAD (signature + docstring start):
-                    # the old tail-keep hid the function signature from the
-                    # model in 133/164 tasks (measured) — the model then
-                    # invented wrong def names. Output is concatenated after
-                    # the FULL prompt anyway, so head-keep is both fairer
-                    # and positionally correct.
-                    ids = encode(prompt).tolist()[:model.ctx]
+                    ids = encode(raw_prompt).tolist()[:model.ctx]
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
-                code = prompt + completion_text
+                code = raw_prompt + completion_text
             passed, raw = check(tid, problems[tid], code)
             n_pass += passed
             f.write(json.dumps({
