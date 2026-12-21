@@ -1,0 +1,100 @@
+/tmp/tv/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:376: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+control LM: 1,853,568 params, d=192, layers=4, ctx=128
+data: 7,920,000 train bytes, 80,000 val bytes
+step    1  train 5.032  val 4.769  4,930 tok/s
+step   25  train 2.805  val 2.792  6,340 tok/s
+step   50  train 2.560  val 2.566  6,437 tok/s
+step   75  train 2.459  val 2.440  6,426 tok/s
+step  100  train 2.390  val 2.371  6,338 tok/s
+step  125  train 2.375  val 2.415  6,291 tok/s
+step  150  train 2.391  val 2.345  6,268 tok/s
+step  175  train 2.372  val 2.386  6,251 tok/s
+step  200  train 2.339  val 2.318  6,223 tok/s
+step  225  train 2.401  val 2.354  6,209 tok/s
+step  250  train 2.408  val 2.386  6,197 tok/s
+step  275  train 2.346  val 2.401  6,173 tok/s
+step  300  train 2.349  val 2.366  6,164 tok/s
+step  325  train 2.398  val 2.326  6,176 tok/s
+step  350  train 2.376  val 2.317  6,197 tok/s
+step  375  train 2.419  val 2.395  6,213 tok/s
+step  400  train 2.325  val 2.351  6,227 tok/s
+step  425  train 2.313  val 2.292  6,228 tok/s
+step  450  train 2.268  val 2.355  6,234 tok/s
+step  475  train 2.338  val 2.328  6,235 tok/s
+step  500  train 2.254  val 2.262  6,242 tok/s
+step  525  train 2.294  val 2.337  6,251 tok/s
+step  550  train 2.279  val 2.300  6,254 tok/s
+step  575  train 2.191  val 2.209  6,263 tok/s
+step  600  train 2.236  val 2.271  6,274 tok/s
+step  625  train 2.208  val 2.226  6,281 tok/s
+step  650  train 2.201  val 2.258  6,291 tok/s
+step  675  train 2.170  val 2.279  6,294 tok/s
+step  700  train 2.176  val 2.278  6,292 tok/s
+step  725  train 2.195  val 1.968  6,291 tok/s
+step  750  train 2.156  val 2.120  6,296 tok/s
+step  775  train 2.155  val 2.154  6,302 tok/s
+step  800  train 2.043  val 2.222  6,307 tok/s
+step  825  train 2.110  val 2.072  6,295 tok/s
+step  850  train 1.998  val 2.191  6,283 tok/s
+step  875  train 2.061  val 2.084  6,273 tok/s
+step  900  train 2.155  val 2.086  6,278 tok/s
+step  925  train 2.038  val 2.196  6,280 tok/s
+step  950  train 2.050  val 2.033  6,283 tok/s
+step  975  train 1.975  val 1.976  6,287 tok/s
+step 1000  train 1.999  val 2.175  6,291 tok/s
+step 1025  train 2.012  val 2.061  6,297 tok/s
+step 1050  train 1.991  val 2.002  6,302 tok/s
+step 1075  train 1.988  val 1.967  6,307 tok/s
+step 1100  train 2.079  val 1.922  6,307 tok/s
+step 1125  train 2.030  val 1.940  6,309 tok/s
+step 1150  train 1.940  val 1.991  6,313 tok/s
+step 1175  train 2.003  val 1.992  6,316 tok/s
+step 1200  train 1.985  val 1.975  6,317 tok/s
+step 1225  train 1.975  val 1.898  6,319 tok/s
+step 1250  train 1.939  val 1.942  6,321 tok/s
+step 1275  train 2.028  val 2.013  6,324 tok/s
+step 1300  train 1.949  val 1.988  6,324 tok/s
+step 1325  train 1.994  val 1.951  6,325 tok/s
+step 1350  train 1.981  val 1.898  6,318 tok/s
+step 1375  train 1.989  val 2.022  6,313 tok/s
+step 1400  train 1.952  val 1.927  6,309 tok/s
+step 1425  train 1.899  val 1.889  6,306 tok/s
+step 1450  train 1.958  val 1.879  6,302 tok/s
+step 1475  train 1.922  val 1.905  6,301 tok/s
+step 1500  train 1.976  val 1.974  6,300 tok/s
+step 1525  train 2.018  val 1.930  6,299 tok/s
+step 1550  train 1.981  val 1.849  6,297 tok/s
+step 1575  train 1.914  val 2.018  6,296 tok/s
+step 1600  train 1.922  val 1.990  6,297 tok/s
+step 1625  train 2.004  val 1.899  6,297 tok/s
+step 1650  train 1.896  val 2.028  6,299 tok/s
+step 1675  train 1.869  val 1.802  6,302 tok/s
+step 1700  train 1.886  val 1.936  6,304 tok/s
+step 1725  train 1.885  val 1.938  6,306 tok/s
+step 1750  train 1.954  val 1.935  6,306 tok/s
+step 1775  train 1.928  val 2.056  6,310 tok/s
+step 1800  train 1.889  val 1.880  6,314 tok/s
+step 1825  train 1.897  val 1.886  6,311 tok/s
+step 1850  train 1.942  val 1.996  6,306 tok/s
+step 1875  train 1.936  val 1.952  6,304 tok/s
+step 1900  train 1.948  val 1.941  6,303 tok/s
+step 1925  train 1.857  val 1.900  6,300 tok/s
+step 1950  train 1.918  val 1.872  6,298 tok/s
+step 1975  train 1.849  val 1.888  6,296 tok/s
+step 2000  train 1.912  val 1.846  6,294 tok/s
+
+final val loss: 1.921 (uniform byte baseline ~4.852)
+
+== samples (greedy continuation) ==
+  'the ' -> 'the the the senter and the the seven the seven and the and t'
+  'in the ' -> 'seven the and the and the the seven the seven the and the se'
+  'a man ' -> 'and the and the and the seate and the state and the seater a'
+
+== probes (trained control) ==
+  BAD pick='Mars' gold='Jupiter' scores=[-2.258, -2.337, -2.895]
+  BAD pick='First' gold='Second' scores=[-1.679, -1.985, -2.059]
+  MMLU-Redux: 54/240 = 22.5% (chance 25.0, WEFT 23.8, retrieval-E2 23.3, MiniCPM 58.3) [9s]
+
+saved /home/user/new-ai/work/v2_control.pt + /home/user/new-ai/work/v2_control_metrics.json
+E3_EXIT=0
