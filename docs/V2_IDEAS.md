@@ -285,3 +285,62 @@ tool learning", claim "API competence from raw library source alone".
 drop "byte-level federated" (FederatedBytes) and "byte-level on
 consumer hardware" (Veritate) as claimed novelties; keep agentic
 coding @ ≤25 MB + empirical findings + ARM federation *engineering*.
+
+---
+
+## Batch 9 — execution-feedback self-improvement (2026-12-21) — STRUCK
+
+Candidate: train the byte LM to self-repair from execution feedback
+(own the E7 retry loop as a learning mechanism, not just a harness).
+
+Prior art (all occupy it):
+- **Self-Debug / SelfEvolve / iterative self-repair** — prompt-based
+  repair with execution results is standard (arxiv 2604.10508 shows
+  prompt-only repair working at 8B across 7 models; cites Self-Debug,
+  Olausson self-generated tests, CYCLE 350M–3B self-refine fine-tuning,
+  LeDex SFT+RL self-debug).
+- **CTRL** (arxiv 2502.03492): critic trained via GRPO on execution
+  feedback; critique×3 lifts pass@1 substantially.
+- **SRT** (ACL 2024): Self-Refinement Tuning from natural-language
+  feedback, two-stage SFT+DPO.
+- **Test-time Recursive Thinking** (arxiv 2602.03094): rollout
+  self-ranking + execution-based test selection, no external feedback.
+- **Self-Execution Simulation** (arxiv 2604.03253): SFT on execution
+  traces + RL with verifiable rewards.
+
+Verdict: mechanism claimed nowhere by us. E7's feedback loop stays a
+**system component** (like A8 RAG): byte-format retry harness around
+the model, documented as engineering, not a research contribution.
+
+---
+
+## Batch 10 — RADIANT brainstorm strikes (2026-12-21 evening, 15 candidates)
+
+Source list: `docs/RESEARCH_RADIANT.md` (cross-domain generation pass).
+Every candidate searched; **all 15 struck**. Durable landscape facts:
+
+| candidate (source domain) | occupied by |
+|---|---|
+| entropy-gated cascade / early exit (CPU branch pred.) | **CALM** NeurIPS'22 (confidence thresholds, state propagation, 3× decode) |
+| state-keyed specialist routing (lexer states → MoE) | MoE family + arxiv 2606.14398 (syntactic-template task routing); emergent syntactic specialization documented |
+| HDC agent workspace (Kanerva VSA) | Kanerva 2026 (2503.23608) agent-memory-with-HDC + HN/2026 VSA agent-memory builds |
+| prototype/VQ compressed attention (ANN search) | **VQ-attention** (Lingle'23), **OVQ-attention** Zyphra 2602.03922, Transformer-VQ 2309.16354, SCOUT 2509.00935 |
+| multi-scale consistency objective (RG physics) | vision cross-scale KL (MSA-ViT/MGLL/HCL) + **PHOTON** 2512.20687 (recursive consistency), **HiLP** 2608.05806 (multi-scale aux → HumanEval 8.77→11.33), **LCA/MBP** 2608.15454 |
+| structural auxiliary targets (program verification) | SAT 2404.07471, CodeT5/GraphCodeBERT structural pretraining |
+| synthetic-gradient depth-shard 20-VM (DNI) | **DNI** Jaderberg 2016 explicitly for distributed/multi-machine training |
+| kNN/episodic dual memory (hippocampus) | kNN-LM 2020, memory-augmented NNs |
+| differentiable stack for scopes (parsing) | Graves neural stacks, neural PCFGs |
+| iterative refinement decode (turbo codes) | discrete diffusion LMs (RADD/SEDD), TRT |
+| predictive-coding error-only pass (cortex) | predictive-coding networks, PC-transformers |
+| edit/diff pretraining (version control) | **Coeditor** ICLR'24 (PyCommits), AST-FIM 2506.00204, GitHub Copilot unified edit model 2611.33314 |
+| exact-match cache recall (chess transposition) | cache LMs (Rosenfeld'96), LLM exact/semantic caching systems |
+| count-prior + neural residual (compression) | **EMNLP'22 residual n-gram↔neural logits learning**, MODLM 2016, logit-injection 2601.16224 |
+| hard-example curriculum (OHEM/focal) | data-selection-for-LM literature |
+
+**Implication**: single-mechanism architectural claims are mined out at
+2026 saturation. Surviving claim space = (i) the *niche* (tiny
+tokenizer-free byte agentic coder), (ii) *systems* (20-VM federated +
+byte-format harness + KV engine parity), (iii) *findings* (ctx inversion
+at 10.8M, equal-budget tradeoffs, repetition corroboration), (iv)
+*combinations* nobody has assembled for this niche. Continue generating
+in fresh batches (11+) — per protocol the search must keep running.

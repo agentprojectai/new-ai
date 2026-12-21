@@ -19,7 +19,11 @@ import argparse
 import os
 import sys
 
-import torch
+# pin threads BEFORE torch loads: evals run alongside trainings, and
+# default thread counts thrash cores (measured 5x slowdown under load)
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+
+import torch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)

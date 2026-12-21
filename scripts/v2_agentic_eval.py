@@ -31,6 +31,10 @@ import sys
 import tempfile
 import time
 
+# pin threads BEFORE any torch import (proposer backend) — evals run
+# alongside trainings; unbounded threads thrash cores
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
