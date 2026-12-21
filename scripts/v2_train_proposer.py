@@ -279,8 +279,13 @@ def main():
         aggregate([p for p in args.aggregate.split(",") if p], args.out)
         return
 
-    random.seed(args.seed + args.shard)
-    torch.manual_seed(args.seed + args.shard)
+    # NOTE: init must be IDENTICAL across shards of a round — averaging
+    # checkpoints from different random inits is weight-space nonsense
+    # (measured: avg val 3.52 vs components 1.48/2.22). Data still
+    # differs per shard (round-robin file split); only the RNG for the
+    # weights is shared, which is exactly what federated averaging needs.
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
 
     cls = {"plain": ProposerLM, "conv": ConvProposer}[args.arch]
     model = cls(d=args.d, layers=args.layers, ctx=args.ctx)
