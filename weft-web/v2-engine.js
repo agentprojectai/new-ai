@@ -1,13 +1,15 @@
-/* V2 byte-transformer web engine — runs the plain/conv proposer
- * checkpoints exported by scripts/v2_export_web.py.
+/* V2 byte-transformer web engine — plain-arch proposer checkpoints
+ * exported by scripts/v2_export_web.py.
  *
- * Plain-arch forward (matches v2_train_proposer.ProposerLM exactly):
- *   x = tok[idx] + pos[0..T)
- *   per block (norm_first):  x = x + MHA(LN1(x)); x = x + FF(LN2(x))
- *   logits = head(LNf(x))
- * Greedy decode with the byte-domain mask.
+ * Incremental KV-cache decode (single code path):
+ *   step(byteId) -> logits for the NEXT byte, appending one K/V row per
+ *   layer; forward(ids) is a loop of steps (parity vs torch); generate()
+ *   pre-fills through the same steps. When the cache fills, _slide()
+ *   rebuilds the last (ctx - SLIDE) bytes with fresh window-relative
+ *   positions (training-consistent reindexing) — amortized ~SLIDE x
+ *   cheaper than the old per-step full recompute.
  *
- * Works in the browser (fetch) and in node (fs) for parity tests.
+ * Browser (fetch) and node (fs) supported.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -15,7 +17,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // Abramowitz & Stegun 7.1.26 erf approximation (|err| < 1.5e-7)
+  // Abramowitz & Stegun 7.1.26 erf (|err| < 1.5e-7) -> exact-style GELU
   function erf(x) {
     const s = x < 0 ? -1 : 1;
     x = Math.abs(x);
@@ -53,10 +55,14 @@
         );
       }
       const d = manifest.d;
-      this.headW = this.w["head.weight"]; // (vocab, d) row-major Linear
+      this.headW = this.w["head.weight"];
       this.lnW = this.w["ln_f.weight"];
       this.lnB = this.w["ln_f.bias"];
       this.scale = 1 / Math.sqrt(d / manifest.heads);
+      this.maxT = manifest.ctx;
+      this.SLIDE = Math.min(64, Math.max(8, manifest.ctx >> 2));
+      this._allocKV();
+      this.reset();
     }
 
     static async load(baseUrl) {
@@ -69,8 +75,36 @@
       const fs = require("fs");
       const mf = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       const buf = fs.readFileSync(f32Path);
-      const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+      const ab = buf.buffer.slice(
+        buf.byteOffset,
+        buf.byteOffset + buf.byteLength
+      );
       return new V2Model(mf, new Float32Array(ab));
+    }
+
+    _allocKV() {
+      const d = this.m.d,
+        L = this.m.layers,
+        T = this.maxT;
+      this.kvK = [];
+      this.kvV = [];
+      for (let l = 0; l < L; l++) {
+        this.kvK.push(new Float32Array(T * d));
+        this.kvV.push(new Float32Array(T * d));
+      }
+      // per-step scratch
+      this._h = new Float32Array(d);
+      this._n1 = new Float32Array(d);
+      this._q = new Float32Array(d);
+      this._att = new Float32Array(d);
+      this._x = new Float32Array(d);
+      this._ffn = new Float32Array(this.m.ffn);
+      this._scores = new Float32Array(T);
+    }
+
+    reset() {
+      this.kvLen = 0;
+      this.hist = [];
     }
 
     ln(x, w, b, out) {
@@ -80,164 +114,170 @@
       mean /= n;
       let v = 0;
       for (let i = 0; i < n; i++) {
-        const d = x[i] - mean;
-        v += d * d;
+        const dd = x[i] - mean;
+        v += dd * dd;
       }
       v = 1 / Math.sqrt(v / n + 1e-5);
       for (let i = 0; i < n; i++) out[i] = (x[i] - mean) * v * w[i] + b[i];
       return out;
     }
 
-    /* Full forward. idx: Int32Array of byte ids. Returns Float32Array
-     * of logits (T * vocab) — last row is the prediction for the next byte. */
-    forward(idx) {
+    /* One byte through the network: append K/V rows, return logits for
+     * the byte AFTER it. Caller manages kvLen/hist (see step/_slide). */
+    _stepRaw(byteId) {
       const m = this.m,
         d = m.d,
-        T = idx.length,
         V = m.vocab,
         H = m.heads,
-        dh = d / H;
-      const x = new Float32Array(T * d);
+        dh = d / H,
+        t = this.kvLen;
+      const x = this._x;
       const tok = this.w["tok.weight"],
         pos = this.w["pos.weight"];
-      for (let t = 0; t < T; t++) {
-        const o = t * d,
-          base = idx[t] * d;
-        for (let i = 0; i < d; i++) x[o + i] = tok[base + i] + pos[t * d + i];
-      }
+      for (let i = 0; i < d; i++)
+        x[i] = tok[byteId * d + i] + pos[t * d + i];
 
-      const tmp = new Float32Array(d),
-        tmp2 = new Float32Array(d);
+      const q = this._q,
+        att = this._att,
+        n1 = this._n1,
+        scores = this._scores;
       for (let l = 0; l < m.layers; l++) {
-        const P = `blocks.${l}.`;
-        // qkv for all positions (norm_first: LN before attention)
-        const q = new Float32Array(T * d), k = new Float32Array(T * d),
-          v = new Float32Array(T * d);
-        const Wq = this.w[P + "self_attn.in_proj_weight"], // (3d, d)
+        const P = "blocks." + l + ".";
+        // --- self attention (norm_first) ---
+        this.ln(x, this.w[P + "norm1.weight"], this.w[P + "norm1.bias"], n1);
+        const Wq = this.w[P + "self_attn.in_proj_weight"],
           bq = this.w[P + "self_attn.in_proj_bias"];
-        const nrm = new Float32Array(T * d);
-        for (let t = 0; t < T; t++)
-          this.ln(x.subarray(t * d, t * d + d),
-            this.w[P + "norm1.weight"], this.w[P + "norm1.bias"],
-            nrm.subarray(t * d, t * d + d));
-        for (let t = 0; t < T; t++) {
-          const row = nrm.subarray(t * d, t * d + d);
-          for (let j = 0; j < 3 * d; j++) {
-            let s = bq[j];
-            const wo = j * d;
-            for (let i = 0; i < d; i++) s += Wq[wo + i] * row[i];
-            if (j < d) q[t * d + j] = s;
-            else if (j < 2 * d) k[t * d + (j - d)] = s;
-            else v[t * d + (j - 2 * d)] = s;
-          }
+        const kRow = this.kvK[l].subarray(t * d, t * d + d);
+        const vRow = this.kvV[l].subarray(t * d, t * d + d);
+        for (let j = 0; j < 3 * d; j++) {
+          let s = bq[j];
+          const wo = j * d;
+          for (let i = 0; i < d; i++) s += Wq[wo + i] * n1[i];
+          if (j < d) q[j] = s;
+          else if (j < 2 * d) kRow[j - d] = s;
+          else vRow[j - 2 * d] = s;
         }
-        // attention per head, causal
-        const attOut = new Float32Array(T * d);
-        const scores = new Float32Array(T);
+        const K = this.kvK[l],
+          Vc = this.kvV[l];
         for (let h = 0; h < H; h++) {
-          const qo = h * dh, ko = h * dh, vo = h * dh;
-          for (let t = 0; t < T; t++) {
-            let mx = -Infinity;
-            for (let s = 0; s <= t; s++) {
-              let dot = 0;
-              const qo2 = t * d + qo, ko2 = s * d + ko;
-              for (let i = 0; i < dh; i++)
-                dot += q[qo2 + i] * k[ko2 + i];
-              dot *= this.scale;
-              scores[s] = dot;
-              if (dot > mx) mx = dot;
-            }
-            let sum = 0;
-            for (let s = 0; s <= t; s++) {
-              scores[s] = Math.exp(scores[s] - mx);
-              sum += scores[s];
-            }
-            const oo = t * d + qo;
-            for (let i = 0; i < dh; i++) {
-              let acc = 0;
-              for (let s = 0; s <= t; s++)
-                acc += scores[s] * v[s * d + vo + i];
-              attOut[oo + i] = acc / sum;
-            }
+          const off = h * dh;
+          let mx = -Infinity;
+          for (let s = 0; s <= t; s++) {
+            let dot = 0;
+            const ko = s * d + off;
+            for (let i = 0; i < dh; i++) dot += q[off + i] * K[ko + i];
+            dot *= this.scale;
+            scores[s] = dot;
+            if (dot > mx) mx = dot;
+          }
+          let sum = 0;
+          for (let s = 0; s <= t; s++) {
+            scores[s] = Math.exp(scores[s] - mx);
+            sum += scores[s];
+          }
+          for (let i = 0; i < dh; i++) {
+            let acc = 0;
+            for (let s = 0; s <= t; s++)
+              acc += scores[s] * Vc[s * d + off + i];
+            att[off + i] = acc / sum;
           }
         }
-        // out_proj + residual
         const Wo = this.w[P + "self_attn.out_proj.weight"],
           bo = this.w[P + "self_attn.out_proj.bias"];
-        for (let t = 0; t < T; t++) {
-          const row = attOut.subarray(t * d, t * d + d);
-          for (let j = 0; j < d; j++) {
-            let s = bo[j];
-            const wo = j * d;
-            for (let i = 0; i < d; i++) s += Wo[wo + i] * row[i];
-            tmp[j] = s;
-          }
-          for (let i = 0; i < d; i++) x[t * d + i] += tmp[i];
+        for (let j = 0; j < d; j++) {
+          let s = bo[j];
+          const wo = j * d;
+          for (let i = 0; i < d; i++) s += Wo[wo + i] * att[i];
+          x[j] += s;
         }
-        // ---- feed forward (norm_first) ----
-        const nrm2 = new Float32Array(T * d);
-        for (let t = 0; t < T; t++)
-          this.ln(x.subarray(t * d, t * d + d),
-            this.w[P + "norm2.weight"], this.w[P + "norm2.bias"],
-            nrm2.subarray(t * d, t * d + d));
-        const W1 = this.w[P + "linear1.weight"], // (ffn, d)
+        // --- feed forward (norm_first) ---
+        this.ln(x, this.w[P + "norm2.weight"], this.w[P + "norm2.bias"], n1);
+        const W1 = this.w[P + "linear1.weight"],
           b1 = this.w[P + "linear1.bias"],
-          W2 = this.w[P + "linear2.weight"], // (d, ffn)
+          W2 = this.w[P + "linear2.weight"],
           b2 = this.w[P + "linear2.bias"];
-        const ffn = new Float32Array(m.ffn);
-        for (let t = 0; t < T; t++) {
-          const row = nrm2.subarray(t * d, t * d + d);
-          for (let j = 0; j < m.ffn; j++) {
-            let s = b1[j];
-            const wo = j * d;
-            for (let i = 0; i < d; i++) s += W1[wo + i] * row[i];
-            ffn[j] = gelu(s);
-          }
-          for (let j = 0; j < d; j++) {
-            let s = b2[j];
-            const wo = j * m.ffn;
-            for (let i = 0; i < m.ffn; i++) s += W2[wo + i] * ffn[i];
-            tmp2[j] = s;
-          }
-          for (let i = 0; i < d; i++) x[t * d + i] += tmp2[i];
+        const ffn = this._ffn;
+        for (let j = 0; j < m.ffn; j++) {
+          let s = b1[j];
+          const wo = j * d;
+          for (let i = 0; i < d; i++) s += W1[wo + i] * n1[i];
+          ffn[j] = gelu(s);
+        }
+        for (let j = 0; j < d; j++) {
+          let s = b2[j];
+          const wo = j * m.ffn;
+          for (let i = 0; i < m.ffn; i++) s += W2[wo + i] * ffn[i];
+          x[j] += s;
         }
       }
-      // final LN + head
-      const logits = new Float32Array(T * V);
-      const h = new Float32Array(d);
-      for (let t = 0; t < T; t++) {
-        this.ln(x.subarray(t * d, t * d + d), this.lnW, this.lnB, h);
-        const o = t * V;
-        for (let j = 0; j < V; j++) {
-          let s = 0;
-          const wo = j * d;
-          for (let i = 0; i < d; i++) s += this.headW[wo + i] * h[i];
-          logits[o + j] = s;
-        }
+      this.kvLen = t + 1;
+      const h = this._h;
+      this.ln(x, this.lnW, this.lnB, h);
+      const logits = new Float32Array(V);
+      for (let j = 0; j < V; j++) {
+        let s = 0;
+        const wo = j * d;
+        for (let i = 0; i < d; i++) s += this.headW[wo + i] * h[i];
+        logits[j] = s;
       }
       return logits;
     }
 
-    /* Greedy decode: ids = context bytes, returns new bytes. */
+    /* Public: one byte in, logits out; slides the window when full. */
+    step(byteId) {
+      if (this.kvLen >= this.maxT) this._slide();
+      this.hist.push(byteId);
+      return this._stepRaw(byteId);
+    }
+
+    /* Rebuild from the last (maxT - SLIDE) bytes with fresh
+     * window-relative positions — training-consistent, happens once per
+     * SLIDE generated bytes instead of every step. */
+    _slide() {
+      const W = this.maxT - this.SLIDE;
+      const win = this.hist.slice(-W);
+      this.kvLen = 0;
+      this.hist = [];
+      for (let i = 0; i < win.length; i++) {
+        this.hist.push(win[i]);
+        this._stepRaw(win[i]);
+      }
+    }
+
+    /* Full forward for parity tests: ids.length x vocab (loop of steps;
+     * no slide when ids fits in ctx). */
+    forward(ids) {
+      this.reset();
+      const V = this.m.vocab;
+      const out = new Float32Array(ids.length * V);
+      for (let i = 0; i < ids.length; i++) {
+        const lg = this.step(ids[i]);
+        out.set(lg, i * V);
+      }
+      return out;
+    }
+
+    /* Greedy domain-masked decode (KV-cached). */
     generate(ids, maxNew) {
-      const ctx = ids.slice();
+      this.reset();
+      const V = this.m.vocab;
+      if (!ids.length) return [];
+      let lg = null;
+      for (let i = 0; i < ids.length; i++) lg = this.step(ids[i]);
       const out = [];
       while (out.length < maxNew) {
-        const logits = this.forward(Int32Array.from(ctx));
-        const V = this.m.vocab;
-        const base = (ctx.length - 1) * V;
         let best = -1,
           bestV = -Infinity;
         for (let b = 0; b < V; b++) {
           if (!CODE_BYTES[b]) continue;
-          const s = logits[base + b];
+          const s = lg[b];
           if (s > bestV) {
             bestV = s;
             best = b;
           }
         }
-        ctx.push(best);
         out.push(best);
+        lg = this.step(best);
       }
       return out;
     }

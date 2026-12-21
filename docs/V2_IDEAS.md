@@ -285,3 +285,29 @@ tool learning", claim "API competence from raw library source alone".
 drop "byte-level federated" (FederatedBytes) and "byte-level on
 consumer hardware" (Veritate) as claimed novelties; keep agentic
 coding @ ≤25 MB + empirical findings + ARM federation *engineering*.
+
+---
+
+## Batch 9 — execution-feedback self-improvement (2026-12-21) — STRUCK
+
+Candidate: train the byte LM to self-repair from execution feedback
+(own the E7 retry loop as a learning mechanism, not just a harness).
+
+Prior art (all occupy it):
+- **Self-Debug / SelfEvolve / iterative self-repair** — prompt-based
+  repair with execution results is standard (arxiv 2604.10508 shows
+  prompt-only repair working at 8B across 7 models; cites Self-Debug,
+  Olausson self-generated tests, CYCLE 350M–3B self-refine fine-tuning,
+  LeDex SFT+RL self-debug).
+- **CTRL** (arxiv 2502.03492): critic trained via GRPO on execution
+  feedback; critique×3 lifts pass@1 substantially.
+- **SRT** (ACL 2024): Self-Refinement Tuning from natural-language
+  feedback, two-stage SFT+DPO.
+- **Test-time Recursive Thinking** (arxiv 2602.03094): rollout
+  self-ranking + execution-based test selection, no external feedback.
+- **Self-Execution Simulation** (arxiv 2604.03253): SFT on execution
+  traces + RL with verifiable rewards.
+
+Verdict: mechanism claimed nowhere by us. E7's feedback loop stays a
+**system component** (like A8 RAG): byte-format retry harness around
+the model, documented as engineering, not a research contribution.
