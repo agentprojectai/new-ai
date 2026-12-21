@@ -1,0 +1,121 @@
+# V2 shard EVAL — fan the 164-task HumanEval run across up to 20
+# parallel ARM64 jobs (offset/limit sharding), then collect + count.
+# Eval wall time ÷ N shards (the same 20-VM lever as training, applied
+# to the measure step of the research loop).
+#
+# Model comes from a TRAINING run's artifact (proposer-r2-avg, falling
+# back to proposer-r1-avg) via `gh run download <run_id>` — artifacts
+# are per-run, so cross-run pull is by run id.
+#
+# Dispatch manually (workflow_dispatch).
+
+name: V2 shard eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      train_run:
+        description: 'training run id that uploaded proposer-r*-avg'
+        required: true
+      arch:
+        description: 'model architecture (must match training)'
+        default: 'plain'
+        required: true
+      ctx:
+        description: 'context length (must match training)'
+        default: '256'
+        required: true
+      shards_json:
+        description: 'JSON array of shard ids; shard i runs tasks [i*9, i*9+9)'
+        default: '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]'
+        required: true
+      max_tokens:
+        description: 'decode budget per task (bytes)'
+        default: '512'
+        required: true
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  eval:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(inputs.shards_json) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-torch-pip-v2
+      - name: Install deps
+        run: pip install torch human-eval
+      - name: Download model artifact from training run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download ${{ inputs.train_run }} -n proposer-r2-avg -D work/ckpts \
+            || gh run download ${{ inputs.train_run }} -n proposer-r1-avg -D work/ckpts
+          ls -la work/ckpts/
+      - name: Run E6 shard
+        run: |
+          PT=$(find work/ckpts -name '*.pt' | head -1)
+          echo "checkpoint: $PT"
+          python scripts/v2_humaneval_eval.py \
+            --backend proposer \
+            --checkpoint "$PT" \
+            --arch ${{ inputs.arch }} \
+            --ctx ${{ inputs.ctx }} \
+            --offset $(( ${{ matrix.shard }} * 9 )) \
+            --limit 9 \
+            --max-tokens ${{ inputs.max_tokens }} \
+            --out e6_s${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e6-s${{ matrix.shard }}
+          path: e6_s${{ matrix.shard }}.jsonl
+          if-no-files-found: error
+
+  collect:
+    needs: eval
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e6-s*
+          path: shards
+          merge-multiple: true
+      - name: Merge + count
+        run: |
+          python - <<'PY'
+          import glob, json
+          rows = {}
+          for p in glob.glob('shards/*.jsonl'):
+              for line in open(p):
+                  r = json.loads(line)
+                  rows[r['task_id']] = r
+          n = len(rows)
+          p = sum(1 for r in rows.values() if r.get('passed'))
+          print(f'E6 pass@1 = {p}/{n} = {100*p/max(n,1):.1f}%')
+          with open('e6_merged.jsonl', 'w') as f:
+              for k in sorted(rows):
+                  f.write(json.dumps(rows[k]) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e6-merged
+          path: e6_merged.jsonl
+          if-no-files-found: error
