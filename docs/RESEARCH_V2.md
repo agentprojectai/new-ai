@@ -183,6 +183,42 @@ queries. This is the measured justification for pursuing the V2
 substrate design (H2 reasoner, H3 proposer) instead of shrinking an
 existing neural recipe.
 
+### E6/E7 coding + agentic head-to-head (2026-12-21, in progress)
+
+Protocol: official HumanEval (164 tasks, official execution harness,
+temperature 0) and the agentic loop of `scripts/v2_agentic_eval.py`
+(normal-language PDF/CSV/refactor tasks, programmatic verifiers,
+identical prompts and tool feedback for every backend). Raw rows:
+`docs/RESULTS_V2_E6_minicpm.jsonl`, `docs/RESULTS_V2_E6_proposer_*.jsonl`,
+`docs/RESULTS_V2_E7_*.jsonl`.
+
+| system | params / size | E6 HumanEval pass@1 | E7 agentic (pdf,csv,refactor) | training |
+|---|---|---|---|---|
+| **MiniCPM5-2B Q4** | ~2 B / 1.5 GB | **127/164 = 77.4 %** | 1/3 @1200 tok (2/3 @700 tok) | GPU-scale, unknown tokens |
+| V2 plain byte-transformer | 10.8 M / 43 MB | 0/164 = 0.0 % | 0/3 | 8.2 M bytes code, 2×2000 steps CPU |
+| V2 conv (A1) byte-hierarchy | 11.3 M / 45 MB | 0/164 = 0.0 % | 0/3 | same budget as plain |
+
+Observations already on record:
+- MiniCPM's E7 failures are *agentic*, not knowledge: hallucinated
+  `pypdf` APIs (`PageLayout`), never switched to `reportlab` despite
+  the package list, str-vs-int comparison loops; one truncation at a
+  700-token budget (re-run at 1200 → 1/3; both runs kept).
+- Our first-generation proposers are **data-starved** (8.2 M bytes ≈
+  4 % of the 203 MB corpus) — 0 % is the honest starting point, not
+  the endpoint; a 40.96 M-byte round (`work/v2_big`, 2×10 000 steps)
+  is training now and will replace these rows.
+- **A1 falsification #1:** conv@1024 is 3.0× faster in training
+  (4 800 vs 1 475 tok/s) and sees 4× context, but loses on quality —
+  held-out NLL 2.741 vs 2.177 nats/byte at equal bytes/steps
+  (`scripts/v2_val_eval.py`, common protocol). The 4-bytes-per-step
+  joint prediction is strictly harder than next-byte. Iterate or
+  strike — decided by E6 after the big round.
+- **Federated finding:** averaging checkpoints from *different random
+  inits* is weight-space nonsense (avg val 3.53 vs components
+  1.48/2.22); shared round-0 init fixes it (avg ≈ components, see
+  `v2_train_proposer.py` seed note). The Actions workflow uses the
+  fixed scheme.
+
 ## 7. Anti-cheating compliance notes
 
 - The retriever and contrastive scorer are domain-agnostic token
