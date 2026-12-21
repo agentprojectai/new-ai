@@ -109,7 +109,8 @@
     }
   }
 
-  const enc = (s) => Int32Array.from(Array.from(new TextEncoder().encode(s)).map((b) => b & 127));
+  // clamp like training: bytes >= 128 become '?' (63), never fold with & 127
+  const enc = (s) => Int32Array.from(Array.from(new TextEncoder().encode(s)).map((b) => (b < 128 ? b : 63)));
   const dec = (bytes) => String.fromCharCode.apply(null, bytes);
 
   $("runBtn").onclick = async () => {
