@@ -51,6 +51,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", action="append", required=True,
                     help="path:arch:ctx (repeatable)")
+    ap.add_argument("--window", type=int, default=None,
+                    help="evaluate with N-byte windows regardless of the "
+                         "model's ctx (N <= ctx; isolates model quality "
+                         "from window-length effects)")
     args = ap.parse_args()
 
     _, val = load_code(CHARS, SHARD, N_SHARDS)
@@ -63,9 +67,11 @@ def main():
         m = cls(ctx=ctx)
         m.load_state_dict(torch.load(path, map_location="cpu"))
         m.eval()
-        nll = evaluate(m, arch, ctx, val)
+        win = args.window if args.window else ctx
+        assert win <= ctx, "--window must be <= model ctx"
+        nll = evaluate(m, arch, win, val)
         name = os.path.basename(path)
-        print(f"{name:28s} arch={arch:5s} ctx={ctx:4d}  "
+        print(f"{name:28s} arch={arch:5s} ctx={ctx:4d} win={win:4d}  "
               f"val NLL = {nll:.3f} nats/byte")
 
 
