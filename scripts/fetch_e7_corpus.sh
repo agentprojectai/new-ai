@@ -14,7 +14,13 @@ cd "$(dirname "$0")/.."
 OUT=work/deps/codecorpus_extra
 mkdir -p "$OUT"
 cd "$OUT"
-for r in py-pdf/pypdf reportlab/reportlab TheAlgorithms/Python; do
+# reportlab has no GitHub mirror (codeload 404s) -> PyPI sdist source.
+if [ ! -d reportlab-* ]; then
+  echo "== fetching reportlab (PyPI sdist) =="
+  pip download reportlab --no-binary :all: --no-deps -d /tmp/rl_sdist -q
+  tar xzf /tmp/rl_sdist/reportlab-*.tar.gz -C .
+fi
+for r in py-pdf/pypdf TheAlgorithms/Python; do
   n=$(basename "$r")
   if [ ! -d "$n" ]; then
     echo "== fetching $r =="
