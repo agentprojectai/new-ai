@@ -235,3 +235,17 @@ saturated as architecture corners. Remaining untested-in-our-project
 levers are empirical, not novel: ctx operating point (test matrix T1
 running), A1.1 convar decode (test arm pending RAM), corpus
 composition (wave 2), retrieval value (needs trained models).
+
+---
+
+# Batch 7 — corpus traversal order (2026-12-21)
+
+| # | idea | verdict | decisive prior art |
+|---|---|---|---|
+| B7-1 | **file-sequential / curriculum-ordered corpus traversal** instead of uniform-random windows | **STRUCK** (as claim) | temporal-order vs shuffled pretraining (2605.22769, 6B models); developmental-order curriculum (moral-os paper); systematic curriculum study (2506.11300: 200+ models, compression-ratio pacing −39.5% steps, ordering beats same-subset shuffle) |
+
+Practical note: the field says ORDER MATTERS (up to ~3.5% final gain,
+17–40% fewer steps) — compression-ratio pacing is the best-supported
+metric. Revisit as an engineering trial (wave 3) if T1/T2/Actions
+signals say data efficiency is still the binding constraint; do not
+claim it as novel.
