@@ -344,3 +344,38 @@ byte-format harness + KV engine parity), (iii) *findings* (ctx inversion
 at 10.8M, equal-budget tradeoffs, repetition corroboration), (iv)
 *combinations* nobody has assembled for this niche. Continue generating
 in fresh batches (11+) — per protocol the search must keep running.
+
+---
+
+## Batch 11 — assumption-flip pass + anomaly-derived hypotheses (2026-12-21 evening)
+
+**Generation strategy (c): flip every standing assumption** of our own
+setup and check the flipped version: predict-previous-byte (→ FIM/BERT,
+struck), one-model→committee (→ MoE, struck), gradient→kernel/kNN-LM
+(struck), left-to-right→outside-in (→ syntax-guided, struck), corpus→
+memory (→ RAG, struck), uniform loss→execution-criticality (→ RLVR,
+struck), fixed→growing architecture (→ NAS, struck), model→tests-first
+(test-driven generation, struck), attention→future (→ diffusion/TRT,
+struck), single window→session state (→ Transformer-XL/streaming,
+struck). **All ten flips land on occupied ground** — recorded so they
+are not re-attempted.
+
+**Generation strategy (d): mine OUR OWN anomalies into hypotheses**
+(step 1→2 of the 7-step cycle):
+
+| anomaly (measured) | hypothesis | test |
+|---|---|---|
+| AN1: @512 val worse than @256 at equal budget | optimization-speed issue (longer credit assignment at fixed lr/steps), not capacity | replicate inversion (t1 pair retraining); then @512 with 2x steps |
+| AN3/AN4: repetition collapse + `def` emitted 111/164 but 0 bodies parse | argmax decode has no anti-repetition pressure; training never sees its own rollouts | scheduled-sampling-style rollout penalty is RL-family (struck) → keep as diagnosis, attack via data (anchor) + harness (byte-format retries) |
+| AN5: in-train val ~1.9 vs common-slice val ~2.4-2.6 | slice-position distribution shift: train slice sits in early-alphabet files (cpython), eval slice in late (django/requests) — absolute NLL inflated, relative comparisons still valid | measure per-subdir NLL of the eval slice (methodology note for the paper) |
+| AN6: production run 22/30 for a long stretch | r2 shards genuinely slower (2500 steps) vs stuck | job-level poll; timeout 240 min is the backstop |
+
+**Strategy (e): mine stated open problems** of frontier papers (HiLP:
+adaptive lookahead horizon + latent-collapse diagnostics; Efficiency
+Gap in Byte Modeling2605.12928: *structural biases against byte
+context-fragility* = their explicit open problem; Veritate: attention-
+sink retry at 1B): the fixes they suggest (hierarchical masking, FIM,
+adaptive patching) are already owned (FIM/BLT/H-Net) → the OPEN part
+usable by us is (i) their *measurement* tools (emergent-segmentation
+entropy probe — becomes a FINDING candidate for our model) and (ii)
+byte-robustness training which reduces to occupied augmentation families.
