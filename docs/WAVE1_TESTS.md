@@ -47,3 +47,100 @@ corpus. Full-protocol gates: E6 (164 tasks) + E7 (3 tasks). Fixed
 MiniCPM5-2B baselines: E6 127/164 = 77.4 %, E7 1/3 @1200 tok
 (primary), 2/3 @700 tok. Post-victory bar: MiniCPM5-15B-A2.5B with
 its dedicated minicpm5 tool-call parser.
+
+## AN7 (2026-12-22): E6 does not track val NLL at this scale
+- Full 20-VM rerun on the PRODUCTION checkpoint (val **1.262** vs t1's
+  2.406): **E6 full = 0/164**, completion pathology unchanged — docstring
+  example looping ("prime_length = True" x N), prose loops, occasional
+  self-recursive `def __init__`; mean completion hits the 512-B budget.
+- Local E6-40 protocol runs: prod **0/40 (184 s)**; t1_c256 mid-run 0/15.
+- CONCLUSION: halving val NLL (more data) moved E6 by 0. Val NLL on a
+  random next-byte slice is NOT the binding constraint for HumanEval at
+  10.8M params. Binding-constraint candidates now isolated by the matrix:
+  prompt fit (19% @256 vs 72% @512 vs 96% @1024 — E6-40 t1_c256 vs
+  t1_c512 running), capacity (t4 d512 relaunched after heads fix),
+  optimization (t7 2x steps), anchor windows (t6 queued), seg credit
+  (t5 queued), data volume (wave-3 GH run queued).
+- Qualitative read of shard completions: model treats the truncated
+  docstring as the thing to CONTINUE (it learned corpus statistics
+  faithfully); no signal in the head-kept prompt marks "body starts here".
+  Byte-format harness (E7) marks it with `# solution:` — E6 has no such
+  marker by protocol (prompt must be preserved for test extraction).
+
+## AN8 (2026-12-22): benchmark-contamination asymmetry (measurement note)
+- MiniCPM5-2B's 77.4% on HumanEval is a pretraining-era benchmark; its
+  training set almost certainly contains HumanEval (or its solutions).
+  Our pipeline excludes HumanEval from the corpus BY DESIGN (anti-
+  contamination constraint) and the model has never seen a HumanEval
+  prompt. The 127/164 vs 0/164 gap therefore mixes capability with a
+  contamination differential we refuse to exploit.
+- Action: if a fair comparison point is needed, evaluate BOTH sides on a
+  post-cutoff benchmark (e.g. LiveCodeBench) in the same harness; keep
+  HumanEval as the stated bar (user directive) but record the asymmetry.
+
+## AN9 (2026-12-22): corpus-growth lever NEVER engaged — merge was a no-op
+- `fetch_e7_corpus.sh` / `fetch_code_corpus_w3.sh` both `cd`'d into
+  `$OUT` and then ran `cp -r "$OUT"/* ../codecorpus/ || true` — the
+  relative glob matched nothing from inside `$OUT`, and `|| true`
+  swallowed the error while the success `echo` printed regardless.
+- Verified: `work/deps/codecorpus/` contains ONLY wave-1 repos
+  (cpython/django/flask/requests). pypdf/reportlab/numpy/... exist only
+  in the un-merged `codecorpus_extra{,3}` dirs (52 MB + 1.4 GB).
+- **Reinterpretation**: prod val 1.262 vs t1 2.406 was a pure
+  TRAINING-SCALE lever (more federated steps over the same 65 MB), not
+  data diversity. Every wave-2/wave-3 training to date saw wave-1 only.
+  E7's missing API knowledge is explained: the model never saw pypdf/
+  reportlab source despite the wave-2 story.
+- Fixed (absolute paths + `<repo>-<branch>` idempotency check); pushed
+  before wave-3 run start so its checkout gets the fix. Local merge is
+  chained to AFTER the an1 arms finish (val comparability), then t1/prod
+  re-baselined on the new val slice in the same chain.
+
+## AN10 (2026-12-22): prompt-fit does NOT move E6 (task-level H1 falsified)
+- Equal-budget pair, same seed/data/steps, only ctx differs:
+  t1_c256 (fit 19%) = **0/40**, t1_c512 (fit 72%) = **0/40**.
+- The val-level H1 (ctx inversion) and its task-level corollary are
+  both now measured: giving the model 3.8x more of the prompt changed
+  zero outcomes. The docstring-loop pathology is not a truncation
+  artifact — it persists with the full docstring visible (fit@512 72%).
+- Remaining live matrix arms: capacity (t4 d512, OOM-killed once,
+  auto-relaunch armed), optimization (t7 2x steps, val 2.48->2.34 by
+  step 650), anchor windows (t6 queued), seg credit (t5 queued),
+  data diversity (wave-3 GH + t9 sandbox, both behind the corpus fix),
+  boundary marker (E6 --marker on prod, running).
+
+## AN11 (2026-12-22): capacity headroom inside the 400 MB budget
+- Deployment budget is <=400 MB in PocketPal (q4/q8). Current model:
+  10.8M params = 43 MB fp32 / ~21 MB int8. The budget therefore allows
+  roughly **100M params at int8 (~100 MB) or ~500M at q4** — a 10-50x
+  capacity climb is LEGAL under the constraint.
+- Implication for E6: if the t4 (21M) / wave-3 (21x data) arms stay at
+  0/164, the next most-beneficial lever is scale, not mechanism — and
+  the 20-VM fleet exists precisely to train it. Sketch: 50M d=768 L=12
+  (~2h/2000 steps per shard at fleet parallelism), int8 export ~50 MB.
+- Decision gate: launch the50M arm only if (a) t4 > 0/40 or (b)
+  wave-3 data arm > t1 baseline — otherwise capacity/data are dead and
+  the bottleneck is structural (see marker/anchor results).
+
+## AN12 (2026-12-22): boundary-marker presentation lever struck
+- E6-40 on prod with the prompt forced to end on a `# solution:`
+  comment boundary: **0/40** (vs 0/40 without). def-emission 1/40,
+  repetition 3/40 — no qualitative shift either.
+- E6 scorecard after presentation/ctx levers: prod 0/164 (full),
+  prod 0/40, prod+marker 0/40, t1_c256 0/40, t1_c512 0/40.
+  Levers killed so far: prompt fit (AN10), boundary marker (AN12),
+  raw val NLL via data-scale steps (AN7). Live: capacity t4, steps t7,
+  anchor t6, seg t5, corpus diversity wave-3/t9, seeds (untested).
+
+## AN13 (2026-12-22): federation's lever = data BREADTH, not step count
+- t7 (single slice, 4.95M chars): train loss keeps dropping
+  (1.335 @1800) while val oscillates 1.75-2.07 — classic single-slice
+  overfitting. t4 (same slice, wider): val 1.878 @600, converging
+  faster than t7 on the SAME data.
+- prod (val 1.262) was trained as 20 shards x disjoint files x 2 rounds
+  => ~80-160M DISTINCT bytes. t7 sees 4.95M bytes on repeat. The
+  federation win is breadth of data at fixed model, which also explains
+  why more steps alone (t7) cannot reach prod val.
+- Corollary for t9: chars=5M but drawn round-robin from the 1.4GB pool
+  (thousands of repos vs t1's 4) — same byte budget, ~500x repo
+  diversity = the clean data-diversity isolation.

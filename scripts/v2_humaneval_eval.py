@@ -103,6 +103,9 @@ def main():
                     help="start index into the sorted task list — "
                          "eval sharding across VMs (164/20 = ~8 tasks each)")
     ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--marker", action="store_true",
+                    help="end the prompt with a `# solution:` comment "
+                         "(byte-format-style boundary marker)")
     args = ap.parse_args()
 
     problems = read_problems()
@@ -168,12 +171,24 @@ def main():
                 # prompt itself (docstring end -> function body). Keep the
                 # prompt HEAD so the signature stays visible (the old
                 # tail-keep hid it in 133/164 tasks).
+                # --marker: append a `# solution:` comment so the context
+                # ENDS on a code-comment boundary instead of mid-docstring
+                # (the observed failure loop). A comment between the
+                # docstring and the body is a no-op for Python's parser,
+                # so extraction/tests are unchanged; this is prompt
+                # formatting, not a solver.
                 with torch.no_grad():
-                    ids = encode(raw_prompt).tolist()[:model.ctx]
+                    if args.marker:
+                        mb = encode("\n# solution:\n")
+                        base = encode(raw_prompt).tolist()
+                        ids = base[:max(0, model.ctx - len(mb))] + mb.tolist()
+                    else:
+                        ids = encode(raw_prompt).tolist()[:model.ctx]
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
-                code = raw_prompt + completion_text
+                code = (raw_prompt + ("\n# solution:\n" if args.marker else "")
+                        + completion_text)
             passed, raw = check(tid, problems[tid], code)
             n_pass += passed
             f.write(json.dumps({

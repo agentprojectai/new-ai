@@ -379,3 +379,43 @@ adaptive patching) are already owned (FIM/BLT/H-Net) → the OPEN part
 usable by us is (i) their *measurement* tools (emergent-segmentation
 entropy probe — becomes a FINDING candidate for our model) and (ii)
 byte-robustness training which reduces to occupied augmentation families.
+
+---
+
+## Batch 12 — cross-domain generation pass, all searched (2026-12-22)
+
+Source list: `docs/BATCH12_GENERATION.md` (7 candidates generated
+first, then searched). **All 7 struck.** Cumulative tally batches 10–12:
+**29 candidates → 0 single-mechanism survivors.**
+
+| # | candidate (source domain) | occupied by |
+|---|---|---|
+| X1 | segment-boundary KV detach, full forward attention | **arxiv 2605.11744** (training–inference consistent segmented execution: forward sees all past KV, gradient only through carried KV, TBPTT K=1) + CST 2609.09157 (boundary credit scaling γ) + textbook TBPTT |
+| X2 | trained lag-inhibition pathway vs repetition loops | **ARC/CF-HoT** (HF: ~50K-param learned repetition-risk predictor + targeted decode intervention, 48% repetition reduction), **DITTO** 2206.02369 (trained pseudo-repetition penalty), copy suppression 2310.04625/ACL'24, inhibition heads 2406.09519, repetition neurons (2025), Mahaut & Franzon 2504.01100 |
+| X3 | harmonic coupled-oscillator PE | RoPE already = "bank of complex oscillators, geometrically spaced" (2602.10959 phase-modulation analysis, Nyquist bound on base); sinusoidal = rotating wheels; FIRE = learned per-head relative functions; coupling = shared-across-layer convention |
+| X4 | head-independence / ICA regularizer | **disagreement regularization** (Zhao et al. 2018: subspace/position/output disagreement losses) + diversity loss 2209.06096 (orthogonal attention probabilities, λ-weighted) |
+| X5 | dynamic sparse update training | **RigL/SRigL** 2305.02299 (structured DST, 3.4× CPU linear-layer speedup at 90% sparsity — kept as engineering option for inference) |
+| X6 | sponge absorb/squeeze fixed-state streaming | linear-attention/SSM family (Mamba-2, Gated DeltaNet), **Born Attention** (constant-state decoding, O(Td²), even byte-level PG-19 numbers), PRECOG 2608.02560 (O(1) SSM state injection), MSLA |
+| X7 | sibling weight-block crossover (shared-init federated) | block-wise crossover of weight arrays (Lopes 2005.04153), **stitching for neuroevolution** (competing-conventions + stitch layers), Wordle module crossover, EXAMM/NEAT weight inheritance — shared-init removes the stitching need but the crossover family is old; kept as *optional eval-only engineering trial* on the 20 shard artifacts |
+
+**Standing conclusion (3 consecutive batches)**: single-mechanism
+architectural claims are exhausted for this niche at 2026 saturation.
+Claim space remains: (i) niche — tiny tokenizer-free byte agentic
+coder, (ii) systems — 20-VM federated training/eval + byte-format
+harness + KV engine parity, (iii) findings — ctx inversion, equal-
+budget tradeoffs, repetition corroboration, scale curves, (iv)
+combinations nobody assembled for this niche. Research effort shifts
+to *measurement-driven* work: AN1 falsification arms (t7 2× steps,
+seg-detach prototype), size lever (t4 d512), wave-3 data lever
+(20-VM run 50971666381), and inefficiency fixes.
+
+## Batch 13 (2026-12-22) — targeted at the AN7 E6 pathology
+
+| # | Candidate | Prior art found | Verdict |
+|---|---|---|---|
+| Y1 | Docstring→body curriculum / loss weighting at docstring boundaries | AST-weighted loss (SQL/SVRF T5 2507.00352), AST-T5 structural weights, TreeDiff AST masking 2508.01473, AST-PAC 2602.13240 | STRUCK — syntax/AST-weighted objectives fully occupied |
+| Y2 | FIM for byte-LM without special tokens (comment sentinels) | Bavarian 2022 (canonical FIM: PSM/SPM, 50–90% rate, char-level splits), StarCoder/CodeLlama/DeepSeek-Coder variants, byte-level FIM sampling (Phan 2024, Byte-Token Lemma) | STRUCK (AN3 reaffirmed with deeper search) — **flagged tension: FIM is the textbook fix for our exact E6 failure mode; excluded only by the novelty protocol, not by evidence** |
+| Y3 | Self-distillation on passed E6 completions (STaR-style) | STaR 2203.14465, ReST family | STRUCK |
+| Y4 | Decode-time repetition penalty for byte loops | CTRL repetition penalty 1909.05858 + successors | STRUCK (existing → excluded by protocol) |
+
+Standing: batches 1–13 = 33 candidates, 0 survivors.

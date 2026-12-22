@@ -22,6 +22,12 @@ import os
 import random
 import time
 
+# pin BEFORE torch initializes its thread pool: parallel arms (sandbox
+# matrix, 2-proc runs) thrash 10x slower when two trainings each grab
+# every core (observed 1,230 -> 124 tok/s tails). Override explicitly
+# with OMP_NUM_THREADS=N for single big runs.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -49,18 +55,107 @@ def domain_mask(logits: torch.Tensor) -> torch.Tensor:
     return logits
 
 
-class ProposerLM(nn.Module):
-    def __init__(self, d=384, layers=6, heads=6, ffn=1536, ctx=256, vocab=128):
+class SegBlock(nn.Module):
+    """Drop-in for nn.TransformerEncoderLayer(norm_first=True, gelu) with
+    IDENTICAL state-dict parameter names (blocks.N.self_attn.in_proj_*,
+    out_proj.*, linear*, norm*), plus an optional segment-boundary
+    gradient cut (arxiv 2605.11744-style credit truncation, but with the
+    full forward attention kept everywhere):
+
+        positions attend to ALL past positions (inference-identical);
+        gradients into a key/value tensor flow only from queries in the
+        SAME segment (positions // seg_grad).
+
+    Implemented as a numerically-identical decomposition:
+        scores = q @ k_det.T + same_mask * (q @ (k - k_det).T)
+        out    = attn @ v_det + (attn * same_mask) @ (v - v_det)
+    since (k - k_det) is exactly 0, the forward pass is bitwise the
+    plain path; only the backward graph differs.
+    """
+
+    def __init__(self, d, heads, ffn, seg_grad=0):
         super().__init__()
+        self.seg_grad = seg_grad
+        self.heads = heads
+        self.self_attn = nn.Module()
+        self.self_attn.in_proj_weight = nn.Parameter(torch.empty(3 * d, d))
+        self.self_attn.in_proj_bias = nn.Parameter(torch.empty(3 * d))
+        self.self_attn.out_proj = nn.Linear(d, d)
+        self.linear1 = nn.Linear(d, ffn)
+        self.linear2 = nn.Linear(ffn, d)
+        self.norm1 = nn.LayerNorm(d)
+        self.norm2 = nn.LayerNorm(d)
+        # xavier gain 1.0 == nn.TransformerEncoderLayer / MHA defaults
+        # (calculate_gain has no "gelu" entry; they don't use it either)
+        nn.init.xavier_uniform_(self.self_attn.in_proj_weight)
+        nn.init.zeros_(self.self_attn.in_proj_bias)
+        nn.init.xavier_uniform_(self.self_attn.out_proj.weight)
+        nn.init.zeros_(self.self_attn.out_proj.bias)
+        nn.init.xavier_uniform_(self.linear1.weight)
+        nn.init.zeros_(self.linear1.bias)
+        nn.init.xavier_uniform_(self.linear2.weight)
+        nn.init.zeros_(self.linear2.bias)
+
+    def forward(self, x, src_mask=None, seg_ids=None):
+        B, T, d = x.shape
+        H = self.heads
+        dh = d // H
+        # --- pre-LN self attention ---
+        h = self.norm1(x)
+        qkv = F.linear(h, self.self_attn.in_proj_weight,
+                       self.self_attn.in_proj_bias)
+        q, k, v = qkv.chunk(3, dim=-1)
+        q = q.view(B, T, H, dh).transpose(1, 2)
+        k = k.view(B, T, H, dh).transpose(1, 2)
+        v = v.view(B, T, H, dh).transpose(1, 2)
+        scale = dh ** -0.5
+        cut = seg_ids is not None and self.seg_grad
+        if cut:
+            same = seg_ids[:, None] == seg_ids[None, :]      # (T,T)
+            kd, vd = k.detach(), v.detach()
+            scores = (torch.matmul(q, kd.transpose(-2, -1)) * scale
+                      + same * torch.matmul(
+                          q, (k - kd).transpose(-2, -1)) * scale)
+        else:
+            scores = torch.matmul(q, k.transpose(-2, -1)) * scale
+        if src_mask is not None:
+            scores = scores.masked_fill(src_mask, float("-inf"))
+        attn = F.softmax(scores, dim=-1)
+        if cut:
+            out = (torch.matmul(attn, vd)
+                   + torch.matmul(attn * same, v - vd))
+        else:
+            out = torch.matmul(attn, v)
+        out = out.transpose(1, 2).contiguous().view(B, T, d)
+        x = x + self.self_attn.out_proj(out)
+        # --- pre-LN feed forward (gelu, matches TransformerEncoderLayer) ---
+        x = x + self.linear2(F.gelu(self.linear1(self.norm2(x))))
+        return x
+
+
+class ProposerLM(nn.Module):
+    def __init__(self, d=384, layers=6, heads=6, ffn=1536, ctx=256,
+                 vocab=128, seg_grad=0):
+        super().__init__()
+        if d % heads:  # e.g. d=512 with default heads=6 — pick a divisor
+            heads = next(h for h in (8, 4, 12, 16, 2) if d % h == 0)
         self.ctx = ctx
+        self.seg_grad = seg_grad
+        self.heads = heads
         self.tok = nn.Embedding(vocab, d)
         self.pos = nn.Embedding(ctx, d)
-        self.blocks = nn.ModuleList([
-            nn.TransformerEncoderLayer(
-                d, heads, ffn, dropout=0.0, batch_first=True,
-                norm_first=True, activation="gelu")
-            for _ in range(layers)
-        ])
+        if seg_grad:
+            self.blocks = nn.ModuleList([
+                SegBlock(d, heads, ffn, seg_grad=seg_grad)
+                for _ in range(layers)
+            ])
+        else:
+            self.blocks = nn.ModuleList([
+                nn.TransformerEncoderLayer(
+                    d, heads, ffn, dropout=0.0, batch_first=True,
+                    norm_first=True, activation="gelu")
+                for _ in range(layers)
+            ])
         self.ln_f = nn.LayerNorm(d)
         self.head = nn.Linear(d, vocab, bias=False)
 
@@ -69,8 +164,14 @@ class ProposerLM(nn.Module):
         pos = torch.arange(T, device=idx.device)
         x = self.tok(idx) + self.pos(pos)[None]
         mask = torch.triu(torch.ones(T, T, device=idx.device), 1).bool()
+        seg = None
+        if self.seg_grad:
+            seg = torch.arange(T, device=idx.device) // self.seg_grad
         for blk in self.blocks:
-            x = blk(x, src_mask=mask)
+            if seg is None:
+                x = blk(x, src_mask=mask)
+            else:
+                x = blk(x, src_mask=mask, seg_ids=seg)
         logits = self.head(self.ln_f(x))
         loss = None
         if targets is not None:
@@ -88,7 +189,8 @@ class ProposerLM(nn.Module):
         window-relative positions, so torch eval and the phone/web engine
         decode identically. Prefill also runs through steps (one code
         path), which keeps float-level behaviour aligned."""
-        H = self.blocks[0].self_attn.num_heads
+        blk0 = self.blocks[0]
+        H = getattr(blk0.self_attn, "num_heads", None) or blk0.heads
         d = self.tok.embedding_dim
         dh = d // H
         dev = next(self.parameters()).device
@@ -339,7 +441,14 @@ def get_batch_grouped(data, B, T):
 
 
 def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
-    """Concatenate .py files (sorted, deterministic), take a data slice."""
+    """Concatenate .py files (sorted, deterministic), take a data slice.
+
+    Packs the clamped tensor once to work/deps/codecorpus/_pack_*.pt:
+    every training launch and every eval used to re-read + re-clamp
+    up to n_bytes from disk (grows with each corpus wave — 65 MB wave-1,
+    266 MB wave-3). The pack key fingerprints the file list (count +
+    total size of this shard's files), so corpus merges auto-invalidate.
+    """
     files = []
     for base, _dirs, fnames in os.walk(CODE_DIR):
         for fn in fnames:
@@ -348,6 +457,16 @@ def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
     files.sort()
     # round-robin file assignment so every shard sees all subdirectories
     mine = files[shard::num_shards]
+    fp = len(mine)
+    for p in mine:
+        try:
+            fp += os.path.getsize(p)
+        except OSError:
+            fp += 1
+    pack = os.path.join(
+        CODE_DIR, f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}.pt")
+    if os.path.exists(pack):
+        return torch.load(pack)
     buf = bytearray()
     for path in mine:
         if len(buf) >= n_bytes:
@@ -364,7 +483,12 @@ def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
     t = torch.tensor([b if b < 128 else 63 for b in bytes(buf[:n_bytes])],
                      dtype=torch.long)
     n = int(len(t) * 0.99)
-    return t[:n], t[n:]
+    out = (t[:n], t[n:])
+    try:
+        torch.save(out, pack)
+    except OSError:
+        pass  # read-only corpus dir — cache is an optimization only
+    return out
 
 
 def get_batch(data, B, T):
@@ -436,6 +560,11 @@ def main():
     ap.add_argument("--save-init", action="store_true",
                     help="save the (seeded) initial weights and exit — "
                          "shared-init artifact for sharded workflows")
+    ap.add_argument("--seg-grad", type=int, default=0,
+                    help="segment-boundary gradient cut in plain blocks "
+                         "(0 = off): forward attention stays full, "
+                         "backward credit assignment limited to N-byte "
+                         "segments (AN1 optimization-vs-capacity test)")
     ap.add_argument("--arch", choices=["plain", "conv", "convar"],
                     default="plain",
                     help="plain = H3 v0 byte transformer; conv = A1 "
@@ -460,7 +589,10 @@ def main():
 
     cls = {"plain": ProposerLM, "conv": ConvProposer,
            "convar": ConvARProposer}[args.arch]
-    model = cls(d=args.d, layers=args.layers, ctx=args.ctx)
+    kw = {"d": args.d, "layers": args.layers, "ctx": args.ctx}
+    if args.arch == "plain" and args.seg_grad:
+        kw["seg_grad"] = args.seg_grad
+    model = cls(**kw)
     batch_fn = get_batch if args.arch == "plain" else get_batch_grouped
     if args.init:
         model.load_state_dict(torch.load(args.init, map_location="cpu"))
