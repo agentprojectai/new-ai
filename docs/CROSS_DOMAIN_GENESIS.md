@@ -440,3 +440,20 @@ Open territory from this sweep's evidence: (a) the byte-level regime
 itself — no byte model publishes HumanEval (batch-17); (b) anything
 outside data-organization/aux-objective axes; (c) scale — Codex curve
 (batch-16) says data volume binds before mechanism does.
+
+### anchor-def prior-art pass (2026-12-22, after t6's +54pp loop result)
+- What we do: `--anchor-def` presents training windows anchored at
+  `def`/`class` line starts in the byte-file stream (3,519 anchors in
+  the train split) — function-aligned window sampling.
+- Adjacent prior art found: (a) function-level examples in code
+  pretraining (CodeSearchNet-era models train on functions as units);
+  (b) newline-as-semantic-anchor CLMs (Pang et al. ACL-2024 findings,
+  Ge 2023, Zhang 2024); (c) LCLM line-start [sot] anchors +
+  line-staggered positions (2609.07129); (d) AnLLM/AnSAN anchor
+  tokens (2402.07616, attention-routing — different mechanism);
+  (e) AnchorTree/AnCoder AST-hierarchy anchors (2602.17688, diffusion
+  — different mechanism).
+- No verbatim occupant of "def-line-anchored window starts in a
+  concatenated byte stream" found in this pass. Verdict: **PARKED
+  (adjacent family dense)** — deeper search before any novelty claim;
+  the empirical result (loop 43% -> 97.5%) stands independently.
