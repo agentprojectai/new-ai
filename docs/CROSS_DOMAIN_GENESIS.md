@@ -360,3 +360,16 @@ breaker).
   Arms: t6 (anchor windows, no cut) vs t8 (anchor + anchor-cut).
 - COMBO-2 = wave-3 (shared-init federation × breadth) — running on GH.
 - COMBO-3: anchor × long-ctx (t6@512) — parked until t6 signal exists.
+
+## Batch-15 (2026-12-22): combo space after COMBO-1
+- **C24 / COMBO-2 — credit cuts at surprisal/uncertainty boundaries
+  (place SegBlock cuts where information flow is low, or at
+  high-surprisal transitions): STRUCK.** Occupants: Segmental Advantage
+  Estimation (arXiv 2601.07320, Jan 2026 — low-probability tokens as
+  segment boundaries for advantage/credit computation in RL), AutoCompressors
+  surprisal-threshold dynamic segmentation (OpenReview W9PYwtUbKh),
+  EM-LLM surprise-level event boundaries (ICLR 2025), H-Net/DHSA
+  learned boundary predictors (2507.07955 / 2510.24606). The
+  boundary-by-uncertainty space is fully mined; COMBO-1's syntactic
+  (def/class) instantiator survives only as a byte-scan windowing
+  variant, which the matrix (t6/t8) now tests empirically.
