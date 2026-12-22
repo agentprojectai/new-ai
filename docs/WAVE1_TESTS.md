@@ -121,3 +121,13 @@ its dedicated minicpm5 tool-call parser.
 - Decision gate: launch the50M arm only if (a) t4 > 0/40 or (b)
   wave-3 data arm > t1 baseline — otherwise capacity/data are dead and
   the bottleneck is structural (see marker/anchor results).
+
+## AN12 (2026-12-22): boundary-marker presentation lever struck
+- E6-40 on prod with the prompt forced to end on a `# solution:`
+  comment boundary: **0/40** (vs 0/40 without). def-emission 1/40,
+  repetition 3/40 — no qualitative shift either.
+- E6 scorecard after presentation/ctx levers: prod 0/164 (full),
+  prod 0/40, prod+marker 0/40, t1_c256 0/40, t1_c512 0/40.
+  Levers killed so far: prompt fit (AN10), boundary marker (AN12),
+  raw val NLL via data-scale steps (AN7). Live: capacity t4, steps t7,
+  anchor t6, seg t5, corpus diversity wave-3/t9, seeds (untested).
