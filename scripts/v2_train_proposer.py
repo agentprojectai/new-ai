@@ -137,8 +137,11 @@ class ProposerLM(nn.Module):
     def __init__(self, d=384, layers=6, heads=6, ffn=1536, ctx=256,
                  vocab=128, seg_grad=0):
         super().__init__()
+        if d % heads:  # e.g. d=512 with default heads=6 — pick a divisor
+            heads = next(h for h in (8, 4, 12, 16, 2) if d % h == 0)
         self.ctx = ctx
         self.seg_grad = seg_grad
+        self.heads = heads
         self.tok = nn.Embedding(vocab, d)
         self.pos = nn.Embedding(ctx, d)
         if seg_grad:
