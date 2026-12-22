@@ -95,3 +95,16 @@ its dedicated minicpm5 tool-call parser.
   before wave-3 run start so its checkout gets the fix. Local merge is
   chained to AFTER the an1 arms finish (val comparability), then t1/prod
   re-baselined on the new val slice in the same chain.
+
+## AN10 (2026-12-22): prompt-fit does NOT move E6 (task-level H1 falsified)
+- Equal-budget pair, same seed/data/steps, only ctx differs:
+  t1_c256 (fit 19%) = **0/40**, t1_c512 (fit 72%) = **0/40**.
+- The val-level H1 (ctx inversion) and its task-level corollary are
+  both now measured: giving the model 3.8x more of the prompt changed
+  zero outcomes. The docstring-loop pathology is not a truncation
+  artifact — it persists with the full docstring visible (fit@512 72%).
+- Remaining live matrix arms: capacity (t4 d512, OOM-killed once,
+  auto-relaunch armed), optimization (t7 2x steps, val 2.48->2.34 by
+  step 650), anchor windows (t6 queued), seg credit (t5 queued),
+  data diversity (wave-3 GH + t9 sandbox, both behind the corpus fix),
+  boundary marker (E6 --marker on prod, running).
