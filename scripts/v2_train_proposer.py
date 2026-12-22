@@ -468,7 +468,8 @@ def get_batch_grouped(data, B, T):
     return x, y
 
 
-def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
+def load_code(n_bytes: int, shard: int, num_shards: int,
+              shuffle_seed: int | None = None) -> torch.Tensor:
     """Concatenate .py files (sorted, deterministic), take a data slice.
 
     Packs the clamped tensor once to work/deps/codecorpus/_pack_*.pt:
@@ -485,6 +486,13 @@ def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
     files.sort()
     # round-robin file assignment so every shard sees all subdirectories
     mine = files[shard::num_shards]
+    if shuffle_seed is not None:
+        # AN16: sorted order is prefix-biased (first 5 MB = Python-master +
+        # cpython-main, 2 top-level entries). A seeded shuffle samples
+        # repos unbiased at fixed byte budget; val becomes the shuffled
+        # stream's tail — compare arms via E6, not val NLL (val-slice
+        # shift: the w1+w2 slice scores 0.963 vs wave-1's 1.262).
+        random.Random(shuffle_seed).shuffle(mine)
     fp = len(mine)
     for p in mine:
         try:
@@ -492,7 +500,8 @@ def load_code(n_bytes: int, shard: int, num_shards: int) -> torch.Tensor:
         except OSError:
             fp += 1
     pack = os.path.join(
-        CODE_DIR, f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}.pt")
+        CODE_DIR,
+        f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}_{shuffle_seed}.pt")
     if os.path.exists(pack):
         return torch.load(pack)
     buf = bytearray()
@@ -601,6 +610,9 @@ def main():
                     help="plain = H3 v0 byte transformer; conv = A1 "
                          "byte-hierarchy conv tokenizer; convar = A1.1 "
                          "conv + micro-AR group head (V2_IDEAS.md)")
+    ap.add_argument("--shuffle-files", type=int, default=None, metavar="SEED",
+                    help="seeded shuffle of the file order before packing "
+                         "(AN16: removes the sorted-prefix repo bias)")
     args = ap.parse_args()
 
     if os.path.dirname(args.out):
@@ -637,7 +649,8 @@ def main():
         print(f"saved shared init -> {args.out}")
         return
 
-    train, val = load_code(args.chars, args.shard, args.num_shards)
+    train, val = load_code(args.chars, args.shard, args.num_shards,
+                           shuffle_seed=args.shuffle_files)
     print(f"data: {len(train):,} train bytes, {len(val):,} val bytes")
     if args.anchor_def:
         _offs = def_offsets(train)

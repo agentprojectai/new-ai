@@ -63,9 +63,12 @@ def main():
                     help="model width (must match training)")
     ap.add_argument("--layers", type=int, default=6,
                     help="model depth (must match training)")
+    ap.add_argument("--shuffle-files", type=int, default=None, metavar="SEED",
+                    help="seeded shuffle of the file order before packing "
+                         "(must match training for the same val slice)")
     args = ap.parse_args()
 
-    _, val = load_code(CHARS, SHARD, N_SHARDS)
+    _, val = load_code(CHARS, SHARD, N_SHARDS, shuffle_seed=args.shuffle_files)
     print(f"held-out slice: {len(val):,} bytes (shard {SHARD}/{N_SHARDS})")
     for spec in args.ckpt:
         path, arch, ctx = spec.rsplit(":", 2)
