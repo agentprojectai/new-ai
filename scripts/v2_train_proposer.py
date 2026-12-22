@@ -111,7 +111,10 @@ class SegBlock(nn.Module):
         scale = dh ** -0.5
         cut = seg_ids is not None and self.seg_grad
         if cut:
-            same = seg_ids[:, None] == seg_ids[None, :]      # (T,T)
+            if seg_ids.dim() == 1:                           # (T,) -> (B,T)
+                seg_ids = seg_ids[None, :].expand(B, -1)
+            # (B,1,T,T) so it broadcasts over heads alongside (B,H,T,T)
+            same = (seg_ids.unsqueeze(2) == seg_ids.unsqueeze(1))[:, None]
             kd, vd = k.detach(), v.detach()
             scores = (torch.matmul(q, kd.transpose(-2, -1)) * scale
                       + same * torch.matmul(
@@ -135,12 +138,13 @@ class SegBlock(nn.Module):
 
 class ProposerLM(nn.Module):
     def __init__(self, d=384, layers=6, heads=6, ffn=1536, ctx=256,
-                 vocab=128, seg_grad=0):
+                 vocab=128, seg_grad=0, seg_anchor=False):
         super().__init__()
         if d % heads:  # e.g. d=512 with default heads=6 — pick a divisor
             heads = next(h for h in (8, 4, 12, 16, 2) if d % h == 0)
         self.ctx = ctx
         self.seg_grad = seg_grad
+        self.seg_anchor = seg_anchor
         self.heads = heads
         self.tok = nn.Embedding(vocab, d)
         self.pos = nn.Embedding(ctx, d)
@@ -166,7 +170,31 @@ class ProposerLM(nn.Module):
         mask = torch.triu(torch.ones(T, T, device=idx.device), 1).bool()
         seg = None
         if self.seg_grad:
-            seg = torch.arange(T, device=idx.device) // self.seg_grad
+            if self.seg_anchor:
+                # COMBO-1: credit segments bounded by def/class line starts.
+                # Byte-pattern line scan — the same windowing class as
+                # def_offsets/--anchor-def (data presentation, not a parser).
+                line_start = torch.zeros(B, T, dtype=torch.bool,
+                                         device=idx.device)
+                line_start[:, 0] = True
+                line_start[:, 1:] = idx[:, :-1] == 10          # after \n
+                is_def = torch.zeros(B, T, dtype=torch.bool,
+                                     device=idx.device)
+                if T >= 4:                                     # b'def '
+                    is_def[:, :T - 3] = (
+                        (idx[:, :-3] == 100) & (idx[:, 1:-2] == 101) &
+                        (idx[:, 2:-1] == 102) & (idx[:, 3:] == 32))
+                is_cls = torch.zeros(B, T, dtype=torch.bool,
+                                     device=idx.device)
+                if T >= 6:                                     # b'class '
+                    is_cls[:, :T - 5] = (
+                        (idx[:, :-5] == 99) & (idx[:, 1:-4] == 108) &
+                        (idx[:, 2:-3] == 97) & (idx[:, 3:-2] == 115) &
+                        (idx[:, 4:-1] == 115) & (idx[:, 5:] == 32))
+                bound = line_start & (is_def | is_cls)
+                seg = bound.cumsum(dim=1) - bound[:, :1].long()
+            else:
+                seg = torch.arange(T, device=idx.device) // self.seg_grad
         for blk in self.blocks:
             if seg is None:
                 x = blk(x, src_mask=mask)
@@ -565,6 +593,9 @@ def main():
                          "(0 = off): forward attention stays full, "
                          "backward credit assignment limited to N-byte "
                          "segments (AN1 optimization-vs-capacity test)")
+    ap.add_argument("--seg-anchor", action="store_true",
+                    help="COMBO-1: place seg-grad credit boundaries at "
+                         "def/class line starts instead of fixed strides")
     ap.add_argument("--arch", choices=["plain", "conv", "convar"],
                     default="plain",
                     help="plain = H3 v0 byte transformer; conv = A1 "
@@ -592,6 +623,7 @@ def main():
     kw = {"d": args.d, "layers": args.layers, "ctx": args.ctx}
     if args.arch == "plain" and args.seg_grad:
         kw["seg_grad"] = args.seg_grad
+        kw["seg_anchor"] = args.seg_anchor
     model = cls(**kw)
     batch_fn = get_batch if args.arch == "plain" else get_batch_grouped
     if args.init:
