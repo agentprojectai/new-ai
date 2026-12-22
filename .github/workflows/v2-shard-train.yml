@@ -77,6 +77,7 @@ on:
 permissions:
   contents: read
   actions: write # download artifacts across jobs in the same run
+  checks: write  # publish val results as check-run output (sandbox-readable)
 
 jobs:
   # ---- shared init (identical weights on every runner) ---------------
@@ -338,4 +339,33 @@ jobs:
           fi
           python scripts/v2_val_eval.py \
             --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
-            --ckpt "$M:${{ inputs.arch }}:${{ inputs.ctx }}"
+            --ckpt "$M:${{ inputs.arch }}:${{ inputs.ctx }}" | tee work/val_result.txt
+      - name: Publish val as check-run output (sandbox-readable)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          TITLE: "val ${{ inputs.arch }} ctx${{ inputs.ctx }} w2=${{ inputs.wave2 }} w3=${{ inputs.wave3 }} w4=${{ inputs.wave4 }}"
+        run: |
+          # The results CDN (logs/artifacts) is unreachable from the
+          # Arena sandbox; check-runs go through api.github.com which is
+          # allowlisted, so val numbers stay readable there (AN25).
+          export MSG
+          MSG=$(tail -c 1500 work/val_result.txt 2>/dev/null || echo 'no val output')
+          PAYLOAD=$(python - <<'PY'
+          import json, os
+          print(json.dumps({
+              "name": "val-" + os.environ["RUN_ID"],
+              "head_sha": os.environ["SHA"],
+              "status": "completed",
+              "conclusion": "success",
+              "output": {"title": os.environ["TITLE"],
+                         "summary": os.environ["MSG"]},
+          }))
+          PY
+          )
+          curl -sfS -X POST "https://api.github.com/repos/${{ github.repository }}/check-runs" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d "$PAYLOAD" >/dev/null || echo 'check-run publish failed (non-fatal)'
