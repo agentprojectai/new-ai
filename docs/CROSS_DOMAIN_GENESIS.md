@@ -373,3 +373,27 @@ breaker).
   boundary-by-uncertainty space is fully mined; COMBO-1's syntactic
   (def/class) instantiator survives only as a byte-scan windowing
   variant, which the matrix (t6/t8) now tests empirically.
+
+## Round-4 ideation (2026-12-22, epidemiology / compilers / databases /
+distributed systems / version control / signal processing)
+- Epidemiology: contact-tracing → token influence (TracIn occupied);
+  ring vaccination → targeted regularization (focal-adjacent); herd
+  immunity, SIR — no mechanism transfer.
+- Compilers: register allocation, SSA, inline caching — no clean
+  transfer; peephole data augmentation → broad code-augmentation space
+  occupied (identifier renaming etc.); type-guided loss → type-aware
+  pretraining family exists.
+- Databases: cost-based optimization, MVCC versioning (= EWC-ish),
+  materialized views (= conv features) — nothing new.
+- Distributed: gossip (= distributed SGD), backpressure (= adaptive
+  LR), Raft — no transfer.
+- VCS: three-way merge (= model soups/task vectors), bisect, cherry-
+  pick (= progressive layers) — occupied/weak.
+- Signal processing: matched filter (whitening, learned), delta
+  modulation (= residual coding), echo cancellation (= repetition
+  penalty, struck), OFDM — no transfer.
+- **Standing conclusion after 4 rounds (60+ candidates across 34
+  domains): mechanism-space mining is exhausted at current novelty
+  bar.** The productive directions are exactly the live bets: the A-J
+  skill matrix, data breadth (waves 3-5, AN16), measurement (AN14/19),
+  and combos of our own mechanisms (COMBO-1 tested by t6 vs t8).
