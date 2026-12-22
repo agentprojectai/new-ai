@@ -116,6 +116,12 @@ jobs:
           key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: work/deps/codecorpus
+          key: corpus-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh') }}
+          restore-keys: corpus-
       - name: Fetch code corpus
         run: |
           bash scripts/fetch_code_corpus.sh
@@ -155,6 +161,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Cache torch
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
       - name: Download shard checkpoints
@@ -199,6 +210,12 @@ jobs:
           key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: work/deps/codecorpus
+          key: corpus-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh') }}
+          restore-keys: corpus-
       - name: Fetch code corpus
         run: bash scripts/fetch_code_corpus.sh
       - name: Fetch wave-2 corpus
