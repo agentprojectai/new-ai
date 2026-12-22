@@ -111,6 +111,12 @@ def main():
         task_ids = task_ids[args.offset:args.offset + args.limit]
     else:
         task_ids = task_ids[args.offset:]
+    if not task_ids:
+        # empty shard (offset past the end — e.g. shard 19 of 164 tasks)
+        print(f"no tasks at offset {args.offset} — writing empty result",
+              flush=True)
+        open(args.out, "w").close()
+        return
 
     # resume: keep completed results if the out file exists (server
     # restarts / OOM must not cost hours of finished evaluations)
