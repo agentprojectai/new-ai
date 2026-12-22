@@ -77,3 +77,21 @@ its dedicated minicpm5 tool-call parser.
 - Action: if a fair comparison point is needed, evaluate BOTH sides on a
   post-cutoff benchmark (e.g. LiveCodeBench) in the same harness; keep
   HumanEval as the stated bar (user directive) but record the asymmetry.
+
+## AN9 (2026-12-22): corpus-growth lever NEVER engaged — merge was a no-op
+- `fetch_e7_corpus.sh` / `fetch_code_corpus_w3.sh` both `cd`'d into
+  `$OUT` and then ran `cp -r "$OUT"/* ../codecorpus/ || true` — the
+  relative glob matched nothing from inside `$OUT`, and `|| true`
+  swallowed the error while the success `echo` printed regardless.
+- Verified: `work/deps/codecorpus/` contains ONLY wave-1 repos
+  (cpython/django/flask/requests). pypdf/reportlab/numpy/... exist only
+  in the un-merged `codecorpus_extra{,3}` dirs (52 MB + 1.4 GB).
+- **Reinterpretation**: prod val 1.262 vs t1 2.406 was a pure
+  TRAINING-SCALE lever (more federated steps over the same 65 MB), not
+  data diversity. Every wave-2/wave-3 training to date saw wave-1 only.
+  E7's missing API knowledge is explained: the model never saw pypdf/
+  reportlab source despite the wave-2 story.
+- Fixed (absolute paths + `<repo>-<branch>` idempotency check); pushed
+  before wave-3 run start so its checkout gets the fix. Local merge is
+  chained to AFTER the an1 arms finish (val comparability), then t1/prod
+  re-baselined on the new val slice in the same chain.
