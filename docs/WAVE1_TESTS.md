@@ -314,3 +314,16 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   is resident (or in the gaps between chains); benchmarks get a
   dedicated window. run.cmd now proven to survive restarts (OMP is
   inline in the script, not just the launcher env).
+
+## Contamination gate — FULL LADDER w1–w4 PASSED (2026-12-22 09:59)
+- w3: 20,293 .py files, **0 HumanEval signature hits**; w4: 31,711 .py
+  files (identical count to the GH-side w4 validation, 230,368,257 B),
+  **0 hits**. Combined with the earlier w1+w2 gate (7,621 files, 0
+  hits): **59,625 files across all four waves are clean**.
+- Method: local re-fetch of the exact codeload sources the GH runners
+  use (same scripts), grep for `def has_close_elements`,
+  `def truncate_number`, `def below_zero`, `def separate_parentheses`,
+  `def filter_by_substring`, `HumanEval`. Artifacts: work/contam/.
+- Consequence: wave-3/wave-4 E6 numbers are trustworthy; no re-run
+  needed. w5 (fetch_code_corpus_w5.sh) must pass the same local grep
+  before its wave is dispatched.
