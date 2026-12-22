@@ -191,3 +191,23 @@ its dedicated minicpm5 tool-call parser.
   slice scores 0.963 vs wave-1's 1.262 for the same checkpoint).
 - t9 = same 5M/2000-step budget, `--shuffle-files 7`: isolates breadth
   vs depth at fixed bytes (AN13). Queued as chain I after E+F.
+
+## AN17/AN18 (2026-12-22): presentation matrix, statement-level truth
+Presentation variants on prod, E6-40 each (all pass@1 = 0):
+| variant | parse | **stmt-in-target** | def | loop |
+|---|---|---|---|---|
+| baseline head-keep (164) | 5% | **1%** | 14 | 8 |
+| `--line-head` | 18% | **2%** | 14 | 4 |
+| `--marker --line-head` | 90% | **5%** | 1 | 3 |
+| `--doc-close` | (running) | | | |
+- The marker's 90% parse is a **metric artifact**: after `# solution:`
+  the model writes comment/prose lines (`# Separate the string the
+  string...`), and comments parse. Statement-level (real code inside
+  the target function) is the honest number: **1% -> 5%** (5x, still
+  ~0 passes). Marker alone (mid-line head) was already dead (AN12).
+- `--doc-close` (close the cut docstring + indent so generation starts
+  at the body) running; prod anchored-val NLL = 0.961 vs random 0.963
+  — def positions are NOT a weak spot on val; the failure is body
+  SEMANTICS (AN14), not def continuation.
+- Verdict so far: presentation yields up to 5x on statement-level but
+  the semantic layer needs the skill matrix (A-I chains + wave-3).

@@ -1,14 +1,43 @@
 #!/usr/bin/env python3
-"""Standard E6 SCR analyzer: pass@1 + parse% + loop% + def% for any
-SCR jsonl (internal capability diagnostics, not external claims)."""
+"""Standard E6 SCR analyzer: pass@1 + parse% + STATEMENT-level parse%
+(real code in the target function) + loop% + def% for any SCR jsonl
+(internal capability diagnostics, not external claims)."""
 import json, sys, re, ast
+
+def target_stmt_ok(prog):
+    """True if the FIRST function def in prog has >=1 real statement in
+    its body (not just docstring/comments/pass)."""
+    try:
+        tree = ast.parse(prog)
+    except (SyntaxError, ValueError):
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = node.body
+            # drop leading docstring
+            if (body and isinstance(body[0], ast.Expr)
+                    and isinstance(body[0].value, (ast.Constant,))):
+                body = body[1:]
+            for st in body:
+                if isinstance(st, ast.Pass):
+                    continue
+                if isinstance(st, ast.Expr) and isinstance(
+                        st.value, ast.Constant) and isinstance(
+                        st.value.value, str):
+                    continue  # comment-echo prose lands as Expr? no — but be safe
+                if isinstance(st, ast.Expr) and isinstance(
+                        st.value, ast.Constant):
+                    continue
+                return True
+            return False
+    return False
 
 def analyze(path, problems=None):
     rows = [json.loads(l) for l in open(path) if l.strip()]
     if not rows:
         print(f"{path}: empty"); return
     p = sum(1 for r in rows if r.get("passed"))
-    ok = loop = dname = 0
+    ok = stmt = loop = dname = 0
     for r in rows:
         c = r.get("completion") or ""
         prog = (problems.get(r["task_id"], {}).get("prompt", "") + c) \
@@ -18,10 +47,13 @@ def analyze(path, problems=None):
                 ast.parse(prog); ok += 1
             except (SyntaxError, ValueError):
                 pass
+            if target_stmt_ok(prog):
+                stmt += 1
         loop += bool(re.search(r"(.)\1{12,}", c))
         dname += bool(re.search(r"def [A-Za-z_]+\(", c))
     n = len(rows)
-    extra = (f"  parse {ok}/{n} ({100*ok/n:.1f}%)  def {dname}  loop {loop}"
+    extra = (f"  parse {ok}/{n} ({100*ok/n:.0f}%)  stmt {stmt}/{n} "
+             f"({100*stmt/n:.0f}%)  def {dname}  loop {loop}"
              if problems else "")
     print(f"{path.split('/')[-1]:34s} pass {p}/{n} ({100*p/n:.1f}%){extra}")
 
