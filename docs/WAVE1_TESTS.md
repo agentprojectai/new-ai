@@ -108,3 +108,16 @@ its dedicated minicpm5 tool-call parser.
   step 650), anchor windows (t6 queued), seg credit (t5 queued),
   data diversity (wave-3 GH + t9 sandbox, both behind the corpus fix),
   boundary marker (E6 --marker on prod, running).
+
+## AN11 (2026-12-22): capacity headroom inside the 400 MB budget
+- Deployment budget is <=400 MB in PocketPal (q4/q8). Current model:
+  10.8M params = 43 MB fp32 / ~21 MB int8. The budget therefore allows
+  roughly **100M params at int8 (~100 MB) or ~500M at q4** — a 10-50x
+  capacity climb is LEGAL under the constraint.
+- Implication for E6: if the t4 (21M) / wave-3 (21x data) arms stay at
+  0/164, the next most-beneficial lever is scale, not mechanism — and
+  the 20-VM fleet exists precisely to train it. Sketch: 50M d=768 L=12
+  (~2h/2000 steps per shard at fleet parallelism), int8 export ~50 MB.
+- Decision gate: launch the50M arm only if (a) t4 > 0/40 or (b)
+  wave-3 data arm > t1 baseline — otherwise capacity/data are dead and
+  the bottleneck is structural (see marker/anchor results).
