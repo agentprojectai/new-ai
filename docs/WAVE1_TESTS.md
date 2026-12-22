@@ -303,3 +303,14 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   mid-matrix must stay on identical code). Benefit is small — FFN and
   embeddings dominate at ctx 256 — recorded so the choice is measured,
   not guessed.
+
+## AN24 (2026-12-22): sandbox resource guard — benchmarks vs trainings
+- The SDPA micro-benchmark (2 models + AdamW + backward, OMP=2) ran
+  while the t6/t7 trainings were resident on the 2-CPU/4-GB box; both
+  training processes died ~08:32 (probable OOM) and the platform
+  re-started the chains at 09:25. Seeded configs restarted from step 0
+  deterministically — no data corruption, but ~53 min lost.
+- Rule: on this VM, run memory/CPU-heavy tests ONLY when ≤1 training
+  is resident (or in the gaps between chains); benchmarks get a
+  dedicated window. run.cmd now proven to survive restarts (OMP is
+  inline in the script, not just the launcher env).
