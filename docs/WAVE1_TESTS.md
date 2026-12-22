@@ -418,3 +418,25 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   `nxt == 12` (completion_text already strips b==12). Requires retrain
   — next matrix round. Eval-side: optional generic stop string (HF
   stop_strings style) is decode plumbing like domain_mask/repenalty.
+
+## AN31 (2026-12-22): metric correction — old `loop` was byte-run pathology
+- **Defect**: `e6_analyze.py` counted `loop` as `(.)\1{12,}` (a byte
+  repeated 13+ times = degeneracy pathology), but the t6 row and
+  decision rules read it as loop-CONSTRUCT presence. The t6 "+54pp"
+  line is therefore **pathology +54pp**, not structure +54pp.
+- **Fix**: analyzer now reports `run` (byte-run pathology, LOWER
+  better) and `ctl` (`for|while` presence) separately. Corrected t6
+  numbers: **run 39/40 (97.5% pathology), ctl 12/40 (30% construct
+  presence)**, def 11, parse 10%. t6rep130: run 38, ctl 9.
+- **Baseline caveat**: t1w2's original jsonl was lost (sandbox death
+  #2), so its old "loop 17/40" cannot be decomposed; baseline
+  structure row = def 7, parse 8% (those metrics were always correct).
+- **Decision-rule restatement**: "combine winner" = compare **def and
+  parse** (t6: 11/10% vs baseline 7/8% — t6 still ahead, so the t8
+  combo arm remains justified); NEVER use `run` as a win metric
+  (lower is better; prod 5% vs our ~97%).
+- **AN29 result (same t6 ckpt, --max-tokens 2048)**: parse 10→8%
+  (noise), stmt 0→0, def 11, run 39/40, ctl 12 — 4× generation budget
+  changes NOTHING. Cap-truncation does NOT explain stmt=0; content
+  starvation (AN26) confirmed at 4× budget. AN30 stop-fix remains a
+  phone-need, not an eval-metric fix.

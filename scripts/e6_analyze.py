@@ -37,7 +37,7 @@ def analyze(path, problems=None):
     if not rows:
         print(f"{path}: empty"); return
     p = sum(1 for r in rows if r.get("passed"))
-    ok = stmt = loop = dname = 0
+    ok = stmt = run = ctl = dname = 0
     for r in rows:
         c = r.get("completion") or ""
         prog = (problems.get(r["task_id"], {}).get("prompt", "") + c) \
@@ -49,11 +49,15 @@ def analyze(path, problems=None):
                 pass
             if target_stmt_ok(prog):
                 stmt += 1
-        loop += bool(re.search(r"(.)\1{12,}", c))
+        # AN31: split the old ambiguous `loop` counter into TWO metrics —
+        #   run  = byte-run pathology (byte repeated 13+ times; LOWER better)
+        #   ctl  = loop-construction presence (for/while; presence, not score)
+        run += bool(re.search(r"(.)\1{12,}", c))
+        ctl += bool(re.search(r"\b(for|while)\b", c))
         dname += bool(re.search(r"def [A-Za-z_]+\(", c))
     n = len(rows)
     extra = (f"  parse {ok}/{n} ({100*ok/n:.0f}%)  stmt {stmt}/{n} "
-             f"({100*stmt/n:.0f}%)  def {dname}  loop {loop}"
+             f"({100*stmt/n:.0f}%)  def {dname}  run {run}  ctl {ctl}"
              if problems else "")
     print(f"{path.split('/')[-1]:34s} pass {p}/{n} ({100*p/n:.1f}%){extra}")
 
