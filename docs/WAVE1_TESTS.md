@@ -47,3 +47,22 @@ corpus. Full-protocol gates: E6 (164 tasks) + E7 (3 tasks). Fixed
 MiniCPM5-2B baselines: E6 127/164 = 77.4 %, E7 1/3 @1200 tok
 (primary), 2/3 @700 tok. Post-victory bar: MiniCPM5-15B-A2.5B with
 its dedicated minicpm5 tool-call parser.
+
+## AN7 (2026-12-22): E6 does not track val NLL at this scale
+- Full 20-VM rerun on the PRODUCTION checkpoint (val **1.262** vs t1's
+  2.406): **E6 full = 0/164**, completion pathology unchanged — docstring
+  example looping ("prime_length = True" x N), prose loops, occasional
+  self-recursive `def __init__`; mean completion hits the 512-B budget.
+- Local E6-40 protocol runs: prod **0/40 (184 s)**; t1_c256 mid-run 0/15.
+- CONCLUSION: halving val NLL (more data) moved E6 by 0. Val NLL on a
+  random next-byte slice is NOT the binding constraint for HumanEval at
+  10.8M params. Binding-constraint candidates now isolated by the matrix:
+  prompt fit (19% @256 vs 72% @512 vs 96% @1024 — E6-40 t1_c256 vs
+  t1_c512 running), capacity (t4 d512 relaunched after heads fix),
+  optimization (t7 2x steps), anchor windows (t6 queued), seg credit
+  (t5 queued), data volume (wave-3 GH run queued).
+- Qualitative read of shard completions: model treats the truncated
+  docstring as the thing to CONTINUE (it learned corpus statistics
+  faithfully); no signal in the head-kept prompt marks "body starts here".
+  Byte-format harness (E7) marks it with `# solution:` — E6 has no such
+  marker by protocol (prompt must be preserved for test extraction).
