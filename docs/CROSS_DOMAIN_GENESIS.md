@@ -457,3 +457,35 @@ outside data-organization/aux-objective axes; (c) scale — Codex curve
   concatenated byte stream" found in this pass. Verdict: **PARKED
   (adjacent family dense)** — deeper search before any novelty claim;
   the empirical result (loop 43% -> 97.5%) stands independently.
+
+## Batch 20 — C26 deep search (2026-12-22, per parked status)
+
+**C26 general form (train on docstring<->code / execution pairs): STRUCK.**
+Dense, named prior art:
+- PANGU-CODER (2207.11280): stage-2 docstring-code pairs,
+  Code-CLM/Docstr-MLM objectives.
+- Modality-relative pretraining (EACL 2024): docstring/code as
+  modalities, CODE-CLM conditioned on docstring.
+- **SemCoder + PyX (NeurIPS 2024)**: forward/backward execution
+  monologues — code + inputs + verified outputs as training text.
+- **TRACED (2306.07487)**: execution-aware pretraining (states,
+  coverage); **FuzzPretrain (2309.09980)**: fuzzed I/O matching;
+  **CodeI/O (2502.07316)**: 3.5M code->I/O prediction instances;
+  TREX: trace-masked execution semantics.
+- CodeExp/DocChecker: code-docstring corpora and consistency.
+
+**Surviving narrow sliver C26' (parked, anchor-family): doctest/example-
+anchored windowing under ctx truncation.** Rationale: all prior systems
+either need LLM annotation, execution harnesses at scale, or
+bidirectional/encoder models. Our plain byte-CLM ALREADY sees
+`>>> input` / `output` adjacency in-stream, but ctx=256 windows split
+many pairs (context truncation = standing beef issue) — windows
+anchored so an example pair is always complete is the unoccupied
+mechanical variant. Same novelty family as anchor-def (parked).
+
+**New mechanistic insight from t6's data**: anchor-def windows START at
+`def`, which EXCLUDES the preceding docstring — likely why t6's
+structure rose (loop +54pp) while val fell (2.23 vs 1.79): we traded
+docstring->code conditioning for position salience. Candidate **t12 =
+docstring-anchored windows** (retain [docstring .. def .. body]) —
+merges C26' with anchor-def. Queue behind t8's combo signal.
