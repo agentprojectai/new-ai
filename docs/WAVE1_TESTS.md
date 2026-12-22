@@ -348,3 +348,22 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
 - Decision rules: no pass>0 (no ×3-seeds trigger); combine-winner rule
   now tests whether t8 (seg+anchor) keeps the loop gain AND moves
   stmt. Chain P proceeded to t8 COMBO-1 automatically.
+
+## AN26 (2026-12-22): repetition penalty A/B on t6 — NO BENEFIT (struck)
+- Clean A/B, same t6 checkpoint, same E6 (40 prompts): control vs
+  `--repenalty 1.30` (sign-aware presence penalty over the decode
+  window, CTRL/llama.cpp style).
+- Result: parse 10% -> 12% (noise), stmt 0 -> 0, def 11 -> 11,
+  loop 39 -> 38, pass 0 -> 0.
+- Interpretation: t6's degenerate fills (zero-runs, underscore ids,
+  string-repetition) reflect missing CONTENT, not greedy-decode
+  artifacts — damping literal repeats cannot invent what the model
+  never learned. STRUCK as a capability lever; `--repenalty` flag
+  stays in the harness (default 1.0) for the day when capability
+  makes decode policy binding.
+- AN27: chain stages separated by `;` touch their DONE gate even when
+  a stage fails (t8 OOM'd, chain still wrote P_DONE). S-chain was
+  saved by its second gate (R_DONE). Re-arms must use `&&` or a
+  `test -f ckpt` guard before touching DONE. (Root cause of the OOM:
+  stacking A/B eval + llama.cpp build on two trainings — AN24
+  violated; build kept only while ≤1 training resident.)

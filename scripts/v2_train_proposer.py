@@ -217,7 +217,8 @@ class ProposerLM(nn.Module):
         return logits, loss
 
     @torch.no_grad()
-    def generate(self, ids, max_new=512, temperature=0.0):
+    def generate(self, ids, max_new=512, temperature=0.0,
+                 repenalty=1.0, repen_window=0):
         """KV-cached decode — same greedy/sampling semantics as the naive
         full-window loop, but O(layer) per byte instead of O(ctx) re-forward
         (~100x faster E6/E7 generation). Window policy mirrors
@@ -287,6 +288,19 @@ class ProposerLM(nn.Module):
             logits = step(b)
         out = []
         while len(out) < max_new:
+            if repenalty and repenalty > 1.0:
+                # AN26: presence penalty over the visible window
+                # (CTRL/llama.cpp repeat_penalty style, sign-aware like
+                # HF RepetitionPenalty) — greedy byte LMs collapse into
+                # zero-runs / string-repeats without it.
+                w = repen_window or cap
+                recent = list(set(hist[-w:]))
+                if recent:
+                    idxs = torch.tensor(recent, device=logits.device)
+                    sc = logits[idxs]
+                    logits = logits.clone()
+                    logits[idxs] = torch.where(
+                        sc > 0, sc / repenalty, sc * repenalty)
             if temperature and temperature > 0:
                 probs = F.softmax(logits / temperature, dim=-1)
                 nxt = int(torch.multinomial(probs, 1).item())

@@ -103,6 +103,9 @@ def main():
                     help="start index into the sorted task list — "
                          "eval sharding across VMs (164/20 = ~8 tasks each)")
     ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--repenalty", type=float, default=1.0,
+                    help="AN26 presence penalty over the decode window "
+                         "(1.0 = off; 1.1-1.3 damps greedy collapse)")
     ap.add_argument("--marker", action="store_true",
                     help="end the prompt with a `# solution:` comment "
                          "(byte-format-style boundary marker)")
@@ -210,7 +213,8 @@ def main():
                             if opens % 2 == 1:
                                 add = encode('"""\n    ').tolist()
                                 ids = ids[:max(0, model.ctx - len(add))] + add
-                    new_ids = model.generate(ids, max_new=args.max_tokens)
+                    new_ids = model.generate(ids, max_new=args.max_tokens,
+                                             repenalty=args.repenalty)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
                 code = (raw_prompt + ("\n# solution:\n" if args.marker else "")
