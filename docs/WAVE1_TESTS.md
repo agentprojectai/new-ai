@@ -267,3 +267,25 @@ same val slice (val-slice shift + AN16 shuffled-slice caveat).
 
 Rule: at most ONE new mechanism factor per arm; combine only after
 single factors show signal (avoid confounded arms).
+
+## AN20 FINAL (2026-12-22): class-balanced loss STRUCK
+Controlled pair (B4/800 steps/seed0/same data), byte-class top-1:
+
+| class | control | `--cw` |
+|---|---|---|
+| other/id | 0.159 | 0.150 ↓ |
+| whitespace | 0.877 | 0.873 ↓ |
+| comment | 0.235 | 0.219 ↓ |
+| string | 0.216 | 0.195 ↓ |
+| keyword | 0.203 | 0.191 ↓ |
+| ALL | **0.371** | **0.358** ↓ |
+
+Every class got worse — downweighting prose removed gradient mass
+without any observed reallocation to structure at this scale. **Discard
+`--cw`** (keep the flag for a possible large-data revisit, but do not
+arm it). Mechanism verified working (ratio 2.000), so the strike is on
+benefit, not on a bug.
+
+Baseline row for the matrix (t1w2 E6-40): pass 0, parse 8%,
+**stmt 0/40**, def 0, **loop 17/40 (43%)** — fresh single-round runs
+loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
