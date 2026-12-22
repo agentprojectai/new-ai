@@ -360,3 +360,40 @@ breaker).
   Arms: t6 (anchor windows, no cut) vs t8 (anchor + anchor-cut).
 - COMBO-2 = wave-3 (shared-init federation × breadth) — running on GH.
 - COMBO-3: anchor × long-ctx (t6@512) — parked until t6 signal exists.
+
+## Batch-15 (2026-12-22): combo space after COMBO-1
+- **C24 / COMBO-2 — credit cuts at surprisal/uncertainty boundaries
+  (place SegBlock cuts where information flow is low, or at
+  high-surprisal transitions): STRUCK.** Occupants: Segmental Advantage
+  Estimation (arXiv 2601.07320, Jan 2026 — low-probability tokens as
+  segment boundaries for advantage/credit computation in RL), AutoCompressors
+  surprisal-threshold dynamic segmentation (OpenReview W9PYwtUbKh),
+  EM-LLM surprise-level event boundaries (ICLR 2025), H-Net/DHSA
+  learned boundary predictors (2507.07955 / 2510.24606). The
+  boundary-by-uncertainty space is fully mined; COMBO-1's syntactic
+  (def/class) instantiator survives only as a byte-scan windowing
+  variant, which the matrix (t6/t8) now tests empirically.
+
+## Round-4 ideation (2026-12-22, epidemiology / compilers / databases /
+distributed systems / version control / signal processing)
+- Epidemiology: contact-tracing → token influence (TracIn occupied);
+  ring vaccination → targeted regularization (focal-adjacent); herd
+  immunity, SIR — no mechanism transfer.
+- Compilers: register allocation, SSA, inline caching — no clean
+  transfer; peephole data augmentation → broad code-augmentation space
+  occupied (identifier renaming etc.); type-guided loss → type-aware
+  pretraining family exists.
+- Databases: cost-based optimization, MVCC versioning (= EWC-ish),
+  materialized views (= conv features) — nothing new.
+- Distributed: gossip (= distributed SGD), backpressure (= adaptive
+  LR), Raft — no transfer.
+- VCS: three-way merge (= model soups/task vectors), bisect, cherry-
+  pick (= progressive layers) — occupied/weak.
+- Signal processing: matched filter (whitening, learned), delta
+  modulation (= residual coding), echo cancellation (= repetition
+  penalty, struck), OFDM — no transfer.
+- **Standing conclusion after 4 rounds (60+ candidates across 34
+  domains): mechanism-space mining is exhausted at current novelty
+  bar.** The productive directions are exactly the live bets: the A-J
+  skill matrix, data breadth (waves 3-5, AN16), measurement (AN14/19),
+  and combos of our own mechanisms (COMBO-1 tested by t6 vs t8).

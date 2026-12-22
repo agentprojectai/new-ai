@@ -236,3 +236,56 @@ Presentation variants on prod, E6-40 each (all pass@1 = 0):
   half-record drift artifact (n=31); t6 (23 pts) has no dominant
   period. Needs t7's 4000-step trajectory (80 pts) to discriminate
   epoch-locked oscillation from trend.
+
+## AN21 (2026-12-22): stale-gate incident (chain E)
+- Chain E gated on `grep C_DONE work/chainC.log`, but chainC.log still
+  held C_DONE from the pre-death era (its truncation only happens when
+  chain C STARTS, which itself waits for A) → E fired immediately, ran
+  t5 alongside A+D+J, was OOM-killed twice (exit 137), and wrote a
+  dead E_DONE that G/I now read as satisfied.
+- Re-armed E with a **file-existence gate** (`work/t7_c512_4k.pt`),
+  which is stale-proof by construction. Lesson for future chains: gate
+  on OUTPUT FILES, not on log markers, unless the log is guaranteed
+  truncated-at-start by the producing chain itself.
+
+## Matrix decision rules (2026-12-22, arms A-J + wave-3/4)
+Common yardsticks: E6-40 stmt% (statement-in-target, the honest
+capability chain), parse%, top-1 byte acc by class (byte_class_acc),
+E6 pass@1. Compare arms on the SAME metrics; val NLL only within the
+same val slice (val-slice shift + AN16 shuffled-slice caveat).
+
+| signal | decision |
+|---|---|
+| wave-3 aggregate E6 > prod 0/164 & stmt > 1% | breadth works → wave-4 training era (dispatched 50999719399); keep waves growing toward 1-2 GB |
+| t9-shuffle stmt% > t1w2 stmt% | AN16 matters → `--shuffle-files` becomes default for all future arms |
+| t6-anchor or t8-combo stmt% > t1w2 | windowing/credit helps → combine winner with shuffle (+cw if adopted); t8>t6 isolates the credit cut |
+| t10w structure-class top-1 > t10c (ws/kw/id up, prose not collapsed) | adopt `--cw` as default loss |
+| t4-d512 materially > t1w2 | capacity binding → plan ~50M arm on wave-4 corpus (GH, 20 shards) |
+| t7-4k (ctx512) > t1w2 at matched steps | steps/ctx binding → longer runs in wave-4 era |
+| any arm E6 pass@1 > 0 | re-run that config ×3 seeds for reliability before claiming |
+| all arms stmt% ≤ 5% | presentation exhausted; the binding constraint is data volume/skill — prioritize wave-4+ scale-up over more mechanism arms |
+
+Rule: at most ONE new mechanism factor per arm; combine only after
+single factors show signal (avoid confounded arms).
+
+## AN20 FINAL (2026-12-22): class-balanced loss STRUCK
+Controlled pair (B4/800 steps/seed0/same data), byte-class top-1:
+
+| class | control | `--cw` |
+|---|---|---|
+| other/id | 0.159 | 0.150 ↓ |
+| whitespace | 0.877 | 0.873 ↓ |
+| comment | 0.235 | 0.219 ↓ |
+| string | 0.216 | 0.195 ↓ |
+| keyword | 0.203 | 0.191 ↓ |
+| ALL | **0.371** | **0.358** ↓ |
+
+Every class got worse — downweighting prose removed gradient mass
+without any observed reallocation to structure at this scale. **Discard
+`--cw`** (keep the flag for a possible large-data revisit, but do not
+arm it). Mechanism verified working (ratio 2.000), so the strike is on
+benefit, not on a bug.
+
+Baseline row for the matrix (t1w2 E6-40): pass 0, parse 8%,
+**stmt 0/40**, def 0, **loop 17/40 (43%)** — fresh single-round runs
+loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
