@@ -392,3 +392,13 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   stmt. If t7 ≈ t6, truncation is NOT the binding eval constraint and
   the wall stays data-scale (batch-16). Either way the row decides
   the next arm. (t7 E6 lands ~11:35.)
+
+## Wave A/B corpus-scale dispatch (2026-12-22 11:18)
+- Run A: waves 2-5 (pool w1..w5), steps_per_shard=3000,
+  chars_per_shard=12,000,000 (AN28 3x headroom, ~305 min of 360 cap).
+- Run B: waves 2-6 (pool w1..w6 = +513 MB PyPI sdists), same budget.
+  Cache keys embed flag values (`corpus-<w6>-<w5>-...`) so the two
+  pools cannot race-corrupt each other.
+- Purpose: corpus-volume A/B at GH scale (+513 MB effect) under equal
+  steps — the data-volume lever of batch-16 tested directly.
+  Both queue behind wave-4 (ETA ~13:40); completion ~21:00.
