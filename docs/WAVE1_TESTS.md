@@ -382,3 +382,13 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
 - **Post-matrix plan**: after S_DONE, MERGE=1 w3+w4+w5+w6 locally
   (wave boundary) -> new val baseline row -> next arm round (t12+,
   incl. docstring-anchored windows) trains on the ~1.8 GB pool.
+
+## Pre-registered hypothesis (2026-12-22 11:04): t7 E6 = the context test
+- E6 prompts median 396 B > ctx 256 → every ctx-256 arm (t1w2, t6,
+  t8) evaluates with TRUNCATED docstrings (AN17 doc-close hack exists
+  because of this). t7/t5 run ctx 512 → full prompt fits.
+- PREDICTION: if context truncation binds at eval, t7's E6 parse/stmt
+  must clearly exceed t6's (10%/0%) — possibly the first non-zero
+  stmt. If t7 ≈ t6, truncation is NOT the binding eval constraint and
+  the wall stays data-scale (batch-16). Either way the row decides
+  the next arm. (t7 E6 lands ~11:35.)
