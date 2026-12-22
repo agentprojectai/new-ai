@@ -144,3 +144,20 @@ its dedicated minicpm5 tool-call parser.
 - Corollary for t9: chars=5M but drawn round-robin from the 1.4GB pool
   (thousands of repos vs t1's 4) — same byte budget, ~500x repo
   diversity = the clean data-diversity isolation.
+
+## AN14 (2026-12-22): the E6 wall has an arithmetic face
+- **prod top-1 byte accuracy on the val slice = 74.84%** (top-3 86.75%,
+  nll 0.925 on the w1+w2 slice; prod re-val on that slice = 0.963).
+- Under a naive independence model, P(argmax-perfect run) =
+  5e-7 (50 B), 2.6e-13 (100 B), 6.8e-26 (200 B). A HumanEval body is
+  100-300 bytes — byte-exact generation is arithmetically out of reach
+  at 75% top-1, and only semantically-coherent draws can pass anyway.
+- Measured consequence on the real E6 outputs: of 164 completions, only
+  **9 (5.5%) parse as Python**; 14 emit a def-name; 8 are repetition
+  loops. The capability chain breaks at program-level coherence, not at
+  the tests.
+- Targets for the matrix arms: raise (a) top-1 byte acc, (b) %parseable
+  completions (internal diagnostic, not an external claim), (c) loop
+  rate. Corpus content check: 3,519 defs / 4.95 MB, 90% have docstrings
+  — training data HAS the docstring→body pattern; the gap is learning
+  to land inside it.
