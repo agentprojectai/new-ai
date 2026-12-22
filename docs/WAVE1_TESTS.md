@@ -367,3 +367,18 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   `test -f ckpt` guard before touching DONE. (Root cause of the OOM:
   stacking A/B eval + llama.cpp build on two trainings — AN24
   violated; build kept only while ≤1 training resident.)
+
+## AN28 (2026-12-22): GH job budget headroom + corpus-size correction
+- **Budget**: wave-4 r1 shards take 113-117 min of the 360-min job cap
+  (~32% utilization) on 4 CPU/16 GB. Wave-5/6 dispatch should raise
+  steps/chars ~3x per job (still one mechanism factor per arm: this
+  is capacity, not a mechanism change).
+- **Corpus correction**: the base w1+w2 pool is **79,011,271 B of .py**
+  (7,621 files) — the earlier "255 MB" figure was the full directory
+  tree (incl. non-.py and packs). Ladder .py bytes: w1+w2 79 MB,
+  w4 230 MB, w5 316 MB, w6 513 MB, w3 (dir1.3 GB, .py ~600-700 MB).
+  Sandbox matrix arms train on 5 MB consumed bytes/run from the
+  79 MB pool; GH wave shards consume far more (117-min jobs).
+- **Post-matrix plan**: after S_DONE, MERGE=1 w3+w4+w5+w6 locally
+  (wave boundary) -> new val baseline row -> next arm round (t12+,
+  incl. docstring-anchored windows) trains on the ~1.8 GB pool.
