@@ -332,3 +332,31 @@ a named beef issue.
 3. C23 resonance experiment — no prior art needed (diagnosis); check
    "loss oscillation epoch periodicity" literature for context.
 4. C36, C19, C22, C15 — second pass searches.
+
+---
+## Round-2 mining (2026-12-22) — structural objects with no AI analog
+Domains: virology (quasi-equivalence capsids), crystallography (Scherrer
+peak broadening), printing (halftone/moiré dithering), pharmacokinetics
+(loading vs maintenance dose), seismology (dual-speed P/S Δt coding),
+paleomagnetism (record-at-deposition), radio (heterodyne mixing),
+coral symbiosis, hydrology (aquifer baseflow), adaptive optics (guide-star
+control variates), entomology (raft self-assembly), paleontology (index
+fossils), mycology (hyphal tip growth), tides (Doodson constituents),
+double-entry accounting (conservation ledgers), sonar (phased-array
+beamforming), archaeology (stratigraphic superposition).
+Verdict: every structural object maps to a mature ML area (conditional
+computation, control variates, momentum, dithering, slow/fast weights,
+bilinear gating, MoE...). Round-2 contributes 0 new Tier-1 candidates;
+moiré/dither insight absorbed into C23 (data-order jitter as resonance
+breaker).
+
+## Combination space (standing conclusion: claim space = combinations)
+- **COMBO-1 (t8): anchor-aligned credit segments** — segment-boundary
+  gradient cut (SegBlock, ours) with boundaries placed at `def`/`class`
+  line starts (byte scan, same windowing class as --anchor-def) instead
+  of fixed 128-byte strides. Credit-atomic function bodies: backward
+  credit never crosses a function boundary, forward attention unchanged.
+  Both components ours (unpublished); combo has no prior art. Tests B1.
+  Arms: t6 (anchor windows, no cut) vs t8 (anchor + anchor-cut).
+- COMBO-2 = wave-3 (shared-init federation × breadth) — running on GH.
+- COMBO-3: anchor × long-ctx (t6@512) — parked until t6 signal exists.
