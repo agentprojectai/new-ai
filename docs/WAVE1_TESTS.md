@@ -66,3 +66,14 @@ its dedicated minicpm5 tool-call parser.
   faithfully); no signal in the head-kept prompt marks "body starts here".
   Byte-format harness (E7) marks it with `# solution:` — E6 has no such
   marker by protocol (prompt must be preserved for test extraction).
+
+## AN8 (2026-12-22): benchmark-contamination asymmetry (measurement note)
+- MiniCPM5-2B's 77.4% on HumanEval is a pretraining-era benchmark; its
+  training set almost certainly contains HumanEval (or its solutions).
+  Our pipeline excludes HumanEval from the corpus BY DESIGN (anti-
+  contamination constraint) and the model has never seen a HumanEval
+  prompt. The 127/164 vs 0/164 gap therefore mixes capability with a
+  contamination differential we refuse to exploit.
+- Action: if a fair comparison point is needed, evaluate BOTH sides on a
+  post-cutoff benchmark (e.g. LiveCodeBench) in the same harness; keep
+  HumanEval as the stated bar (user directive) but record the asymmetry.

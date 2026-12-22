@@ -408,3 +408,14 @@ combinations nobody assembled for this niche. Research effort shifts
 to *measurement-driven* work: AN1 falsification arms (t7 2× steps,
 seg-detach prototype), size lever (t4 d512), wave-3 data lever
 (20-VM run 50971666381), and inefficiency fixes.
+
+## Batch 13 (2026-12-22) — targeted at the AN7 E6 pathology
+
+| # | Candidate | Prior art found | Verdict |
+|---|---|---|---|
+| Y1 | Docstring→body curriculum / loss weighting at docstring boundaries | AST-weighted loss (SQL/SVRF T5 2507.00352), AST-T5 structural weights, TreeDiff AST masking 2508.01473, AST-PAC 2602.13240 | STRUCK — syntax/AST-weighted objectives fully occupied |
+| Y2 | FIM for byte-LM without special tokens (comment sentinels) | Bavarian 2022 (canonical FIM: PSM/SPM, 50–90% rate, char-level splits), StarCoder/CodeLlama/DeepSeek-Coder variants, byte-level FIM sampling (Phan 2024, Byte-Token Lemma) | STRUCK (AN3 reaffirmed with deeper search) — **flagged tension: FIM is the textbook fix for our exact E6 failure mode; excluded only by the novelty protocol, not by evidence** |
+| Y3 | Self-distillation on passed E6 completions (STaR-style) | STaR 2203.14465, ReST family | STRUCK |
+| Y4 | Decode-time repetition penalty for byte loops | CTRL repetition penalty 1909.05858 + successors | STRUCK (existing → excluded by protocol) |
+
+Standing: batches 1–13 = 33 candidates, 0 survivors.
