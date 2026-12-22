@@ -65,6 +65,14 @@ on:
         description: 'wave-4 corpus (merge 20 more big repos, ~250MB extra)'
         default: 'false'
         required: true
+      wave5:
+        description: 'wave-5 corpus (merge 20 big repos, ~316MB extra)'
+        default: 'false'
+        required: true
+      wave6:
+        description: 'wave-6 corpus (PyPI sdists, ~513MB extra)'
+        default: 'false'
+        required: true
       seed:
         description: 'RNG seed (init weights + data order) — for seed-variance arms'
         default: '0'
@@ -134,7 +142,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: work/deps/codecorpus
-          key: corpus-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh') }}
+          key: corpus-${{ inputs.wave6 }}-${{ inputs.wave5 }}-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh', 'scripts/fetch_code_corpus_w5.sh', 'scripts/fetch_code_corpus_pypi.sh') }}
           restore-keys: corpus-
       - name: Fetch code corpus
         run: |
@@ -148,6 +156,12 @@ jobs:
       - name: Fetch wave-4 corpus
         if: inputs.wave4 == 'true'
         run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
+      - name: Fetch wave-5 corpus
+        if: inputs.wave5 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w5.sh
+      - name: Fetch wave-6 corpus (PyPI sdists)
+        if: inputs.wave6 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_pypi.sh
       - name: Download shared init
         uses: actions/download-artifact@v4
         with:
@@ -233,7 +247,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: work/deps/codecorpus
-          key: corpus-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh') }}
+          key: corpus-${{ inputs.wave6 }}-${{ inputs.wave5 }}-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh', 'scripts/fetch_code_corpus_w5.sh', 'scripts/fetch_code_corpus_pypi.sh') }}
           restore-keys: corpus-
       - name: Fetch code corpus
         run: bash scripts/fetch_code_corpus.sh
@@ -246,6 +260,12 @@ jobs:
       - name: Fetch wave-4 corpus
         if: inputs.wave4 == 'true'
         run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
+      - name: Fetch wave-5 corpus
+        if: inputs.wave5 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w5.sh
+      - name: Fetch wave-6 corpus (PyPI sdists)
+        if: inputs.wave6 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_pypi.sh
       - name: Download round-1 model
         uses: actions/download-artifact@v4
         with:
@@ -323,6 +343,12 @@ jobs:
       - name: Fetch wave-4 corpus
         if: inputs.wave4 == 'true'
         run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
+      - name: Fetch wave-5 corpus
+        if: inputs.wave5 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w5.sh
+      - name: Fetch wave-6 corpus (PyPI sdists)
+        if: inputs.wave6 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_pypi.sh
       - name: Download final model
         uses: actions/download-artifact@v4
         with:
