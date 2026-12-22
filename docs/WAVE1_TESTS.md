@@ -211,3 +211,8 @@ Presentation variants on prod, E6-40 each (all pass@1 = 0):
   SEMANTICS (AN14), not def continuation.
 - Verdict so far: presentation yields up to 5x on statement-level but
   the semantic layer needs the skill matrix (A-I chains + wave-3).
+- `--doc-close` FINAL: parse 10%, **stmt 0/40** — STRUCK (worse than
+  line-head; the artificial close + dropped docstring middle confuses
+  more than it helps). Best presentation remains `--marker --line-head`
+  at stmt 5%; presentation line now exhausted to date (marker, ctx,
+  line-head, doc-close).
