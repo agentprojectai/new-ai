@@ -489,3 +489,20 @@ structure rose (loop +54pp) while val fell (2.23 vs 1.79): we traded
 docstring->code conditioning for position salience. Candidate **t12 =
 docstring-anchored windows** (retain [docstring .. def .. body]) —
 merges C26' with anchor-def. Queue behind t8's combo signal.
+
+## Batch 21 (2026-12-22): library science + saturation statement
+| # | candidate | source domain | verdict |
+|---|---|---|---|
+| C38 | concordance / usage-clustered packing (group windows sharing identifiers) | library science (concordances) | **STRUCK** — In-Context Pretraining (2310.10638) reorders documents so each context holds related docs (NN-graph traversal; semantic linking > clustering > random), plus ClusterClip (ACL-2024 Findings), Cluster-BTM (2303.14177), CLIMB (2504.13161) |
+| C39 | byte-LM termination mechanisms (beyond plain EOS) | (AN30 follow-up) | **CLOSED** — ByT5 reserves pad/EOS/UNK specials for byte models; standard EOS adoption is the fix (AN30), nothing novel to search further |
+
+**Saturation statement (batches 19-21, yield 0)**: the data-organization
+axis (packing, windowing, clustering, curriculum, ordering, dedup, quality)
+and the aux-objective axis are fully mined at the "likely most benefit"
+bar — every candidate maps to a named system or is an unoccupied
+mechanical variant already parked (C26'). Ideation continues to be
+driven by EXPERIMENT-EXPOSED gaps (t12 docstring-anchor hypothesis;
+AN30 stop-signal; AN28/AN29 inefficiencies) rather than domain mining,
+which is the correct yield profile this deep into a saturated search.
+Open territories remain: byte-regime capability (our whole model),
+capability-per-byte vs MiniCPM5, and scale (waves A/B).
