@@ -31,20 +31,25 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from v2_train_proposer import (  # noqa: E402
     ProposerLM, ConvProposer, ConvARProposer, load_code, get_batch,
-    get_batch_grouped)
+    get_batch_grouped, get_batch_anchored, def_offsets)
 
 CHARS = 8_000_000
 SHARD, N_SHARDS = 0, 2
 WINDOWS = 100
 
 
-def evaluate(model, arch, ctx, val, seed=42):
+def evaluate(model, arch, ctx, val, seed=42, anchor=False):
     torch.manual_seed(seed)
     fn = get_batch if arch == "plain" else get_batch_grouped
     tot, n = 0.0, 0
+    offs = def_offsets(val) if anchor else None
     with torch.no_grad():
         for _ in range(WINDOWS):
-            x, y = fn(val, 4, ctx)
+            if anchor:
+                tail = 1 if arch == "plain" else 4
+                x, y = get_batch_anchored(val, 4, ctx, offs, tail)
+            else:
+                x, y = fn(val, 4, ctx)
             _, loss = model(x, y)
             tot += float(loss)
             n += 1
@@ -66,6 +71,10 @@ def main():
     ap.add_argument("--shuffle-files", type=int, default=None, metavar="SEED",
                     help="seeded shuffle of the file order before packing "
                          "(must match training for the same val slice)")
+    ap.add_argument("--anchor", action="store_true",
+                    help="score def/class-anchored windows instead of "
+                         "random ones (capability-aligned metric; NOT "
+                         "comparable to random-window numbers)")
     args = ap.parse_args()
 
     _, val = load_code(CHARS, SHARD, N_SHARDS, shuffle_seed=args.shuffle_files)
@@ -80,7 +89,7 @@ def main():
         m.eval()
         win = args.window if args.window else ctx
         assert win <= ctx, "--window must be <= model ctx"
-        nll = evaluate(m, arch, win, val)
+        nll = evaluate(m, arch, win, val, anchor=args.anchor)
         name = os.path.basename(path)
         print(f"{name:28s} arch={arch:5s} ctx={ctx:4d} win={win:4d}  "
               f"val NLL = {nll:.3f} nats/byte")
