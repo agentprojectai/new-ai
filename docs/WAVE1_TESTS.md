@@ -485,3 +485,10 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   running) tests whether segmental credit adds anything ON TOP of the
   ctx512 win; t12 (docstring-anchor @256) is now deprioritized —
   full-prompt context beats presentation fixes at 256.
+
+## AN29b (2026-12-22 11:57): t7 at 4x budget — no change either
+- t7 @ ctx512, --max-tokens 2048: parse 5%, stmt 1/40, def 5,
+  run 7, ctl 3 — IDENTICAL to the 512-cap run; all 40 completions
+  still hit the cap (AN30: no stop signal). Extra 1536 bytes add
+  nothing. Combined with AN29 (t6): **generation budget is not a
+  lever at this capability level — content is the only wall.**
