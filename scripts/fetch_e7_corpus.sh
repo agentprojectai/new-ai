@@ -10,8 +10,9 @@
 # pypdf.constants.PageLayout and add_annotation() on the same task).
 # Library source = general public code, NOT benchmark text.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-OUT=work/deps/codecorpus_extra
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+OUT="$ROOT/work/deps/codecorpus_extra"
 mkdir -p "$OUT"
 cd "$OUT"
 # reportlab has no GitHub mirror (codeload 404s) -> PyPI sdist source.
@@ -22,7 +23,9 @@ if [ ! -d reportlab-* ]; then
 fi
 for r in py-pdf/pypdf TheAlgorithms/Python; do
   n=$(basename "$r")
-  if [ ! -d "$n" ]; then
+  # codeload extracts to <repo>-<branch>: check for THAT (old check
+  # never matched <repo> -> re-download every run)
+  if ! compgen -G "${n}-*" > /dev/null; then
     echo "== fetching $r =="
     curl -sfL "https://codeload.github.com/$r/tar.gz/refs/heads/main" -o "$n.tgz" \
       || curl -sfL "https://codeload.github.com/$r/tar.gz/refs/heads/master" -o "$n.tgz"
@@ -34,6 +37,8 @@ N=$(find . -name '*.py' | wc -l)
 B=$(find . -name '*.py' -print0 | xargs -0 cat 2>/dev/null | wc -c)
 echo "extra corpus: $N python files, $B bytes"
 if [ "${MERGE:-0}" = "1" ]; then
-  cp -r "$OUT"/* ../codecorpus/ 2>/dev/null || true
+  # ABSOLUTE paths (the relative $OUT/* glob from inside $OUT matched
+  # nothing and `|| true` swallowed it — wave-2 merge was a silent no-op)
+  cp -r "$OUT"/. "$ROOT/work/deps/codecorpus/"
   echo "merged into work/deps/codecorpus"
 fi
