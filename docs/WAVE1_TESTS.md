@@ -236,3 +236,14 @@ Presentation variants on prod, E6-40 each (all pass@1 = 0):
   half-record drift artifact (n=31); t6 (23 pts) has no dominant
   period. Needs t7's 4000-step trajectory (80 pts) to discriminate
   epoch-locked oscillation from trend.
+
+## AN21 (2026-12-22): stale-gate incident (chain E)
+- Chain E gated on `grep C_DONE work/chainC.log`, but chainC.log still
+  held C_DONE from the pre-death era (its truncation only happens when
+  chain C STARTS, which itself waits for A) → E fired immediately, ran
+  t5 alongside A+D+J, was OOM-killed twice (exit 137), and wrote a
+  dead E_DONE that G/I now read as satisfied.
+- Re-armed E with a **file-existence gate** (`work/t7_c512_4k.pt`),
+  which is stale-proof by construction. Lesson for future chains: gate
+  on OUTPUT FILES, not on log markers, unless the log is guaranteed
+  truncated-at-start by the producing chain itself.
