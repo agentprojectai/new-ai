@@ -289,3 +289,17 @@ benefit, not on a bug.
 Baseline row for the matrix (t1w2 E6-40): pass 0, parse 8%,
 **stmt 0/40**, def 0, **loop 17/40 (43%)** — fresh single-round runs
 loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
+
+## AN23 (2026-12-22): SDPA attention — bit-identical eval, +6% speed
+- Isolated benchmark (work/sdpa_bench.py, does not touch the trainer):
+  replacing the eager masked-softmax attention with
+  `F.scaled_dot_product_attention(is_causal=True)` in the plain
+  TransformerEncoderLayer path gives **1,116 → 1,159 tok/s (+6%)** at
+  B4×256 with two trainings co-resident, and **eval-forward is
+  bit-identical** (logit max|diff| = 0.00e+00, greedy argmax 0/7,650
+  mismatches on val windows).
+- Verdict: adopt as the default attention path AFTER the A–S matrix
+  finishes (backward kernels may differ at float level, so arms
+  mid-matrix must stay on identical code). Benefit is small — FFN and
+  embeddings dominate at ctx 256 — recorded so the choice is measured,
+  not guessed.
