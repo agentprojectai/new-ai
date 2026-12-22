@@ -440,3 +440,18 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   changes NOTHING. Cap-truncation does NOT explain stmt=0; content
   starvation (AN26) confirmed at 4× budget. AN30 stop-fix remains a
   phone-need, not an eval-metric fix.
+
+## Pre-registrations (2026-12-22 11:26): t8-combo and t5-seg
+- **t8 (seg-grad128 + seg-anchor + anchor-def, ctx256, 2000 steps)**,
+  lands ~11:42: keeps t6's structure if def >= 11 and ctl >= 12;
+  **stmt > 0 = surprise-win** (first semantic movement in the matrix);
+  stmt 0 = combo adds no semantics over anchor alone (expected —
+  AN26/AN29 both say content is missing, not structure).
+- **t5 (seg-grad128, ctx512, 2000 steps)**, lands ~13:45: same
+  mechanism at the capacity setting; compare val to t7's 1.475
+  (t7 final at 4000 steps) and E6 structure to t7's row. If t5 val
+  < t7 val at HALF the steps, segmental credit truncation is a
+  compute-efficiency win at ctx512.
+- t7 lands ~11:49 (step 3550/4000 @ ~3.1 s/step); Q chain E6 flags
+  confirmed: limit 40, max-tokens 512, ctx 512, out
+  `docs/SCR_E6_t7.jsonl` — the pre-registered context test.
