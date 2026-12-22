@@ -176,3 +176,18 @@ its dedicated minicpm5 tool-call parser.
   is the semantic layer (AN14: top-1 74.8% byte skill) — presentation
   gets the model to the body, skill must get the body right.
 - Arm: `--marker --line-head` combo running (marker alone was dead).
+
+## AN16 (2026-12-22): the single-shard data pipeline was prefix-biased
+- `load_code` sorted all paths and packed the FIRST n bytes: the first
+  5 MB = **2 of 7 top-level entries** (Python-master + cpython-main),
+  1,666/7,621 files (21.9%). Every sandbox matrix arm (t1w2/t6/t7/
+  t5/t8/t4) therefore trains mostly on two repos' worth of depth —
+  while GH's 20-way round-robin shards span the whole corpus (part of
+  why prod's E6 >> any single-shard arm's).
+- Fix: `--shuffle-files SEED` (seeded permutation before packing,
+  pack key includes the seed). Shuffled 5M spans all 7 top-level
+  entries. val becomes the shuffled stream's tail → compare arms via
+  E6/parse (common yardsticks), not val NLL (val-slice shift: this
+  slice scores 0.963 vs wave-1's 1.262 for the same checkpoint).
+- t9 = same 5M/2000-step budget, `--shuffle-files 7`: isolates breadth
+  vs depth at fixed bytes (AN13). Queued as chain I after E+F.
