@@ -131,3 +131,16 @@ its dedicated minicpm5 tool-call parser.
   Levers killed so far: prompt fit (AN10), boundary marker (AN12),
   raw val NLL via data-scale steps (AN7). Live: capacity t4, steps t7,
   anchor t6, seg t5, corpus diversity wave-3/t9, seeds (untested).
+
+## AN13 (2026-12-22): federation's lever = data BREADTH, not step count
+- t7 (single slice, 4.95M chars): train loss keeps dropping
+  (1.335 @1800) while val oscillates 1.75-2.07 — classic single-slice
+  overfitting. t4 (same slice, wider): val 1.878 @600, converging
+  faster than t7 on the SAME data.
+- prod (val 1.262) was trained as 20 shards x disjoint files x 2 rounds
+  => ~80-160M DISTINCT bytes. t7 sees 4.95M bytes on repeat. The
+  federation win is breadth of data at fixed model, which also explains
+  why more steps alone (t7) cannot reach prod val.
+- Corollary for t9: chars=5M but drawn round-robin from the 1.4GB pool
+  (thousands of repos vs t1's 4) — same byte budget, ~500x repo
+  diversity = the clean data-diversity isolation.
