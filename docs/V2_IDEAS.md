@@ -419,3 +419,27 @@ seg-detach prototype), size lever (t4 d512), wave-3 data lever
 | Y4 | Decode-time repetition penalty for byte loops | CTRL repetition penalty 1909.05858 + successors | STRUCK (existing → excluded by protocol) |
 
 Standing: batches 1–13 = 33 candidates, 0 survivors.
+
+## Batch 14 (2026-12-22) — cross-domain genesis (docs/CROSS_DOMAIN_GENESIS.md)
+
+20 unrelated domains mined (fluid dynamics, ceramics, music/audio,
+cartography/TDA, cardiology, structures/fatigue, chemistry, brewing,
+horology, optics, typography, ecology, geology, sailing, ornithology,
+hall acoustics, cooking, bookbinding, locksmithing, epidemiology);
+44 candidates collected in the genesis archive; Tier-1/Tier-2 searched:
+
+| ID | Candidate | Prior art found | Verdict |
+|---|---|---|---|
+| C1 | Multigrid cascade: parallel byte streams @1,1/4,1/16 + conservative restrict/prolongate, loss at all scales | MegaByte 2023, MBLM 2502.14553, DeepMem 2611.05255 (TWO parallel streams, dyadic hierarchy, cross-scale gating — near-verbatim), ByteFlow ICLR'26, FlexiTokens/HNet/BLT, Garg multi-scale transformers 2005.00581; V-cycle-in-network: UGrid 2408.04846, learnable multigrid GNN 2608.29082, neural multigrid 2402.05563, CTAL 2612.31040 | STRUCK (occupied from both directions) |
+| C16 | Persistence pruning (topological simplification rule) | neural persistence Rieck 1812.09764, T-IMP 2206.06563, temporal-persistence pruning (BSP, Hu frequency, Wegner, one-cycle stability 2501.13439), B-PAS | STRUCK |
+| C36 | Optical-size conditioning (length-conditioned weights, text/display modes) | LAIN 2601.19142 (length-conditioned prompts + length-modulated attention), Length-Adaptive Transformer ACL'21, ASEntmax 2506.16640 | STRUCK |
+| C19 | Refractory event-triggered computation | Eventful Transformers (token gating, top-r events), Event-Driven LMs 2608.30439, Event Transformer 2204.03355, mixture-of-depths family | STRUCK |
+| C15 | Cauchy-Riemann conformal layer constraints | CR Regularization 2612.17177 (differentiable CR residual — direct occupant), isometric regularization ICLR'25 | STRUCK |
+| C22 | Miner-dose cumulative fatigue accounting per unit | no exact occupant, but temporal-importance family adjacent; benefit = B5 only (marginal) | PARKED T3 |
+| C23 | Resonance diagnosis: loss oscillation locked to data-epoch cadence (Tacoma transfer) | experiment, not an architecture — no prior-art barrier | **PROCEED (7-step experiment)** |
+
+Batch 14: 7 candidates, 0 architectural survivors. Batches 10–14: 36
+candidates, 0 survivors. Standing conclusion strengthened: cross-domain
+mining re-discovers the same occupied regions from new directions —
+claim space remains niche+systems+findings; measurement-driven work and
+C23-style anomaly experiments are the live research path.
