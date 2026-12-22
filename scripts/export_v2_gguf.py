@@ -74,8 +74,10 @@ def iter_tensors(sd, layers):
             if p + sk not in sd:
                 continue
             t = sd[p + sk]
-            if sk.endswith(".weight") and t.dim() == 2:
+            if t.dim() == 2:
                 # nn.Linear [out, in] -> Conv1D [in, out]
+                # (every 2-D keymap entry is a Linear weight; norms are
+                # 1-D and pass through)
                 t = t.t().contiguous()
             yield b + dk, t
     yield "output_norm.weight", sd["ln_f.weight"]

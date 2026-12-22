@@ -327,3 +327,24 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
 - Consequence: wave-3/wave-4 E6 numbers are trustworthy; no re-run
   needed. w5 (fetch_code_corpus_w5.sh) must pass the same local grep
   before its wave is dispatched.
+
+## Matrix row: t6-anchor (2026-12-22 10:19) — first re-armed signal
+| metric | t1w2 baseline | t6-anchor | delta |
+|---|---|---|---|
+| pass | 0/40 | 0/40 | — |
+| parse | 8% | 10% (4/40) | +2pp |
+| stmt | 0/40 | 0/40 | — (AN14 wall holds) |
+| def | 7 | 11 | +4 |
+| loop | 17/40 (43%) | **39/40 (97.5%)** | **+54pp** |
+| final val | 1.787 | 2.226 | worse (see note) |
+
+- **Anchor-def makes outputs structurally HumanEval-shaped** (loops
+  nearly always, more defs) — the largest single-arm structural move
+  in the matrix. Semantics unchanged (stmt 0): consistent with the
+  data-scale binding (Codex curve, batch-16).
+- val 2.226 vs 1.787: anchor presentation changes the train pack but
+  val eval runs on the raw stream — treat cross-arm val as
+  presentation-sensitive; E6 is the comparable metric (as ever).
+- Decision rules: no pass>0 (no ×3-seeds trigger); combine-winner rule
+  now tests whether t8 (seg+anchor) keeps the loop gain AND moves
+  stmt. Chain P proceeded to t8 COMBO-1 automatically.
