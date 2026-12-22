@@ -109,6 +109,9 @@ def main():
     ap.add_argument("--line-head", action="store_true",
                     help="truncate the head-kept prompt at the last "
                          "newline (never end context mid-line)")
+    ap.add_argument("--doc-close", action="store_true",
+                    help="if the kept context ends inside a docstring, "
+                         "append the closing quotes + indent (AN17)")
     args = ap.parse_args()
 
     problems = read_problems()
@@ -196,6 +199,17 @@ def main():
                             if 10 in nl[:len(nl) - 1]:
                                 cut = len(nl) - 1 - nl[::-1].index(10)
                                 ids = nl[:cut + 1]
+                        if args.doc_close:
+                            # AN17: the ctx cut usually lands mid-docstring
+                            # (median prompt 396 B > 256). Complete the
+                            # structure — close the quotes and indent — so
+                            # the model starts AT the body instead of
+                            # finishing prose first.
+                            blob = bytes(ids)
+                            opens = (blob.count(b'"""') + blob.count(b"'''"))
+                            if opens % 2 == 1:
+                                add = encode('"""\n    ').tolist()
+                                ids = ids[:max(0, model.ctx - len(add))] + add
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
