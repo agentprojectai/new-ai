@@ -61,6 +61,14 @@ on:
         description: 'wave-3 corpus (merge 20 big repos, 266MB extra)'
         default: 'false'
         required: true
+      wave4:
+        description: 'wave-4 corpus (merge 20 more big repos, ~250MB extra)'
+        default: 'false'
+        required: true
+      seed:
+        description: 'RNG seed (init weights + data order) — for seed-variance arms'
+        default: '0'
+        required: true
 
 permissions:
   contents: read
@@ -86,7 +94,8 @@ jobs:
       - name: Create shared init checkpoint
         run: |
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} --save-init --out work/init.pt
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
+            --seed ${{ inputs.seed }} --save-init --out work/init.pt
       - uses: actions/upload-artifact@v4
         with:
           name: v2-init
@@ -116,6 +125,12 @@ jobs:
           key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: work/deps/codecorpus
+          key: corpus-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh') }}
+          restore-keys: corpus-
       - name: Fetch code corpus
         run: |
           bash scripts/fetch_code_corpus.sh
@@ -125,6 +140,9 @@ jobs:
       - name: Fetch wave-3 corpus
         if: inputs.wave3 == 'true'
         run: MERGE=1 bash scripts/fetch_code_corpus_w3.sh
+      - name: Fetch wave-4 corpus
+        if: inputs.wave4 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
       - name: Download shared init
         uses: actions/download-artifact@v4
         with:
@@ -138,6 +156,7 @@ jobs:
             --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
+            --seed ${{ inputs.seed }} \
             --init work/init.pt \
             --out work/proposer_r1_s${{ matrix.shard }}.pt
       - uses: actions/upload-artifact@v4
@@ -155,6 +174,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Cache torch
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
       - name: Download shard checkpoints
@@ -199,6 +223,12 @@ jobs:
           key: ${{ runner.os }}-torch-pip-v2
       - name: Install torch
         run: pip install torch
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: work/deps/codecorpus
+          key: corpus-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh') }}
+          restore-keys: corpus-
       - name: Fetch code corpus
         run: bash scripts/fetch_code_corpus.sh
       - name: Fetch wave-2 corpus
@@ -207,6 +237,9 @@ jobs:
       - name: Fetch wave-3 corpus
         if: inputs.wave3 == 'true'
         run: MERGE=1 bash scripts/fetch_code_corpus_w3.sh
+      - name: Fetch wave-4 corpus
+        if: inputs.wave4 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
       - name: Download round-1 model
         uses: actions/download-artifact@v4
         with:
@@ -220,6 +253,7 @@ jobs:
             --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
+            --seed ${{ inputs.seed }} \
             --init work/proposer_r1_avg.pt \
             --out work/proposer_r2_s${{ matrix.shard }}.pt
       - uses: actions/upload-artifact@v4
@@ -279,6 +313,9 @@ jobs:
       - name: Fetch wave-3 corpus
         if: inputs.wave3 == 'true'
         run: MERGE=1 bash scripts/fetch_code_corpus_w3.sh
+      - name: Fetch wave-4 corpus
+        if: inputs.wave4 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
       - name: Download final model
         uses: actions/download-artifact@v4
         with:

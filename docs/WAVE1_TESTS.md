@@ -47,3 +47,192 @@ corpus. Full-protocol gates: E6 (164 tasks) + E7 (3 tasks). Fixed
 MiniCPM5-2B baselines: E6 127/164 = 77.4 %, E7 1/3 @1200 tok
 (primary), 2/3 @700 tok. Post-victory bar: MiniCPM5-15B-A2.5B with
 its dedicated minicpm5 tool-call parser.
+
+## AN7 (2026-12-22): E6 does not track val NLL at this scale
+- Full 20-VM rerun on the PRODUCTION checkpoint (val **1.262** vs t1's
+  2.406): **E6 full = 0/164**, completion pathology unchanged — docstring
+  example looping ("prime_length = True" x N), prose loops, occasional
+  self-recursive `def __init__`; mean completion hits the 512-B budget.
+- Local E6-40 protocol runs: prod **0/40 (184 s)**; t1_c256 mid-run 0/15.
+- CONCLUSION: halving val NLL (more data) moved E6 by 0. Val NLL on a
+  random next-byte slice is NOT the binding constraint for HumanEval at
+  10.8M params. Binding-constraint candidates now isolated by the matrix:
+  prompt fit (19% @256 vs 72% @512 vs 96% @1024 — E6-40 t1_c256 vs
+  t1_c512 running), capacity (t4 d512 relaunched after heads fix),
+  optimization (t7 2x steps), anchor windows (t6 queued), seg credit
+  (t5 queued), data volume (wave-3 GH run queued).
+- Qualitative read of shard completions: model treats the truncated
+  docstring as the thing to CONTINUE (it learned corpus statistics
+  faithfully); no signal in the head-kept prompt marks "body starts here".
+  Byte-format harness (E7) marks it with `# solution:` — E6 has no such
+  marker by protocol (prompt must be preserved for test extraction).
+
+## AN8 (2026-12-22): benchmark-contamination asymmetry (measurement note)
+- MiniCPM5-2B's 77.4% on HumanEval is a pretraining-era benchmark; its
+  training set almost certainly contains HumanEval (or its solutions).
+  Our pipeline excludes HumanEval from the corpus BY DESIGN (anti-
+  contamination constraint) and the model has never seen a HumanEval
+  prompt. The 127/164 vs 0/164 gap therefore mixes capability with a
+  contamination differential we refuse to exploit.
+- Action: if a fair comparison point is needed, evaluate BOTH sides on a
+  post-cutoff benchmark (e.g. LiveCodeBench) in the same harness; keep
+  HumanEval as the stated bar (user directive) but record the asymmetry.
+
+## AN9 (2026-12-22): corpus-growth lever NEVER engaged — merge was a no-op
+- `fetch_e7_corpus.sh` / `fetch_code_corpus_w3.sh` both `cd`'d into
+  `$OUT` and then ran `cp -r "$OUT"/* ../codecorpus/ || true` — the
+  relative glob matched nothing from inside `$OUT`, and `|| true`
+  swallowed the error while the success `echo` printed regardless.
+- Verified: `work/deps/codecorpus/` contains ONLY wave-1 repos
+  (cpython/django/flask/requests). pypdf/reportlab/numpy/... exist only
+  in the un-merged `codecorpus_extra{,3}` dirs (52 MB + 1.4 GB).
+- **Reinterpretation**: prod val 1.262 vs t1 2.406 was a pure
+  TRAINING-SCALE lever (more federated steps over the same 65 MB), not
+  data diversity. Every wave-2/wave-3 training to date saw wave-1 only.
+  E7's missing API knowledge is explained: the model never saw pypdf/
+  reportlab source despite the wave-2 story.
+- Fixed (absolute paths + `<repo>-<branch>` idempotency check); pushed
+  before wave-3 run start so its checkout gets the fix. Local merge is
+  chained to AFTER the an1 arms finish (val comparability), then t1/prod
+  re-baselined on the new val slice in the same chain.
+
+## AN10 (2026-12-22): prompt-fit does NOT move E6 (task-level H1 falsified)
+- Equal-budget pair, same seed/data/steps, only ctx differs:
+  t1_c256 (fit 19%) = **0/40**, t1_c512 (fit 72%) = **0/40**.
+- The val-level H1 (ctx inversion) and its task-level corollary are
+  both now measured: giving the model 3.8x more of the prompt changed
+  zero outcomes. The docstring-loop pathology is not a truncation
+  artifact — it persists with the full docstring visible (fit@512 72%).
+- Remaining live matrix arms: capacity (t4 d512, OOM-killed once,
+  auto-relaunch armed), optimization (t7 2x steps, val 2.48->2.34 by
+  step 650), anchor windows (t6 queued), seg credit (t5 queued),
+  data diversity (wave-3 GH + t9 sandbox, both behind the corpus fix),
+  boundary marker (E6 --marker on prod, running).
+
+## AN11 (2026-12-22): capacity headroom inside the 400 MB budget
+- Deployment budget is <=400 MB in PocketPal (q4/q8). Current model:
+  10.8M params = 43 MB fp32 / ~21 MB int8. The budget therefore allows
+  roughly **100M params at int8 (~100 MB) or ~500M at q4** — a 10-50x
+  capacity climb is LEGAL under the constraint.
+- Implication for E6: if the t4 (21M) / wave-3 (21x data) arms stay at
+  0/164, the next most-beneficial lever is scale, not mechanism — and
+  the 20-VM fleet exists precisely to train it. Sketch: 50M d=768 L=12
+  (~2h/2000 steps per shard at fleet parallelism), int8 export ~50 MB.
+- Decision gate: launch the50M arm only if (a) t4 > 0/40 or (b)
+  wave-3 data arm > t1 baseline — otherwise capacity/data are dead and
+  the bottleneck is structural (see marker/anchor results).
+
+## AN12 (2026-12-22): boundary-marker presentation lever struck
+- E6-40 on prod with the prompt forced to end on a `# solution:`
+  comment boundary: **0/40** (vs 0/40 without). def-emission 1/40,
+  repetition 3/40 — no qualitative shift either.
+- E6 scorecard after presentation/ctx levers: prod 0/164 (full),
+  prod 0/40, prod+marker 0/40, t1_c256 0/40, t1_c512 0/40.
+  Levers killed so far: prompt fit (AN10), boundary marker (AN12),
+  raw val NLL via data-scale steps (AN7). Live: capacity t4, steps t7,
+  anchor t6, seg t5, corpus diversity wave-3/t9, seeds (untested).
+
+## AN13 (2026-12-22): federation's lever = data BREADTH, not step count
+- t7 (single slice, 4.95M chars): train loss keeps dropping
+  (1.335 @1800) while val oscillates 1.75-2.07 — classic single-slice
+  overfitting. t4 (same slice, wider): val 1.878 @600, converging
+  faster than t7 on the SAME data.
+- prod (val 1.262) was trained as 20 shards x disjoint files x 2 rounds
+  => ~80-160M DISTINCT bytes. t7 sees 4.95M bytes on repeat. The
+  federation win is breadth of data at fixed model, which also explains
+  why more steps alone (t7) cannot reach prod val.
+- Corollary for t9: chars=5M but drawn round-robin from the 1.4GB pool
+  (thousands of repos vs t1's 4) — same byte budget, ~500x repo
+  diversity = the clean data-diversity isolation.
+
+## AN14 (2026-12-22): the E6 wall has an arithmetic face
+- **prod top-1 byte accuracy on the val slice = 74.84%** (top-3 86.75%,
+  nll 0.925 on the w1+w2 slice; prod re-val on that slice = 0.963).
+- Under a naive independence model, P(argmax-perfect run) =
+  5e-7 (50 B), 2.6e-13 (100 B), 6.8e-26 (200 B). A HumanEval body is
+  100-300 bytes — byte-exact generation is arithmetically out of reach
+  at 75% top-1, and only semantically-coherent draws can pass anyway.
+- Measured consequence on the real E6 outputs: of 164 completions, only
+  **9 (5.5%) parse as Python**; 14 emit a def-name; 8 are repetition
+  loops. The capability chain breaks at program-level coherence, not at
+  the tests.
+- Targets for the matrix arms: raise (a) top-1 byte acc, (b) %parseable
+  completions (internal diagnostic, not an external claim), (c) loop
+  rate. Corpus content check: 3,519 defs / 4.95 MB, 90% have docstrings
+  — training data HAS the docstring→body pattern; the gap is learning
+  to land inside it.
+
+## AN15 (2026-12-22): line-aligned prompt head moves the capability chain
+- E6-40 presentation matrix on prod (all 0/40 pass@1, so we look at the
+  internal chain): baseline head-keep `[:256]` = **5.5% parseable**
+  (9/164, def-name 8.5%, close-docstring-in-40B 3.0%).
+- `--line-head` (cut head at last newline, never end mid-line):
+  **parse 17.5% (7/40), def-name 35% (14/40), closes the prompt's
+  docstring within 40 bytes 37.5% (15/40 vs 5/164 baseline)** — the
+  model finishes the docstring and reaches the body instead of
+  continuing a partial line. Loop rate 10% (baseline 4.9%).
+- Conclusion: presentation was NOT exhausted (AN12 only cleared the
+  marker and ctx levers); line alignment is a real lever. What remains
+  is the semantic layer (AN14: top-1 74.8% byte skill) — presentation
+  gets the model to the body, skill must get the body right.
+- Arm: `--marker --line-head` combo running (marker alone was dead).
+
+## AN16 (2026-12-22): the single-shard data pipeline was prefix-biased
+- `load_code` sorted all paths and packed the FIRST n bytes: the first
+  5 MB = **2 of 7 top-level entries** (Python-master + cpython-main),
+  1,666/7,621 files (21.9%). Every sandbox matrix arm (t1w2/t6/t7/
+  t5/t8/t4) therefore trains mostly on two repos' worth of depth —
+  while GH's 20-way round-robin shards span the whole corpus (part of
+  why prod's E6 >> any single-shard arm's).
+- Fix: `--shuffle-files SEED` (seeded permutation before packing,
+  pack key includes the seed). Shuffled 5M spans all 7 top-level
+  entries. val becomes the shuffled stream's tail → compare arms via
+  E6/parse (common yardsticks), not val NLL (val-slice shift: this
+  slice scores 0.963 vs wave-1's 1.262 for the same checkpoint).
+- t9 = same 5M/2000-step budget, `--shuffle-files 7`: isolates breadth
+  vs depth at fixed bytes (AN13). Queued as chain I after E+F.
+
+## AN17/AN18 (2026-12-22): presentation matrix, statement-level truth
+Presentation variants on prod, E6-40 each (all pass@1 = 0):
+| variant | parse | **stmt-in-target** | def | loop |
+|---|---|---|---|---|
+| baseline head-keep (164) | 5% | **1%** | 14 | 8 |
+| `--line-head` | 18% | **2%** | 14 | 4 |
+| `--marker --line-head` | 90% | **5%** | 1 | 3 |
+| `--doc-close` | (running) | | | |
+- The marker's 90% parse is a **metric artifact**: after `# solution:`
+  the model writes comment/prose lines (`# Separate the string the
+  string...`), and comments parse. Statement-level (real code inside
+  the target function) is the honest number: **1% -> 5%** (5x, still
+  ~0 passes). Marker alone (mid-line head) was already dead (AN12).
+- `--doc-close` (close the cut docstring + indent so generation starts
+  at the body) running; prod anchored-val NLL = 0.961 vs random 0.963
+  — def positions are NOT a weak spot on val; the failure is body
+  SEMANTICS (AN14), not def continuation.
+- Verdict so far: presentation yields up to 5x on statement-level but
+  the semantic layer needs the skill matrix (A-I chains + wave-3).
+- `--doc-close` FINAL: parse 10%, **stmt 0/40** — STRUCK (worse than
+  line-head; the artificial close + dropped docstring middle confuses
+  more than it helps). Best presentation remains `--marker --line-head`
+  at stmt 5%; presentation line now exhausted to date (marker, ctx,
+  line-head, doc-close).
+
+## AN19/AN20 (2026-12-22): byte-class skill map + class-balanced loss
+- **prod top-1 by lexical class** (val, 100 windows): whitespace 94.5%,
+  keyword 79.5%, other/identifier 68.4%, comment 57.8%, string 54.7%
+  (all 74.8%). The "comment-predictor" hypothesis is REJECTED —
+  prose is the model's WORST class; the bulk of bytes (identifiers,
+  54% of the sample) sit at 68% and drag the aggregate.
+- Loss share follows the same map: unpredictable prose dominates the
+  gradient while structural bytes decide program validity.
+  **AN20: `--cw` class-balanced loss** (CW_WEIGHTS = other 1.2,
+  ws 1.0, comment 0.3, string 0.3, keyword 1.5), per-batch
+  `classify_bytes` scanner; mechanism verified (weighted/unweighted
+  loss ratio exactly 2.000 at w=2).
+- Controlled pair (chain J, B4/800 steps/seed0, sequential to spare
+  the box): t10c control vs t10w `--cw` — verdict by byte-class top-1
+  (structure classes must rise) + E6 stmt% when available.
+- C23 resonance probe on 31 pts (t1w2): dominant "period" 775 steps ≈
+  half-record drift artifact (n=31); t6 (23 pts) has no dominant
+  period. Needs t7's 4000-step trajectory (80 pts) to discriminate
+  epoch-locked oscillation from trend.

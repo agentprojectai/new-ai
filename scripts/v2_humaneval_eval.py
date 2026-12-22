@@ -103,6 +103,15 @@ def main():
                     help="start index into the sorted task list — "
                          "eval sharding across VMs (164/20 = ~8 tasks each)")
     ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--marker", action="store_true",
+                    help="end the prompt with a `# solution:` comment "
+                         "(byte-format-style boundary marker)")
+    ap.add_argument("--line-head", action="store_true",
+                    help="truncate the head-kept prompt at the last "
+                         "newline (never end context mid-line)")
+    ap.add_argument("--doc-close", action="store_true",
+                    help="if the kept context ends inside a docstring, "
+                         "append the closing quotes + indent (AN17)")
     args = ap.parse_args()
 
     problems = read_problems()
@@ -168,12 +177,44 @@ def main():
                 # prompt itself (docstring end -> function body). Keep the
                 # prompt HEAD so the signature stays visible (the old
                 # tail-keep hid it in 133/164 tasks).
+                # --marker: append a `# solution:` comment so the context
+                # ENDS on a code-comment boundary instead of mid-docstring
+                # (the observed failure loop). A comment between the
+                # docstring and the body is a no-op for Python's parser,
+                # so extraction/tests are unchanged; this is prompt
+                # formatting, not a solver.
                 with torch.no_grad():
-                    ids = encode(raw_prompt).tolist()[:model.ctx]
+                    if args.marker:
+                        mb = encode("\n# solution:\n")
+                        base = encode(raw_prompt).tolist()
+                        ids = base[:max(0, model.ctx - len(mb))] + mb.tolist()
+                    else:
+                        ids = encode(raw_prompt).tolist()[:model.ctx]
+                        if args.line_head:
+                            # cut the head at the last newline so the
+                            # context never ends on a partial line (the
+                            # docstring-fragment tail is what the model
+                            # currently keeps looping on)
+                            nl = ids[:model.ctx]
+                            if 10 in nl[:len(nl) - 1]:
+                                cut = len(nl) - 1 - nl[::-1].index(10)
+                                ids = nl[:cut + 1]
+                        if args.doc_close:
+                            # AN17: the ctx cut usually lands mid-docstring
+                            # (median prompt 396 B > 256). Complete the
+                            # structure — close the quotes and indent — so
+                            # the model starts AT the body instead of
+                            # finishing prose first.
+                            blob = bytes(ids)
+                            opens = (blob.count(b'"""') + blob.count(b"'''"))
+                            if opens % 2 == 1:
+                                add = encode('"""\n    ').tolist()
+                                ids = ids[:max(0, model.ctx - len(add))] + add
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
-                code = raw_prompt + completion_text
+                code = (raw_prompt + ("\n# solution:\n" if args.marker else "")
+                        + completion_text)
             passed, raw = check(tid, problems[tid], code)
             n_pass += passed
             f.write(json.dumps({
