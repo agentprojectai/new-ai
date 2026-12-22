@@ -402,3 +402,19 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
 - Purpose: corpus-volume A/B at GH scale (+513 MB effect) under equal
   steps — the data-volume lever of batch-16 tested directly.
   Both queue behind wave-4 (ETA ~13:40); completion ~21:00.
+
+## AN30 (2026-12-22): missing stop signal — structural defect, not a mechanism idea
+- **Facts**: `generate()` loops `while len(out) < max_new` with NO stop
+  condition; `load_code` concatenates files RAW (no boundary byte — the
+  earlier "next-file sentinel" note was wrong); E6 harness has no stop
+  strings. Measured: 40/40 t6 completions = EXACTLY 512 B (cap-hit).
+- **Why it matters**: (a) phone use ("real coding from a normal prompt")
+  needs bounded outputs; (b) parse/stmt metrics on truncated bodies
+  may undercount capability (AN29 = t6 re-run at --max-tokens 2048).
+- **Fix design (standard-practice adoption, NOT a new idea — token LMs
+  all have EOS; our raw-bytes design dropped it): 3-line change —
+  emit byte 12 (FF) between files in `load_code`; add 12 to
+  `CODE_BYTES` (domain_mask auto-includes it); `generate` breaks on
+  `nxt == 12` (completion_text already strips b==12). Requires retrain
+  — next matrix round. Eval-side: optional generic stop string (HF
+  stop_strings style) is decode plumbing like domain_mask/repenalty.
