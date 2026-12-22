@@ -163,7 +163,7 @@ class ProposerLM(nn.Module):
         self.ln_f = nn.LayerNorm(d)
         self.head = nn.Linear(d, vocab, bias=False)
 
-    def forward(self, idx, targets=None):
+    def forward(self, idx, targets=None, loss_w=None):
         B, T = idx.shape
         pos = torch.arange(T, device=idx.device)
         x = self.tok(idx) + self.pos(pos)[None]
@@ -203,8 +203,17 @@ class ProposerLM(nn.Module):
         logits = self.head(self.ln_f(x))
         loss = None
         if targets is not None:
-            loss = F.cross_entropy(
-                logits.view(-1, logits.size(-1)), targets.reshape(-1))
+            if loss_w is None:
+                loss = F.cross_entropy(
+                    logits.view(-1, logits.size(-1)), targets.reshape(-1))
+            else:
+                # AN20: class-balanced loss — downweight unpredictable
+                # prose (strings/comments ~55% top-1), upweight the
+                # structural bytes that decide program validity.
+                per = F.cross_entropy(
+                    logits.view(-1, logits.size(-1)), targets.reshape(-1),
+                    reduction="none")
+                loss = (per * loss_w.reshape(-1)).mean()
         return logits, loss
 
     @torch.no_grad()
@@ -549,6 +558,113 @@ def def_offsets(data):
         dtype=torch.long)
 
 
+# lexical classes for AN20 class-balanced loss:
+# 0=other/identifier 1=whitespace 2=comment 3=string 4=keyword
+CW_WEIGHTS = [1.2, 1.0, 0.3, 0.3, 1.5]
+
+
+def classify_bytes(buf: bytes) -> bytearray:
+    """Label every byte of buf with a lexical class id (byte-class
+    scanner used by the AN19 diagnostic and the AN20 --cw loss)."""
+    n = len(buf)
+    cls = bytearray(n)
+    i = 0
+    in_sq = in_dq = False
+    in_trip_d = in_trip_s = False
+    line_start = True
+    while i < n:
+        c = buf[i:i+1]
+        if c == b"\n":
+            cls[i] = 1
+            line_start = True
+            in_sq = in_dq = False
+            i += 1
+            continue
+        if line_start and c in (b" ", b"\t"):
+            cls[i] = 1
+            i += 1
+            continue
+        if line_start and c == b"#" and not (in_trip_d or in_trip_s):
+            while i < n and buf[i:i+1] != b"\n":
+                cls[i] = 2
+                i += 1
+            continue
+        line_start = False
+        if in_trip_d:
+            if buf[i:i+3] == b'"""':
+                cls[i:i+3] = bytes([3]) * 3
+                i += 3
+                in_trip_d = False
+                continue
+            cls[i] = 3
+            i += 1
+            continue
+        if in_trip_s:
+            if buf[i:i+3] == b"'''":
+                cls[i:i+3] = bytes([3]) * 3
+                i += 3
+                in_trip_s = False
+                continue
+            cls[i] = 3
+            i += 1
+            continue
+        if buf[i:i+3] == b'"""':
+            cls[i:i+3] = bytes([3]) * 3
+            i += 3
+            in_trip_d = True
+            continue
+        if buf[i:i+3] == b"'''":
+            cls[i:i+3] = bytes([3]) * 3
+            i += 3
+            in_trip_s = True
+            continue
+        if c == b'"' and not in_sq:
+            cls[i] = 3
+            i += 1
+            while i < n and buf[i:i+1] not in (b'"', b"\n"):
+                cls[i] = 3
+                i += 1
+            if i < n and buf[i:i+1] == b'"':
+                cls[i] = 3
+                i += 1
+            continue
+        if c == b"'" and not in_dq:
+            cls[i] = 3
+            i += 1
+            while i < n and buf[i:i+1] not in (b"'", b"\n"):
+                cls[i] = 3
+                i += 1
+            if i < n and buf[i:i+1] == b"'":
+                cls[i] = 3
+                i += 1
+            continue
+        if c in (b" ", b"\t"):
+            cls[i] = 1
+            i += 1
+            continue
+        matched = False
+        for k in (b"def", b"class", b"return", b"if", b"else", b"elif",
+                  b"for", b"while", b"import", b"from", b"with", b"try",
+                  b"except", b"raise", b"yield", b"lambda", b"not",
+                  b"and", b"or", b"in", b"is", b"None", b"True",
+                  b"False", b"pass", b"break", b"continue", b"del",
+                  b"assert", b"global", b"async", b"await"):
+            if buf[i:i+len(k)] == k:
+                nxt = buf[i+len(k):i+len(k)+1]
+                if nxt and (nxt.isalpha() or nxt == b"_"):
+                    continue
+                for j in range(i, i+len(k)):
+                    cls[j] = 4
+                i += len(k)
+                matched = True
+                break
+        if matched:
+            continue
+        cls[i] = 0
+        i += 1
+    return cls
+
+
 def get_batch_anchored(data, B, T, offs, tail=1):
     """Windows that START at a def/class line (train split only)."""
     valid = offs[offs <= len(data) - T - 1 - tail]
@@ -613,6 +729,9 @@ def main():
     ap.add_argument("--shuffle-files", type=int, default=None, metavar="SEED",
                     help="seeded shuffle of the file order before packing "
                          "(AN16: removes the sorted-prefix repo bias)")
+    ap.add_argument("--cw", action="store_true",
+                    help="AN20: class-balanced loss (downweight string/"
+                         "comment prose, upweight keywords/identifiers)")
     args = ap.parse_args()
 
     if os.path.dirname(args.out):
@@ -672,7 +791,13 @@ def main():
     last = {}
     for step in range(1, args.steps + 1):
         x, y = batch_fn(train, args.B, args.ctx)
-        _, loss = model(x, y)
+        if args.cw and args.arch == "plain":
+            cw_cls = classify_bytes(bytes(y.reshape(-1).tolist()))
+            loss_w = torch.tensor([CW_WEIGHTS[c] for c in cw_cls],
+                                  dtype=torch.float32).reshape(y.shape)
+            _, loss = model(x, y, loss_w=loss_w)
+        else:
+            _, loss = model(x, y)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
