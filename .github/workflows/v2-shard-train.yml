@@ -69,6 +69,10 @@ on:
         description: 'RNG seed (init weights + data order) — for seed-variance arms'
         default: '0'
         required: true
+      extra_args:
+        description: 'extra flags for train commands (winning mechanism: --anchor-def --seg-anchor --seg-grad 128 --shuffle-files N ...)'
+        default: ''
+        required: false
 
 permissions:
   contents: read
@@ -158,7 +162,8 @@ jobs:
             --chars ${{ inputs.chars_per_shard }} \
             --seed ${{ inputs.seed }} \
             --init work/init.pt \
-            --out work/proposer_r1_s${{ matrix.shard }}.pt
+            --out work/proposer_r1_s${{ matrix.shard }}.pt \
+            ${{ inputs.extra_args }}
       - uses: actions/upload-artifact@v4
         with:
           name: proposer-r1-s${{ matrix.shard }}
@@ -255,7 +260,8 @@ jobs:
             --chars ${{ inputs.chars_per_shard }} \
             --seed ${{ inputs.seed }} \
             --init work/proposer_r1_avg.pt \
-            --out work/proposer_r2_s${{ matrix.shard }}.pt
+            --out work/proposer_r2_s${{ matrix.shard }}.pt \
+            ${{ inputs.extra_args }}
       - uses: actions/upload-artifact@v4
         with:
           name: proposer-r2-s${{ matrix.shard }}
