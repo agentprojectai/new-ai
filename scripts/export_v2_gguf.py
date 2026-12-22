@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """Export a ProposerLM checkpoint to GGUF (llama.cpp `gpt2` arch).
 
-    python scripts/export_v2_gguf.py --ckpt work/t6_anchor256.pt:plain:256 \
-        --arch plain --ctx 256 --out work/v2.gguf
+    python scripts/export_v2_gguf.py --ckpt work/t7_c512_4k.pt:plain:512 \
+        --out work/t7.gguf
 
 Why `gpt2`: llama.cpp's GPT-2 architecture is a learned-position
 pre-LN transformer with absolute embeddings — parameter-for-parameter
 the same topology as ProposerLM (tok/pos embeddings, pre-LN MHA + GELU
-MLP, tied output head). PocketPal loads any llama.cpp GGUF via
-llama.rn, so this is the deliverable path to the phone (AN-EXPORT).
+MLP). PocketPal loads any llama.cpp GGUF via llama.rn, so this is the
+deliverable path to the phone (AN-EXPORT).
 
-Layout notes (verified against AOSSIE-Org/OpenVerifiableLLM PR #237,
-which got greedy parity with this architecture):
-  * PyTorch nn.Linear stores [out, in]; HF GPT-2 Conv1D stores [in, out].
-    llama.cpp's gpt2 tensors follow the HF layout -> transpose the
-    square/rectangular Linear weights (biases are 1-D: unchanged).
+Layout notes (verified against llama.cpp's official converter
+`conversion/gpt2.py` and `src/models/gpt2.cpp` create_tensor dims):
+  * PyTorch nn.Linear stores [out, in]. HF GPT-2 Conv1D stores
+    [in, out]; the official converter TRANSPOSES those to [out, in]
+    before writing — i.e. llama.cpp's gpt2 expects plain PyTorch
+    layout (gguf-py writes numpy dims reversed, giving ne = {in, out}).
+    ProposerLM already uses nn.Linear -> write 2-D weights AS-IS
+    (biases are 1-D: unchanged). (A previous revision transposed the
+    other way and wrote the tied tok as output — those files failed
+    llama.cpp's shape check at blk.0.attn_qkv; never runtime-tested.)
+  * The head is UNTIED in ProposerLM (head != tok): output.weight
+    must come from head.weight, else logits are silently wrong.
   * Tokenizer = byte-level with an EMPTY merge table: the 128 byte
     tokens are written with GPT-2's bytes_to_unicode() mapping so the
     gpt2 pre-tokenizer's byte encoding lines up (space -> 'Ġ',
@@ -50,7 +57,10 @@ def bytes_to_unicode():
 def iter_tensors(sd, layers):
     """ProposerLM state dict -> llama.cpp gpt2 tensor stream.
 
-    Yields (name, tensor) with weights in HF-Conv1D layout.
+    Yields (name, tensor) with weights in plain PyTorch [out, in]
+    layout — exactly what llama.cpp's gpt2 expects (its official
+    converter transposes HF Conv1D [in, out] -> [out, in]; our
+    nn.Linear is already [out, in], so NO transpose).
     """
     yield "token_embd.weight", sd["tok.weight"]
     yield "position_embd.weight", sd["pos.weight"]
@@ -73,16 +83,15 @@ def iter_tensors(sd, layers):
         for sk, dk in keymap:
             if p + sk not in sd:
                 continue
-            t = sd[p + sk]
-            if t.dim() == 2:
-                # nn.Linear [out, in] -> Conv1D [in, out]
-                # (every 2-D keymap entry is a Linear weight; norms are
-                # 1-D and pass through)
-                t = t.t().contiguous()
-            yield b + dk, t
+            # every keymap entry is a Linear weight or 1-D norm/bias;
+            # PyTorch layout is the target — write as-is (no transpose)
+            yield b + dk, sd[p + sk]
     yield "output_norm.weight", sd["ln_f.weight"]
     yield "output_norm.bias", sd["ln_f.bias"]
-    yield "output.weight", sd["tok.weight"]  # tied
+    # UNTIED head: ProposerLM has a separate head (head != tok).
+    # llama.cpp gpt2 loads output.weight when present (else ties to
+    # token_embd) — writing tok here would silently use wrong logits.
+    yield "output.weight", sd["head.weight"]
 
 
 def main():
