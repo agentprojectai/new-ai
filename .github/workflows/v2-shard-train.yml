@@ -61,6 +61,10 @@ on:
         description: 'wave-3 corpus (merge 20 big repos, 266MB extra)'
         default: 'false'
         required: true
+      seed:
+        description: 'RNG seed (init weights + data order) — for seed-variance arms'
+        default: '0'
+        required: true
 
 permissions:
   contents: read
@@ -86,7 +90,8 @@ jobs:
       - name: Create shared init checkpoint
         run: |
           python scripts/v2_train_proposer.py --arch ${{ inputs.arch }} \
-            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} --save-init --out work/init.pt
+            --ctx ${{ inputs.ctx }} --d ${{ inputs.d }} --layers ${{ inputs.layers }} \
+            --seed ${{ inputs.seed }} --save-init --out work/init.pt
       - uses: actions/upload-artifact@v4
         with:
           name: v2-init
@@ -144,6 +149,7 @@ jobs:
             --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
+            --seed ${{ inputs.seed }} \
             --init work/init.pt \
             --out work/proposer_r1_s${{ matrix.shard }}.pt
       - uses: actions/upload-artifact@v4
@@ -237,6 +243,7 @@ jobs:
             --shard ${{ matrix.shard }} --num-shards "$N" \
             --steps ${{ inputs.steps_per_shard }} \
             --chars ${{ inputs.chars_per_shard }} \
+            --seed ${{ inputs.seed }} \
             --init work/proposer_r1_avg.pt \
             --out work/proposer_r2_s${{ matrix.shard }}.pt
       - uses: actions/upload-artifact@v4
