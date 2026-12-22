@@ -106,6 +106,9 @@ def main():
     ap.add_argument("--marker", action="store_true",
                     help="end the prompt with a `# solution:` comment "
                          "(byte-format-style boundary marker)")
+    ap.add_argument("--line-head", action="store_true",
+                    help="truncate the head-kept prompt at the last "
+                         "newline (never end context mid-line)")
     args = ap.parse_args()
 
     problems = read_problems()
@@ -184,6 +187,15 @@ def main():
                         ids = base[:max(0, model.ctx - len(mb))] + mb.tolist()
                     else:
                         ids = encode(raw_prompt).tolist()[:model.ctx]
+                        if args.line_head:
+                            # cut the head at the last newline so the
+                            # context never ends on a partial line (the
+                            # docstring-fragment tail is what the model
+                            # currently keeps looping on)
+                            nl = ids[:model.ctx]
+                            if 10 in nl[:len(nl) - 1]:
+                                cut = len(nl) - 1 - nl[::-1].index(10)
+                                ids = nl[:cut + 1]
                     new_ids = model.generate(ids, max_new=args.max_tokens)
                 completion_text = "".join(chr(b) for b in new_ids
                                          if 9 <= b < 128)
