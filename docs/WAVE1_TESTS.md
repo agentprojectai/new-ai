@@ -455,3 +455,33 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
 - t7 lands ~11:49 (step 3550/4000 @ ~3.1 s/step); Q chain E6 flags
   confirmed: limit 40, max-tokens 512, ctx 512, out
   `docs/SCR_E6_t7.jsonl` — the pre-registered context test.
+
+## Matrix rows: t7-ctx512 and t8-combo (2026-12-22 11:45) — the wall cracks
+| metric | t1w2 (ctx256) | t6-anchor (ctx256) | **t7 ctx512** | **t8 combo (ctx256)** |
+|---|---|---|---|---|
+| pass | 0/40 | 0/40 | 0/40 | 0/40 |
+| parse | 8% | 10% | 5% (2/40) | **0%** |
+| stmt | 0/40 | 0/40 | **1/40 (2%)** | 0/40 |
+| def | 7 | 11 | 5 | 11 |
+| run (pathology) | 43%* | 97.5% | **12.5% (5/40)** | 60% (24/40) |
+| ctl (for/while) | n/a* | 12 | 2 | 11 |
+| final val | 1.787 | 2.226 | **1.558 (best final)** | 2.266 |
+
+- *baseline jsonl lost (sandbox death #2) — old "loop 17/40" not decomposable.
+- **PREDICTION VERDICT (context test)**: t7 stmt 0 -> **1/40 = the
+  first non-zero stmt in the whole matrix** — truncation was binding
+  at eval. Pathology collapse (run 97.5% -> 12.5%, near prod's 5%)
+  shows the degenerate fills were largely a MID-DOCSTRING CUT artifact:
+  at ctx512 the full docstring fits, the model starts AT the body.
+- **Comparability caveat (extends AN31)**: parse/def/run/ctl are
+  ctx-protocol-dependent (a ctx256 cut mid-docstring inflates restart
+  artifacts); **stmt is the only cross-ctx comparable structure
+  metric** — and t7 is the only arm above zero.
+- **t8 combo STRUCK**: seg-grad128+anchor at ctx256 kept def (11)
+  but LOST t6's parse (10% -> 0%) and stmt stayed 0 — the combine
+  rule fails; seg-grad does not add semantics at ctx256.
+- t7 final val 1.558 vs t1w2 1.787: capacity arm also wins val.
+- **Consequence for remaining arms**: t5 (seg-grad128 @ ctx512,
+  running) tests whether segmental credit adds anything ON TOP of the
+  ctx512 win; t12 (docstring-anchor @256) is now deprioritized —
+  full-prompt context beats presentation fixes at 256.
