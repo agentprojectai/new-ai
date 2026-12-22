@@ -161,3 +161,18 @@ its dedicated minicpm5 tool-call parser.
   rate. Corpus content check: 3,519 defs / 4.95 MB, 90% have docstrings
   — training data HAS the docstring→body pattern; the gap is learning
   to land inside it.
+
+## AN15 (2026-12-22): line-aligned prompt head moves the capability chain
+- E6-40 presentation matrix on prod (all 0/40 pass@1, so we look at the
+  internal chain): baseline head-keep `[:256]` = **5.5% parseable**
+  (9/164, def-name 8.5%, close-docstring-in-40B 3.0%).
+- `--line-head` (cut head at last newline, never end mid-line):
+  **parse 17.5% (7/40), def-name 35% (14/40), closes the prompt's
+  docstring within 40 bytes 37.5% (15/40 vs 5/164 baseline)** — the
+  model finishes the docstring and reaches the body instead of
+  continuing a partial line. Loop rate 10% (baseline 4.9%).
+- Conclusion: presentation was NOT exhausted (AN12 only cleared the
+  marker and ctx levers); line alignment is a real lever. What remains
+  is the semantic layer (AN14: top-1 74.8% byte skill) — presentation
+  gets the model to the body, skill must get the body right.
+- Arm: `--marker --line-head` combo running (marker alone was dead).
