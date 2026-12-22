@@ -216,3 +216,23 @@ Presentation variants on prod, E6-40 each (all pass@1 = 0):
   more than it helps). Best presentation remains `--marker --line-head`
   at stmt 5%; presentation line now exhausted to date (marker, ctx,
   line-head, doc-close).
+
+## AN19/AN20 (2026-12-22): byte-class skill map + class-balanced loss
+- **prod top-1 by lexical class** (val, 100 windows): whitespace 94.5%,
+  keyword 79.5%, other/identifier 68.4%, comment 57.8%, string 54.7%
+  (all 74.8%). The "comment-predictor" hypothesis is REJECTED —
+  prose is the model's WORST class; the bulk of bytes (identifiers,
+  54% of the sample) sit at 68% and drag the aggregate.
+- Loss share follows the same map: unpredictable prose dominates the
+  gradient while structural bytes decide program validity.
+  **AN20: `--cw` class-balanced loss** (CW_WEIGHTS = other 1.2,
+  ws 1.0, comment 0.3, string 0.3, keyword 1.5), per-batch
+  `classify_bytes` scanner; mechanism verified (weighted/unweighted
+  loss ratio exactly 2.000 at w=2).
+- Controlled pair (chain J, B4/800 steps/seed0, sequential to spare
+  the box): t10c control vs t10w `--cw` — verdict by byte-class top-1
+  (structure classes must rise) + E6 stmt% when available.
+- C23 resonance probe on 31 pts (t1w2): dominant "period" 775 steps ≈
+  half-record drift artifact (n=31); t6 (23 pts) has no dominant
+  period. Needs t7's 4000-step trajectory (80 pts) to discriminate
+  epoch-locked oscillation from trend.
