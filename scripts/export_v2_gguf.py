@@ -56,20 +56,28 @@ def iter_tensors(sd, layers):
     yield "position_embd.weight", sd["pos.weight"]
     for i in range(layers):
         p, b = f"blocks.{i}.", f"blk.{i}."
-        pairs = [
-            ("norm1", "attn_norm"),
-            ("self_attn.in_proj", "attn_qkv"),
-            ("self_attn.out_proj", "attn_output"),
-            ("norm2", "ffn_norm"),
-            ("linear1", "ffn_up"),
-            ("linear2", "ffn_down"),
+        keymap = [
+            ("norm1.weight", "attn_norm.weight"),
+            ("norm1.bias", "attn_norm.bias"),
+            ("self_attn.in_proj_weight", "attn_qkv.weight"),
+            ("self_attn.in_proj_bias", "attn_qkv.bias"),
+            ("self_attn.out_proj.weight", "attn_output.weight"),
+            ("self_attn.out_proj.bias", "attn_output.bias"),
+            ("norm2.weight", "ffn_norm.weight"),
+            ("norm2.bias", "ffn_norm.bias"),
+            ("linear1.weight", "ffn_up.weight"),
+            ("linear1.bias", "ffn_up.bias"),
+            ("linear2.weight", "ffn_down.weight"),
+            ("linear2.bias", "ffn_down.bias"),
         ]
-        for src, dst in pairs:
-            w = sd[p + src + ".weight"]
-            # nn.Linear [out, in] -> Conv1D [in, out]
-            yield b + dst + ".weight", w.t().contiguous()
-            if p + src + ".bias" in sd:
-                yield b + dst + ".bias", sd[p + src + ".bias"]
+        for sk, dk in keymap:
+            if p + sk not in sd:
+                continue
+            t = sd[p + sk]
+            if sk.endswith(".weight") and t.dim() == 2:
+                # nn.Linear [out, in] -> Conv1D [in, out]
+                t = t.t().contiguous()
+            yield b + dk, t
     yield "output_norm.weight", sd["ln_f.weight"]
     yield "output_norm.bias", sd["ln_f.bias"]
     yield "output.weight", sd["tok.weight"]  # tied
