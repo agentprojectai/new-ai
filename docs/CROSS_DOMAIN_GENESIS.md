@@ -413,3 +413,30 @@ distributed systems / version control / signal processing)
   NL↔code, DocChecker) but no exact doctest-windowing occupant found
   in first pass; per decision rules, no second windowing variant arms
   until single-factor windowing shows signal.
+
+## Batch 19 — 10-domain mining + novelty sweep (2026-12-22, recovery morning)
+
+**Collection (process: mine domains first, collect ALL candidates, then search):**
+10 unrelated domains mined: compilers/PL, DSP/audio, distributed systems,
+information theory/coding, cartography, typography, cryptography,
+bioinformatics sequence alignment, control theory, clinical trials.
+Candidates collected before any filtering:
+
+| ID | Domain | Idea | Verdict (novelty search) |
+|----|--------|------|--------------------------|
+| D27 | compilers | keep-signature/body-only corruption (skeleton→fill) | **STRUCK** — standard FIM (Bavarian 2022, already in strike table), InCoder causal masking (2204.05999), T5/CodeT5 span corruption; even skeleton-vs-solution mode study exists (2611.39436) |
+| C32 | bioinformatics MSA | align near-identical function variants → train on consensus | **STRUCK** — dedup family settled (MinHash collapse-to-one; Lee 2022; Stack/StarCoder); "semantic deduplication" (Abbas 2023) is the accepted frontier; consensus-training no benefit evidence |
+| C33 | ECC/parity | aux static-analysis property prediction (complexity/lint/compile) as training objective | **STRUCK** — Cummins et al. 2309.07062 (aux instruction-count + IR tasks improve main task), CodeT5 MIP/IT, Karmakar-Robbes probing suite |
+| C34 | typography Knuth-Plass | difficulty-balanced batch composition | **STRUCK** — PBS 2602.17066 (C25), DACL in-batch reallocation (MDPI 2026), partitioned batch sampling 2507.09758, pacing-function LM pretraining 2506.11300 |
+| C35 | clinical trials | sequential/alpha-spending testing protocol for matrix arms | **ADOPT as methodology** — standard statistics, not a novelty claim; use proper stopping rules for arm decisions |
+| C36 | cartographic generalization | train on simplified targets, easy programs first | **STRUCK** — Generative Curriculum Learning 2612.04319 (Code-Synth:4-stage intro-course code progression, Dec 2026), Curriculum Learning for Small Code LMs 2407.10194 (OM=CC+HD), dataset decomposition 2602.20296; plus replicated NEGATIVE results (easy-first ≈ uniform) |
+| C37 | compiler peephole | semantics-preserving rewrite augmentation | **STRUCK** — SPAT (18 proven rules, 2022), ICSE-2022 bridging (transform+curriculum+TTA), InvPT 2608.15412 (invariant PRETRAINING), GenCode 2402.15769 |
+
+**Yield: 0 novel mechanisms survived; 1 methodology adoption (C35).**
+Consistent with the standing prediction that most candidates exist.
+Observed saturation map: training-data organization (dedup/curriculum/
+augmentation/loss-weighting) and auxiliary objectives are fully occupied.
+Open territory from this sweep's evidence: (a) the byte-level regime
+itself — no byte model publishes HumanEval (batch-17); (b) anything
+outside data-organization/aux-objective axes; (c) scale — Codex curve
+(batch-16) says data volume binds before mechanism does.
