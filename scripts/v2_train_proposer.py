@@ -478,7 +478,8 @@ def get_batch_grouped(data, B, T):
 
 
 def load_code(n_bytes: int, shard: int, num_shards: int,
-              shuffle_seed: int | None = None) -> torch.Tensor:
+              shuffle_seed: int | None = None,
+              dedup: bool = False) -> torch.Tensor:
     """Concatenate .py files (sorted, deterministic), take a data slice.
 
     Packs the clamped tensor once to work/deps/codecorpus/_pack_*.pt:
@@ -502,6 +503,24 @@ def load_code(n_bytes: int, shard: int, num_shards: int,
         # stream's tail — compare arms via E6, not val NLL (val-slice
         # shift: the w1+w2 slice scores 0.963 vs wave-1's 1.262).
         random.Random(shuffle_seed).shuffle(mine)
+    if dedup:
+        # AN22: drop byte-identical duplicate files before packing
+        # (measured: 12.7% of corpus files are exact copies; repeated
+        # boilerplate feeds verbatim/loop behavior at decode).
+        import hashlib
+        seen = set()
+        uniq = []
+        for p in mine:
+            try:
+                with open(p, "rb") as f:
+                    h = hashlib.sha1(f.read()).hexdigest()
+            except OSError:
+                continue
+            if h in seen:
+                continue
+            seen.add(h)
+            uniq.append(p)
+        mine = uniq
     fp = len(mine)
     for p in mine:
         try:
@@ -510,7 +529,8 @@ def load_code(n_bytes: int, shard: int, num_shards: int,
             fp += 1
     pack = os.path.join(
         CODE_DIR,
-        f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}_{shuffle_seed}.pt")
+        f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}_{shuffle_seed}"
+        f"_{int(dedup)}.pt")
     if os.path.exists(pack):
         return torch.load(pack)
     buf = bytearray()
@@ -732,6 +752,9 @@ def main():
     ap.add_argument("--cw", action="store_true",
                     help="AN20: class-balanced loss (downweight string/"
                          "comment prose, upweight keywords/identifiers)")
+    ap.add_argument("--dedup", action="store_true",
+                    help="AN22: drop byte-identical duplicate files "
+                         "before packing the train/val stream")
     args = ap.parse_args()
 
     if os.path.dirname(args.out):
@@ -769,7 +792,8 @@ def main():
         return
 
     train, val = load_code(args.chars, args.shard, args.num_shards,
-                           shuffle_seed=args.shuffle_files)
+                           shuffle_seed=args.shuffle_files,
+                           dedup=args.dedup)
     print(f"data: {len(train):,} train bytes, {len(val):,} val bytes")
     if args.anchor_def:
         _offs = def_offsets(train)
