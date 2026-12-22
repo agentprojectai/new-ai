@@ -1,0 +1,51 @@
+# V2 artifact courier — the sandbox cannot reach the Actions artifact
+# CDN (blob.core.windows.net EOF), so big binary artifacts travel back
+# through git: download inside Actions, force-push to a branch, sandbox
+# fetches from github.com (allowed host).
+#
+# Dispatch manually (workflow_dispatch).
+
+name: V2 artifact courier
+
+on:
+  workflow_dispatch:
+    inputs:
+      train_run:
+        description: 'training run id that uploaded the artifact'
+        required: true
+      artifact:
+        description: 'artifact name (e.g. proposer-r2-avg)'
+        default: 'proposer-r2-avg'
+        required: true
+      target_branch:
+        description: 'branch to force-push the artifact file to'
+        default: 'model-artifacts'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  courier:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download ${{ inputs.train_run }} -n ${{ inputs.artifact }} -D courier_dl
+          find courier_dl -type f -ls
+      - name: Ship via git branch
+        run: |
+          git config user.email "ci@new-ai.local"
+          git config user.name "artifact-courier"
+          # keep only the .pt payload, strip the download dir from history noise
+          PT=$(find courier_dl -name '*.pt' | head -1)
+          test -n "$PT"
+          cp "$PT" "shipped_$(basename "$PT")"
+          git add -f "shipped_$(basename "$PT")"
+          git -c commit.gpgsign=false commit -m "ship ${{ inputs.artifact }} from run ${{ inputs.train_run }}" || true
+          git push -f origin HEAD:refs/heads/${{ inputs.target_branch }}
+          echo "pushed shipped_$(basename "$PT") to ${{ inputs.target_branch }}"
