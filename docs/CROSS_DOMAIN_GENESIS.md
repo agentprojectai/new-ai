@@ -397,3 +397,19 @@ distributed systems / version control / signal processing)
   bar.** The productive directions are exactly the live bets: the A-J
   skill matrix, data breadth (waves 3-5, AN16), measurement (AN14/19),
   and combos of our own mechanisms (COMBO-1 tested by t6 vs t8).
+
+## Batch-16 (2026-12-22): post-recovery candidates
+- **C25 — loss-based window/sample importance sampling (upweight
+  high-loss training windows): STRUCK.** Occupants: Predictive Batch
+  Scheduling (arXiv 2602.17066 — loss-aware sample prioritization for
+  LM training, Feb 2026), Dynamic Loss-Based Sample Reweighting
+  (124M–7B, LinUpper/quadratic shaping, Sep 2025), Katharopoulos &
+  Fleuret variance-reduction importance sampling (2018), DSIR data
+  selection (NeurIPS 2023), self-paced learning (Kumar 2010).
+- **C26 — doctest-anchored windows (start windows at `>>> ` lines so
+  the model learns call→output prediction, the same question→answer
+  shape E6 demands): PARKED pending t6/t8 signals.** Adjacent family
+  populated (PANGU-CODER function-level docstring objectives, CodeT5
+  NL↔code, DocChecker) but no exact doctest-windowing occupant found
+  in first pass; per decision rules, no second windowing variant arms
+  until single-factor windowing shows signal.
