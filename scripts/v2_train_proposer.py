@@ -820,6 +820,9 @@ def main():
                     help="AN34: byte 12 before every top-level def/class "
                          "(file boundaries too) — teaches complete-"
                          "function -> stop; implies eval --eos")
+    ap.add_argument("--save-every", type=int, default=0, metavar="N",
+                    help="also save {out}.step{N}.pt every N steps — "
+                         "bind-probe trajectories (AN32/Z8 phase change)")
     args = ap.parse_args()
 
     if args.eos or args.eos_func:
@@ -906,6 +909,9 @@ def main():
             print(f"step {step:5d}  train {loss.item():.3f}  "
                   f"val {vloss.item():.3f}  {rate:,.0f} tok/s", flush=True)
             last = {"step": step, "train": loss.item(), "val": vloss.item()}
+            if args.save_every and step % args.save_every == 0:
+                torch.save(model.state_dict(),
+                           f"{args.out}.step{step}.pt")
     model.eval()
 
     torch.save(model.state_dict(), args.out)
