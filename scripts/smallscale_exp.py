@@ -151,7 +151,7 @@ def body_nll(model, funcs, args):
             full = encode(f["prompt"] + f["body"]).tolist()
             pids = encode(f["prompt"]).tolist()
             seq = torch.tensor([full[:args.ctx]], dtype=torch.long)
-            logits = model(seq[:, :-1])[0]
+            logits = model(seq[:, :-1])[0][0]
             tgt = torch.tensor(full[1:args.ctx])
             nll = torch.nn.functional.cross_entropy(
                 logits[:len(tgt)], tgt, reduction="none")
