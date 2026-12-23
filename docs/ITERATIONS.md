@@ -206,3 +206,34 @@ corpus: MMLU stays at or below chance. The wall is *not* removable by
 corpus size or retrieval engineering at this model scale — this is the
 honest, predicted boundary of the weightless paradigm against a 2.5B
 model's trained knowledge (MiniCPM5-2B: 58.3%).
+
+## AN34 (2026-12-23): small-scale falsification — pass@k dominates, body-loss inconclusive
+
+**Setup.** `scripts/smallscale_exp.py`: d=128, L=3, ctx=192, B=32,
+800 steps, 775 KB real code (requests+flask), file-level held-out
+split, 15 held-out real functions. Arms differ by ONE factor only
+(loss mask). Yardsticks (B2): held-out function-body NLL, greedy and
+sample-k=12 parse/stmt/exact rates. Internal diagnostics, not a
+benchmark claim.
+
+| arm | body NLL | greedy parse/stmt | sample@12 parse/stmt | exact |
+|---|---|---|---|---|
+| plain | **1.350** | 0/15, 0/15 | 12/15, 12/15 | 0 |
+| bodyloss | 1.514 | 1/15, 1/15 | **15/15, 15/15** | 0 |
+
+**Findings.** (1) L2 CONFIRMED as the dominant decode lever at this
+scale: greedy hides the model (0/15 parse) while sampling exposes
+parseable bodies (12–15/15). The E6 harness was greedy-only — fleet
+E6 arms must report pass@k (harness gained `--k`/`--temperature`;
+shard-eval passes them through). (2) L1 body-focused loss: sampled
+parse/stmt +3/15, greedy +1/15, but body NLL **worse by 0.16 nats**.
+n=15 → not decisive; **not adopted as default**. Fleet test as a
+single-factor arm only, judged on pass@k. (3) Exact-body match 0 in
+all four cells: syntax is a sampling problem, semantics is still a
+skill problem (AN14 stands). Caveat: tiny model (775 KB, 800 steps)
+vs prod (160M bytes, 2 rounds) — a null/mixed result here does not
+falsify at fleet scale (AN13 breadth), it only fails to confirm.
+
+**Fleet.** Run 51259462961 dispatched 2026-12-23: 20 shards, 2 rounds,
+wave-3+4 breadth, `--shuffle-files 7` (AN16 fix), plain loss, ctx 256.
+Body-loss arm is queued behind it, not parallel.
