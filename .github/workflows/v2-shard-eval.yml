@@ -33,6 +33,22 @@ on:
         description: 'decode budget per task (bytes)'
         default: '512'
         required: true
+      k:
+        description: 'samples per task (pass@k; k=1 is greedy)'
+        default: '1'
+        required: true
+      temperature:
+        description: 'sampling temperature when k > 1'
+        default: '0.8'
+        required: true
+      marker:
+        description: 'append # solution: boundary marker to prompt'
+        default: 'false'
+        required: true
+      line_head:
+        description: 'cut prompt head at last newline (AN15)'
+        default: 'false'
+        required: true
 
 permissions:
   contents: write # collector pushes merged results to e6-results branch
@@ -77,6 +93,9 @@ jobs:
             --offset $(( ${{ matrix.shard }} * 9 )) \
             --limit 9 \
             --max-tokens ${{ inputs.max_tokens }} \
+            --k ${{ inputs.k }} --temperature ${{ inputs.temperature }} \
+            $( [ "${{ inputs.marker }}" = "true" ] && echo --marker ) \
+            $( [ "${{ inputs.line_head }}" = "true" ] && echo --line-head ) \
             --out e6_s${{ matrix.shard }}.jsonl
       - uses: actions/upload-artifact@v4
         with:
