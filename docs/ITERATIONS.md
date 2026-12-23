@@ -237,3 +237,20 @@ falsify at fleet scale (AN13 breadth), it only fails to confirm.
 **Fleet.** Run 51259462961 dispatched 2026-12-23: 20 shards, 2 rounds,
 wave-3+4 breadth, `--shuffle-files 7` (AN16 fix), plain loss, ctx 256.
 Body-loss arm is queued behind it, not parallel.
+
+## Next actions (pre-written, fire when run 51259462961 completes)
+
+1. E6 shard-eval on the shuffle+wave3/4 model, pass@k yardstick:
+   `gh workflow run v2-shard-eval.yml --ref arena/5b13d123-new-ai
+    -f train_run=<51259462961> -f k=16 -f temperature=0.8
+    -f marker=true -f line_head=true`
+   Compare pass@16 vs historical greedy 0/164 (prod) and t1 0/40.
+2. Body-loss fleet arm (single factor vs 51259462961):
+   `gh workflow run v2-shard-train.yml --ref arena/5b13d123-new-ai
+    -f rounds=2 -f steps_per_shard=1000 -f wave3=true -f wave4=true
+    -f extra_args='--shuffle-files 7 --body-loss'` (all other inputs
+   default = same as 51259462961). Judge on pass@16, not val.
+3. If pass@k > 0 at fleet scale: x3 seeds for reliability before
+   any claim (matrix decision rule). If still 0: semantics wall is
+   scale/data, not decode — next lever is verified self-training
+   flywheel (L10), not more presentation arms.
