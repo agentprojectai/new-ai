@@ -479,3 +479,34 @@ pathologies exists in tiny-python-llm-14m (54% line-repetition,
 begin", never trained on task→solution pairs) — and its stated remedy
 (direction: instruction-style training) is excluded by our raw-data
 protocol; our levers must stay data-format/windowing/scale.
+
+## Batch 16 (2026-12-23) — bind-wall deep search (2 candidates, depth 2)
+
+| # | Candidate | Prior art found | Verdict |
+|---|---|---|---|
+| Z8 | "induction-guided scaling": adopt the induction-head account of in-context copy ([A][B]…[A]→B, 2-layer minimum, phase-change emergence, ~quadratic in context length — Olsson 2209.11895, mechanistic 2404.07129, subspace analysis 2511.01033) as the CAUSAL MODEL of AN32's bind wall: our 6-layer byte-LM should form byte-level induction circuits given enough data/steps; bind failure = circuits not yet formed | Established science, not claimed as ours. Nothing occupied on the byte-level instantiation (matching byte-prefixes of identifiers mid-token is a harder IH substrate than token IHs) | **PROCEED as measurement**: bind-probe trajectory through training should show the phase change; if it does, the scale lever (Wave E) is confirmed mechanistically. Findings-claim, not mechanism-claim. |
+| Z9 | the failure itself: "code LMs don't bind signature parameters into bodies" as a measurable, named capability link | search for the measurement returned only compiler-tooling noise (transpiler rename bugs, Roslyn issues) — no ML paper owns this diagnostic | **PROCEED as findings**: AN32 taxonomy + bind-probe = our measurement. No occupant. |
+
+Standing: batches 10-16 = 45 candidates → 0 mechanism survivors;
+2 measurement/diagnostic survivors (Z8, Z9). The claim space is now
+clearly: (i) systems (20-VM arm hunt, EOS, federation), (ii) findings
+(bind wall + phase-change trajectory + ctx/val inversions), (iii) the
+niche (tiny tokenizer-free byte agentic coder on ARM CI).
+
+## Arm-hunt wave-1 design (2026-12-23, dispatch after Wave E + shard-eval)
+
+Fleet arms (JSON for `v2-arm-hunt.yml`, corpus = same waves as Wave E
+so the background is the controlled constant):
+
+| arm | config (over t7 baseline: steps4000/chars4.95M/ctx512) | question |
+|---|---|---|
+| w1-cap512 | d512, steps2000, chars4.95M, ctx512 | capacity binding at the winning ctx (t4's E6 never landed — chains died) |
+| w1-seg512 | extra `--seg-grad 128`, steps2000 | does segmental credit add anything at ctx512 (t5 never landed) |
+| w1-eos | eos:true, steps2000 | EOS at real scale: val move? decode stops fire? (mechanics validated; learning needs scale) |
+| w1-seed1 | seed 1, baseline config | reliability gate for t7's stmt>0 (decision rule: ×3 seeds) |
+| w1-seed2 | seed 2, baseline config | same |
+| w1-dedup | extra `--dedup`, steps2000 | AN22: do byte-dups feed the run pathology at stmt level? |
+
+Local (sandbox, one training at a time, after t13): t9-shuffle
+(decision rule pending), then bind-probe trajectories on t13/t9/wave-E
+checkpoints (Z8 phase-change test).

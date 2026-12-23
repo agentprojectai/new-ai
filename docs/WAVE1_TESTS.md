@@ -583,3 +583,37 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   steps × 20 shards) owns the fleet; arm-hunt waves dispatch after its
   shards complete. Local sandbox keeps exactly one training resident
   (AN24): t13 chain now, t9-shuffle next.
+
+## AN34 (2026-12-23): function-EOS — the structural E6 lever (implemented, validated)
+- **Idea lineage**: parked prior-art pass (batch-20 C26' family:
+  "func-level packing, newline anchors — no verbatim occupant,
+  PARKED") + AN30's file-level EOS + AN32's bind wall. Legal under the
+  protocol: function boundaries are SYNTAX (same ISA class as
+  tokenisation); no task knowledge, no solver, raw data only.
+- **Mechanism** (`load_code(eos_func=True)` / trainer `--eos-func`):
+  byte 12 before every top-level `def`/`class`/`async def` (file
+  boundaries too, deduped — never two 12s in a row). Two effects:
+  1. **every training window now spans the docstring→body
+     transition** — the exact pattern E6 asks for, without anchor
+     windowing (which biased val and didn't move stmt);
+  2. **the stream teaches "complete function → stop"**: at decode the
+     model writes the body, then P(12 | complete-body) fires → clean
+     bounded output. The model must JUDGE body-completeness to earn
+     the low-loss continuation — semantics trained as structure.
+  E7 note: function-EOS + break-on-12 stops after ONE function; for
+  multi-function file writing the eval side will later need a
+  strip-don't-break mode (deferred until E7 re-run).
+- **Validation** (sandbox, 300 KB shuffled pack): 113 top-level defs
+  in the stream, **113/113 preceded by `\n`+12** (0 missing), all 147
+  byte-12s sit after newlines, pack key `_eosf` isolated from `_eos`
+  (precedence bug found+fixed: eos_func must win the suffix or an
+  eos-only pack gets reused). Decode-side mechanics = AN30's validated
+  path (same byte, same break).
+- **Pre-registered prediction**: t14 (t7-config + `--eos-func`,
+  ctx512) on E6-40 → stmt > 1/40 (t7's row) and bind-fail < 92.5%
+  (AN32 row) if the structural hypothesis is right; run-pathology
+  should stay near t7's 12.5%. stmt 0 and bind unchanged = structural
+  windowing is NOT the missing link → capacity/scale become the only
+  live levers (w1-cap512, Wave E).
+- Local queue after t13: **t14 first** (highest expected information),
+  then t9-shuffle (decision rule).

@@ -20,6 +20,7 @@ import json
 import math
 import os
 import random
+import re
 import time
 
 # pin BEFORE torch initializes its thread pool: parallel arms (sandbox
@@ -515,7 +516,8 @@ def get_batch_grouped(data, B, T):
 def load_code(n_bytes: int, shard: int, num_shards: int,
               shuffle_seed: int | None = None,
               dedup: bool = False,
-              eos: bool = False) -> torch.Tensor:
+              eos: bool = False,
+              eos_func: bool = False) -> torch.Tensor:
     """Concatenate .py files (sorted, deterministic), take a data slice.
 
     Packs the clamped tensor once to work/deps/codecorpus/_pack_*.pt:
@@ -566,7 +568,7 @@ def load_code(n_bytes: int, shard: int, num_shards: int,
     pack = os.path.join(
         CODE_DIR,
         f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}_{shuffle_seed}"
-        f"_{int(dedup)}{'_eos' if eos else ''}.pt")
+        f"_{int(dedup)}{'_eosf' if eos_func else ('_eos' if eos else '')}.pt")
     if os.path.exists(pack):
         return torch.load(pack)
     buf = bytearray()
@@ -579,12 +581,25 @@ def load_code(n_bytes: int, shard: int, num_shards: int,
                     .replace(b"\x00", b"")
         except (OSError, UnicodeDecodeError):
             continue
-        if eos and buf:
+        if (eos or eos_func) and buf and buf[-1] != 12:
             # AN30: byte 12 (FF) marks the file boundary — the decode
             # stop signal (standard EOS practice our raw-byte design
             # dropped; WAVE1_TESTS AN30).
             buf.append(12)
+        base = len(buf)
         buf.extend(chunk)
+        if eos_func:
+            # AN34 (function-EOS): 12 before every top-level def/class —
+            # the stream teaches "complete function -> stop", and every
+            # training window now spans the docstring->body transition
+            # the E6 protocol asks for. Boundaries are syntax (same ISA
+            # class as tokenisation), not task knowledge.
+            starts = list(re.finditer(
+                rb"(?m)^(?:async def |def |class )", chunk))
+            for m in reversed(starts):
+                pos = base + m.start()
+                if pos > 0 and buf[pos - 1] != 12:
+                    buf.insert(pos, 12)
     # clamp to the model's byte vocab: any byte >= 128 (UTF-8 multibyte in
     # comments/docstrings) becomes '?' — raw values would crash the 128-vocab
     # embedding with "index out of range in self".
@@ -801,9 +816,13 @@ def main():
                     help="AN30: insert byte 12 (FF) between corpus files "
                          "as the decode stop signal — checkpoints trained "
                          "with this need eval --eos to decode it")
+    ap.add_argument("--eos-func", action="store_true",
+                    help="AN34: byte 12 before every top-level def/class "
+                         "(file boundaries too) — teaches complete-"
+                         "function -> stop; implies eval --eos")
     args = ap.parse_args()
 
-    if args.eos:
+    if args.eos or args.eos_func:
         set_eos(True)
 
     if os.path.dirname(args.out):
@@ -842,7 +861,8 @@ def main():
 
     train, val = load_code(args.chars, args.shard, args.num_shards,
                            shuffle_seed=args.shuffle_files,
-                           dedup=args.dedup, eos=args.eos)
+                           dedup=args.dedup, eos=args.eos,
+                           eos_func=args.eos_func)
     print(f"data: {len(train):,} train bytes, {len(val):,} val bytes")
     if args.anchor_def:
         _offs = def_offsets(train)
