@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from v2_train_proposer import (  # noqa: E402
     ProposerLM, ConvProposer, ConvARProposer, load_code, get_batch,
-    get_batch_grouped, get_batch_anchored, def_offsets)
+    get_batch_grouped, get_batch_anchored, def_offsets, set_eos)
 
 CHARS = 8_000_000
 SHARD, N_SHARDS = 0, 2
@@ -75,9 +75,15 @@ def main():
                     help="score def/class-anchored windows instead of "
                          "random ones (capability-aligned metric; NOT "
                          "comparable to random-window numbers)")
+    ap.add_argument("--eos", action="store_true",
+                    help="AN30: val slice from the EOS-packing (byte 12 "
+                         "between files) — must match training --eos")
     args = ap.parse_args()
 
-    _, val = load_code(CHARS, SHARD, N_SHARDS, shuffle_seed=args.shuffle_files)
+    if args.eos:
+        set_eos(True)
+    _, val = load_code(CHARS, SHARD, N_SHARDS, shuffle_seed=args.shuffle_files,
+                       eos=args.eos)
     print(f"held-out slice: {len(val):,} bytes (shard {SHARD}/{N_SHARDS})")
     for spec in args.ckpt:
         path, arch, ctx = spec.rsplit(":", 2)

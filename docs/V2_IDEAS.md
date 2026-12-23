@@ -443,3 +443,39 @@ candidates, 0 survivors. Standing conclusion strengthened: cross-domain
 mining re-discovers the same occupied regions from new directions —
 claim space remains niche+systems+findings; measurement-driven work and
 C23-style anomaly experiments are the live research path.
+
+## Batch 15 (2026-12-23) — post-matrix pass targeting the content wall
+
+Generated first (7 candidates), searched second, depth 2, multiple
+query phrasings. All struck as single-mechanism claims:
+
+| # | Candidate (source) | Prior art found | Verdict |
+|---|---|---|---|
+| Z1 | test-file pairing: pack `module.py` adjacent to its `test_*.py` so bodies are followed by their assertions (raw-data spec→behavior linkage) | **CAT-LM** arXiv 2310.01602 (Rao et al.): pretraining on aligned code-test file pairs with a pair-separator token — direct occupant; also Jain CMU thesis (source-test coupling in pretraining/fine-tuning) | STRUCK |
+| Z2 | import-graph / dependency-ordered stream (callers before callees) | data-ordering curriculum family thoroughly occupied: Beyond Random Sampling 2506.11300 (200 models, 18-45% step reduction), Curriculum Dynamics 2601.21698; no verbatim import-graph occupant but the ordering family is the claim | STRUCK (family) |
+| Z3 | spec-gated loss: no loss on docstring interior, full loss on body given spec | **PanGu-Coder CODE-CLM** 2207.11280 (loss only on code subsequence, docstring = conditioning prefix) + Text-to-Code modality-relative pretraining EACL'24 (identical mechanism) + response-only loss SFT convention | STRUCK (verbatim) |
+| Z4 | HDC hypervector agent workspace: bind (task, attempt, error) per turn, unbind for O(1) multi-turn context | context-compression-for-agents family occupied (Context Bookmarking AAAI'27 2612.12493 etc.); HDC+LLM hybrids exist in adjacent form; leverage limited to E7 (3 tasks) anyway | STRUCK (family + low leverage) |
+| Z5 | doctest-stream packing: extract `>>>` blocks next to their source functions (I/O behavioral pairs from raw data) | no verbatim occupant surfaced, but pairing/alignment family = CAT-LM territory; weak novelty, medium benefit | STRUCK (family) |
+| Z6 | PPM/WEFT syntax prior mixed into byte-LM logits at decode (weightless+neural hybrid decode) | **Veritate** (carpathian.ai byte-LM study): n-gram corpus prior at logits = 36% perplexity regression + induced looping ("a static corpus prior overrides the model's own plan"); matches our AN26/AN29 read | STRUCK (evidence-backed) |
+| Z7 | byte-LM function-completion niche itself (claim check) | occupied niche: tiny-python-llm-14m (HF: 14M params, HumanEval 0.6%, same repetition/docstring-continuation pathologies), Veritate 85M, ByT5/BLT/MambaByte | niche = prior art; claim space stays systems+findings |
+
+**Tally batches 10-15: 43 candidates, 0 single-mechanism survivors.**
+Standing conclusion reaffirmed for the sixth consecutive batch.
+
+**Survivors are combinations/diagnostics/systems, not mechanisms:**
+1. **t13 = anchor-def @ ctx512** — sanctioned winner-combo (t6 structure
+   signal × t7 context win); running in the sandbox (chain: train 4000
+   steps → E6-40 → analyzer).
+2. **AN32 failure taxonomy** (`scripts/e6_failure_taxonomy.py`) —
+   jsonl-only capability-chain measurement; found the bind wall (below).
+3. **Arm-hunt workflow** — fan experiment ARMS across the 20-VM fleet
+   (matrix over configs, 1-2 shards each) so the sandbox's sequential
+   chains become fleet-parallel; the "new way" of splitting work the
+   user asked for. Systems claim, no prior-art barrier.
+
+**Niche audit note (from Z7's search):** independent confirmation of our
+pathologies exists in tiny-python-llm-14m (54% line-repetition,
+"after an MBPP docstring it writes imports, the way its training files
+begin", never trained on task→solution pairs) — and its stated remedy
+(direction: instruction-style training) is excluded by our raw-data
+protocol; our levers must stay data-format/windowing/scale.

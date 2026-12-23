@@ -39,6 +39,21 @@ DEFAULT_OUT = os.path.join(ROOT, "work", "v2_proposer.pt")
 # code domain inside byte-vocab 128: \t \n \r + printable ASCII
 CODE_BYTES = [9, 10, 13] + list(range(32, 127))
 
+# AN30: byte 12 (FF) = file-boundary EOS, the decode stop signal our
+# raw-byte design lacked (token LMs all have EOS). OFF by default so
+# pre-EOS checkpoints keep byte-identical decode (their 12-logits were
+# trained never to fire); training --eos inserts 12 between corpus
+# files, and eval --eos both decodes 12 and stops on it.
+EOS_DECODE = False
+
+
+def set_eos(on: bool = True):
+    global EOS_DECODE
+    if on and not EOS_DECODE:
+        EOS_DECODE = True
+        CODE_BYTES.append(12)
+        CODE_BYTES.sort()
+
 
 def encode(s: str) -> torch.Tensor:
     out = []
@@ -306,6 +321,8 @@ class ProposerLM(nn.Module):
                 nxt = int(torch.multinomial(probs, 1).item())
             else:
                 nxt = int(domain_mask(logits).argmax().item())
+            if EOS_DECODE and nxt == 12:
+                break
             out.append(nxt)
             logits = step(nxt)
         return out
@@ -405,6 +422,8 @@ class ConvProposer(nn.Module):
                     nxt = int(torch.multinomial(probs, 1).item())
                 else:
                     nxt = int(domain_mask(gl).argmax().item())
+                if EOS_DECODE and nxt == 12:
+                    return out[len(ids):]
                 out.append(nxt)
         return out[len(ids):]
 
@@ -478,6 +497,8 @@ class ConvARProposer(ConvProposer):
                     nxt = int(torch.multinomial(probs, 1).item())
                 else:
                     nxt = int(domain_mask(logits).argmax().item())
+                if EOS_DECODE and nxt == 12:
+                    return out[len(ids):]
                 out.append(nxt)
                 prev = torch.tensor([[nxt]], dtype=torch.long)
         return out[len(ids):]
@@ -493,7 +514,8 @@ def get_batch_grouped(data, B, T):
 
 def load_code(n_bytes: int, shard: int, num_shards: int,
               shuffle_seed: int | None = None,
-              dedup: bool = False) -> torch.Tensor:
+              dedup: bool = False,
+              eos: bool = False) -> torch.Tensor:
     """Concatenate .py files (sorted, deterministic), take a data slice.
 
     Packs the clamped tensor once to work/deps/codecorpus/_pack_*.pt:
@@ -544,7 +566,7 @@ def load_code(n_bytes: int, shard: int, num_shards: int,
     pack = os.path.join(
         CODE_DIR,
         f"_pack_{n_bytes}_{shard}_{num_shards}_{fp}_{shuffle_seed}"
-        f"_{int(dedup)}.pt")
+        f"_{int(dedup)}{'_eos' if eos else ''}.pt")
     if os.path.exists(pack):
         return torch.load(pack)
     buf = bytearray()
@@ -553,10 +575,16 @@ def load_code(n_bytes: int, shard: int, num_shards: int,
             break
         try:
             with open(path, "rb") as f:
-                buf.extend(f.read(min(200_000, n_bytes - len(buf) + 1))
-                           .replace(b"\x00", b""))
+                chunk = f.read(min(200_000, n_bytes - len(buf) + 1)) \
+                    .replace(b"\x00", b"")
         except (OSError, UnicodeDecodeError):
             continue
+        if eos and buf:
+            # AN30: byte 12 (FF) marks the file boundary — the decode
+            # stop signal (standard EOS practice our raw-byte design
+            # dropped; WAVE1_TESTS AN30).
+            buf.append(12)
+        buf.extend(chunk)
     # clamp to the model's byte vocab: any byte >= 128 (UTF-8 multibyte in
     # comments/docstrings) becomes '?' — raw values would crash the 128-vocab
     # embedding with "index out of range in self".
@@ -769,7 +797,14 @@ def main():
     ap.add_argument("--dedup", action="store_true",
                     help="AN22: drop byte-identical duplicate files "
                          "before packing the train/val stream")
+    ap.add_argument("--eos", action="store_true",
+                    help="AN30: insert byte 12 (FF) between corpus files "
+                         "as the decode stop signal — checkpoints trained "
+                         "with this need eval --eos to decode it")
     args = ap.parse_args()
+
+    if args.eos:
+        set_eos(True)
 
     if os.path.dirname(args.out):
         os.makedirs(os.path.dirname(args.out), exist_ok=True)
@@ -807,7 +842,7 @@ def main():
 
     train, val = load_code(args.chars, args.shard, args.num_shards,
                            shuffle_seed=args.shuffle_files,
-                           dedup=args.dedup)
+                           dedup=args.dedup, eos=args.eos)
     print(f"data: {len(train):,} train bytes, {len(val):,} val bytes")
     if args.anchor_def:
         _offs = def_offsets(train)

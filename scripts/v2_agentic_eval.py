@@ -254,7 +254,9 @@ def gen_proposer(model, prompt, max_tokens):
     with torch.no_grad():
         ids = encode(prompt).tolist()[:model.ctx]  # head-keep: instruction first
         new_ids = model.generate(ids, max_new=max_tokens)
-    return "".join(chr(b) for b in new_ids if 9 <= b < 128)
+    # AN30: drop the EOS byte (12) and other C0 controls except \t \n \r
+    return "".join(chr(b) for b in new_ids
+                   if b in (9, 10, 13) or 32 <= b < 128)
 
 
 def run_task(name, spec, gen, max_turns, ref="", byte_format=False):
@@ -339,7 +341,14 @@ def main():
                          "(TF-IDF over the corpus) to every task prompt")
     ap.add_argument("--index-bytes", type=int, default=0,
                     help="corpus cap for the RAG index (0 = full)")
+    ap.add_argument("--eos", action="store_true",
+                    help="AN30: decode byte 12 (FF) as a stop signal — "
+                         "required for checkpoints trained with --eos")
     args = ap.parse_args()
+
+    if args.eos:
+        from v2_train_proposer import set_eos
+        set_eos(True)
 
     gen = None
     if args.backend == "minicpm":

@@ -115,7 +115,14 @@ def main():
     ap.add_argument("--doc-close", action="store_true",
                     help="if the kept context ends inside a docstring, "
                          "append the closing quotes + indent (AN17)")
+    ap.add_argument("--eos", action="store_true",
+                    help="AN30: decode byte 12 (FF) as a stop signal — "
+                         "required for checkpoints trained with --eos")
     args = ap.parse_args()
+
+    if args.eos:
+        from v2_train_proposer import set_eos
+        set_eos(True)
 
     problems = read_problems()
     task_ids = sorted(problems)
@@ -215,8 +222,11 @@ def main():
                                 ids = ids[:max(0, model.ctx - len(add))] + add
                     new_ids = model.generate(ids, max_new=args.max_tokens,
                                              repenalty=args.repenalty)
-                completion_text = "".join(chr(b) for b in new_ids
-                                         if 9 <= b < 128)
+                # AN30: drop the EOS byte (12) and any other C0 controls
+                # outside \t \n \r — keeps pre-EOS byte-identical text.
+                completion_text = "".join(
+                    chr(b) for b in new_ids
+                    if b in (9, 10, 13) or 32 <= b < 128)
                 code = (raw_prompt + ("\n# solution:\n" if args.marker else "")
                         + completion_text)
             passed, raw = check(tid, problems[tid], code)

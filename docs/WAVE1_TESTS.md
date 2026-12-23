@@ -492,3 +492,62 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   still hit the cap (AN30: no stop signal). Extra 1536 bytes add
   nothing. Combined with AN29 (t6): **generation budget is not a
   lever at this capability level — content is the only wall.**
+
+## AN30 FINAL (2026-12-23): stop-signal implemented, validated, landed
+- Implementation (`scripts/v2_train_proposer.py` + all four eval
+  harnesses), opt-in via `--eos` (train) / `--eos` (eval):
+  * `load_code(eos=True)` inserts byte 12 (FF) between files; pack key
+    gets an `_eos` suffix so pre-EOS packs stay byte-identical;
+  * `set_eos()` adds 12 to `CODE_BYTES` (decode mask) and arms the
+    `nxt == 12` break in all three `generate()` paths (plain KV-cache,
+    conv joint, convar);
+  * completion filters changed from `9 <= b < 128` to
+    `(9,10,13) or 32 <= b < 128` — drops the EOS byte, keeps pre-EOS
+    output byte-identical (decode never emitted other C0 controls);
+  * evals (`v2_humaneval_eval`, `v2_val_eval`, `v2_agentic_eval`,
+    `v2_rag_humaneval`) take `--eos` so checkpoints trained with the
+    separator decode it as a stop signal.
+- Validation (T-EOS micro-run, 250 steps / 400 KB / d192 L2, sandbox):
+  pack byte-12 count **66 (eos) vs 0 (non-eos)** — insertion exact,
+  boundaries land after newline-terminated files; control decode with
+    EOS off runs to the cap and can never emit 12; eos-on decode can
+    stop early (break path live). The 250-step micro-model rarely
+    PICKS 12 (66 boundaries = 0.017% of bytes — sparse signal at this
+    scale); GH-scale shards see ~1,000 boundaries each, so learning is
+    expected there. **Next fleet dispatch trains with `--eos`.**
+- Scope note (honest): EOS marks FILE boundaries — it bounds outputs
+  (phone need, E7 file-writing) but does not by itself stop E6 body
+  completion (a function is not a file end). E6 stop stays the
+  protocol cap.
+
+## AN32 (2026-12-23): the wall has a name — prompt→body identifier binding
+- New diagnostic `scripts/e6_failure_taxonomy.py` classifies every
+  stored E6 completion by the FIRST broken link of the capability
+  chain: doc-closure → **param binding** → parse → target-statement →
+  semantics → pass. Pure jsonl+AST measurement, no model, no claim
+  contamination (internal diagnostic like byte_class_acc).
+- Chain results (first broken link, % of 40-task rows):
+  | arm | bind | parse | stmt | sem | pass |
+  |---|---|---|---|---|---|
+  | t7 ctx512 | **92.5%** | 7.5% | — | — | 0 |
+  | t6 anchor | **92.0%** | 8.0% | — | — | 0 |
+  | t8 combo | **97.5%** | 2.5% | — | — | 0 |
+  | prod +marker+line-head | **87.5%** | 5.0% | 5.0% | 2.5% | 0 |
+- Reading: 87-98% of completions never reference a SINGLE signature
+  parameter in the body. The model writes code-shaped text from the
+  wrong universe: invented identifiers (`separe_parent_parent…`),
+  doctest echoes (`>>> make_palindome('a','a')` loops), prose. The
+  chain does not "almost pass" — it breaks at the first semantic
+  link. This sharpens AN14 (body semantics) to a measurable target:
+  **in-context identifier binding** (copy the prompt's names into the
+  body), the same wall tiny-python-llm reports independently (seen
+  names 55.6% vs new names 27.4% top-1).
+- Cross-check: taxonomy's parse-pass counts match e6_analyze exactly
+  (t7 2/40, markerline 36/40) — definitions reconciled.
+- Consequences for the matrix: presentation levers move parse/stmt
+  but nothing has ever moved BIND. Candidate levers ordered by prior:
+  (a) scale/data (Wave E, running), (b) t13 anchor@512 (running —
+  anchors put the signature+params at window start, directly in the
+  copy path), (c) a standing bind-probe metric (synthetic prompts
+  with distinctive param names) to track binding across arms without
+  touching the external benchmark.

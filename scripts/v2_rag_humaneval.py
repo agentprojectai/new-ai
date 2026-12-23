@@ -152,7 +152,14 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--index-bytes", type=int, default=0,
                     help="0 = full corpus (RAM ~1.5x corpus)")
+    ap.add_argument("--eos", action="store_true",
+                    help="AN30: decode byte 12 (FF) as a stop signal — "
+                         "required for checkpoints trained with --eos")
     args = ap.parse_args()
+
+    if args.eos:
+        from v2_train_proposer import set_eos
+        set_eos(True)
 
     problems = read_problems()
     task_ids = sorted(problems)
@@ -194,8 +201,9 @@ def main():
                 with torch.no_grad():
                     ids = encode(full_prompt).tolist()[:args.ctx]  # head: ref + signature
                     new_ids = model.generate(ids, max_new=args.max_tokens)
+                # AN30: drop the EOS byte (12) and other C0 controls
                 completion = "".join(chr(b) for b in new_ids
-                                     if 9 <= b < 128)
+                                     if b in (9, 10, 13) or 32 <= b < 128)
                 code = prompt + completion
             passed, raw = check(tid, problems[tid], code)
             n_pass += passed
