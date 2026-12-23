@@ -544,6 +544,45 @@ def get_batch(data, B, T):
     return x, y
 
 
+def body_mask_bytes(buf: bytes) -> bytes:
+    """1 for bytes on indented body lines (not comment-only, not inside
+    a triple-quoted docstring), 0 otherwise. Line-scan only; the
+    AN34 --body-loss mask (L1, struck as novelty — selective loss
+    masking — tested here as a single-factor engineering arm)."""
+    mask = bytearray(len(buf))
+    in_tq = None
+    pos = 0
+    for line in buf.splitlines(keepends=True):
+        if in_tq:
+            if in_tq in line:
+                in_tq = None
+            pos += len(line)
+            continue
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip(b" \t"))
+        is_body = indent >= 4 and stripped and not stripped.startswith(b"#")
+        if stripped.startswith(b'"""') or stripped.startswith(b"'''"):
+            in_tq = stripped[:3]
+            is_body = False
+        if is_body:
+            mask[pos:pos + len(line)] = b"\x01" * len(line)
+        pos += len(line)
+    return bytes(mask)
+
+
+def get_batch_body(data, B, T):
+    """x, y, w: random windows with a body-line loss mask aligned to y
+    (mask is computed on the full window and shifted by one byte)."""
+    ix = torch.randint(len(data) - T - 1, (B,))
+    x = torch.stack([data[i:i + T] for i in ix])
+    y = torch.stack([data[i + 1:i + T + 1] for i in ix])
+    w = torch.tensor(
+        [[1.0 if b else 0.0 for b in body_mask_bytes(
+            bytes(data[i:i + T + 1].to(torch.uint8).tolist()))[1:]]
+         for i in ix], dtype=torch.float32)
+    return x, y, w
+
+
 def def_offsets(data):
     """Line offsets starting with 'def '/'class ' (byte-prefix match on
     raw bytes — a data-windowing choice like sentence packing, NOT a
@@ -729,6 +768,10 @@ def main():
     ap.add_argument("--shuffle-files", type=int, default=None, metavar="SEED",
                     help="seeded shuffle of the file order before packing "
                          "(AN16: removes the sorted-prefix repo bias)")
+    ap.add_argument("--body-loss", action="store_true",
+                    help="AN34/L1: CE loss only on indented body-line "
+                         "bytes (signature/docstring/comments = context); "
+                         "plain arch only, single-factor arm")
     ap.add_argument("--cw", action="store_true",
                     help="AN20: class-balanced loss (downweight string/"
                          "comment prose, upweight keywords/identifiers)")
@@ -781,6 +824,13 @@ def main():
                 tail = 1 if args.arch == "plain" else 4
                 return get_batch_anchored(data, B, T, _o, tail)
             return _f(data, B, T)  # val stays uniformly random
+    if args.body_loss and args.arch == "plain":
+        _base_fn2 = batch_fn
+
+        def batch_fn(data, B, T, _b=_base_fn2):  # noqa: F811
+            if data is train:
+                return get_batch_body(data, B, T)
+            return _b(data, B, T)
     if len(train) < args.ctx + 2:
         raise SystemExit("shard too small — increase --chars")
 
@@ -790,8 +840,16 @@ def main():
     model.train()
     last = {}
     for step in range(1, args.steps + 1):
-        x, y = batch_fn(train, args.B, args.ctx)
-        if args.cw and args.arch == "plain":
+        _batch = batch_fn(train, args.B, args.ctx)
+        x, y = _batch[0], _batch[1]
+        _w = _batch[2] if len(_batch) > 2 else None
+        if _w is not None:
+            logits, _ = model(x)
+            per = F.cross_entropy(
+                logits.view(-1, logits.size(-1)), y.reshape(-1),
+                reduction="none").view(y.shape)
+            loss = (per * _w).sum() / _w.sum().clamp(min=1.0)
+        elif args.cw and args.arch == "plain":
             cw_cls = classify_bytes(bytes(y.reshape(-1).tolist()))
             loss_w = torch.tensor([CW_WEIGHTS[c] for c in cw_cls],
                                   dtype=torch.float32).reshape(y.shape)
