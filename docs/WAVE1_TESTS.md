@@ -617,3 +617,28 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   live levers (w1-cap512, Wave E).
 - Local queue after t13: **t14 first** (highest expected information),
   then t9-shuffle (decision rule).
+
+## Runbook — post-Wave-E sequence (2026-12-23, mechanical execution)
+Wave E = run **51250700310** (ctx512, w1-w6, 3000 steps × 20 shards,
+rounds=1; shards ETA ~10:15 UTC, then aggregate → val).
+1. `gh run view 51250700310` — when `val` succeeds, dispatch
+   **V2 shard eval**: `train_run=51250700310 arch=plain ctx=512
+   shards_json=[0..19] max_tokens=512` → merged E6-164 on the
+   `e6-results` branch → run `e6_analyze` + `e6_failure_taxonomy`
+   locally on the merged jsonl (the AN32 chain row for the era model).
+2. Ship the averaged ckpt: **V2 artifact courier**
+   (`train_run=51250700310 artifact=proposer-r1-avg`) → fetch from
+   `model-artifacts` → local `bind_probe` + E7 agentic run
+   (`--tasks pdf,csv,refactor --byte-format`, pypdf/reportlab
+   installed) — the H4/H5 corpus-diversity tests (Wave E includes
+   pypdf/reportlab for the first time with the AN9 merge fix).
+3. Dispatch **V2 arm hunt** with wave-1 arms (design table in
+   V2_IDEAS.md "Arm-hunt wave-1"): w1-cap512, w1-seg512, w1-eos,
+   w1-seed1, w1-seed2, w1-dedup — all `wave2..6=true` to match Wave E.
+4. Local (one resident, AN24): t13 (running, ETA ~13:00) → E6-40 +
+   taxonomy + bind_probe → **t14 = t7-config + `--eos-func`**
+   (pre-registered prediction in AN34) → t9-shuffle if still needed.
+5. Decision point after wave-1 table: if ANY arm stmt > 1/40 → ×3
+   seeds + full-164; if all ≤ 1/40 → the binding constraint is
+   confirmed at data/capacity scale → plan the ~50M d768 arm on the
+   wave-4+ corpus (AN11 gate) as the next fleet era.
