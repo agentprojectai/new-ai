@@ -1,0 +1,168 @@
+# V2 arm hunt — fan EXPERIMENT ARMS across the 20-VM fleet (AN33).
+#
+# One matrix job per arm: train -> E6-40 eval -> analyzer + bind
+# taxonomy, all serial INSIDE the job; arms run in parallel up to the
+# concurrency cap. This replaces the sandbox's sequential matrix chains
+# (WAVE1_TESTS chains A-S): a 20-arm wave is ONE wall-clock wave.
+# The sandbox keeps only the tiny screening runs; anything that needs
+# >30 min of training goes here.
+#
+# arms_json: JSON array of arm objects; keys and defaults are documented
+# in scripts/arm_hunt_job.py (name/steps/chars/ctx/d/layers/arch/seed/
+# extra_args/eos/limit/max_tokens/save_ckpt/shard).
+# Run-level inputs select the corpus wave (shared by all arms so the
+# wave stays the controlled background).
+#
+# Results: every arm uploads artifact `arm-<name>` (metrics + SCR
+# jsonl); the collect job merges a markdown table into the step summary
+# AND force-pushes it to the `arm-results` branch — the artifact CDN is
+# unreachable from the sandbox, git is the courier (same pattern as the
+# e6-results collector).
+
+name: V2 arm hunt
+
+on:
+  workflow_dispatch:
+    inputs:
+      arms_json:
+        description: 'JSON array of arm configs (see scripts/arm_hunt_job.py for keys/defaults)'
+        required: true
+        default: '[{"name":"screen-eos","steps":600,"chars":1500000,"ctx":512,"eos":true}]'
+      wave2:
+        description: 'wave-2 corpus (pypdf/reportlab/algorithms, 52MB)'
+        default: 'true'
+        required: true
+      wave3:
+        description: 'wave-3 corpus (20 big repos, 266MB)'
+        default: 'false'
+        required: true
+      wave4:
+        description: 'wave-4 corpus (20 more repos, ~250MB)'
+        default: 'false'
+        required: true
+      wave5:
+        description: 'wave-5 corpus (20 big repos, ~316MB)'
+        default: 'false'
+        required: true
+      wave6:
+        description: 'wave-6 corpus (PyPI sdists, ~513MB)'
+        default: 'false'
+        required: true
+
+permissions:
+  contents: write   # push the merged table to arm-results
+  actions: write
+
+jobs:
+  hunt:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: ${{ fromJson(inputs.arms_json) }}
+    env:
+      ARM_JSON: ${{ toJson(matrix.arm) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-torch-pip-v2
+      - name: Install deps
+        run: pip install torch human-eval
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: work/deps/codecorpus
+          key: corpus-${{ inputs.wave6 }}-${{ inputs.wave5 }}-${{ inputs.wave4 }}-${{ inputs.wave3 }}-${{ inputs.wave2 }}-${{ hashFiles('scripts/fetch_code_corpus.sh', 'scripts/fetch_e7_corpus.sh', 'scripts/fetch_code_corpus_w3.sh', 'scripts/fetch_code_corpus_w4.sh', 'scripts/fetch_code_corpus_w5.sh', 'scripts/fetch_code_corpus_pypi.sh') }}
+          restore-keys: corpus-
+      - name: Fetch code corpus
+        run: bash scripts/fetch_code_corpus.sh
+      - name: Fetch wave-2 corpus
+        if: inputs.wave2 == 'true'
+        run: MERGE=1 bash scripts/fetch_e7_corpus.sh
+      - name: Fetch wave-3 corpus
+        if: inputs.wave3 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w3.sh
+      - name: Fetch wave-4 corpus
+        if: inputs.wave4 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w4.sh
+      - name: Fetch wave-5 corpus
+        if: inputs.wave5 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_w5.sh
+      - name: Fetch wave-6 corpus (PyPI sdists)
+        if: inputs.wave6 == 'true'
+        run: MERGE=1 bash scripts/fetch_code_corpus_pypi.sh
+      - name: Run arm (train + E6 + analysis)
+        run: python3 scripts/arm_hunt_job.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arm-${{ matrix.arm.name }}
+          path: arm_out/
+          if-no-files-found: error
+
+  collect:
+    needs: hunt
+    if: always() && needs.hunt.result != 'cancelled'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: arm-*
+          path: arms
+      - name: Build fleet table
+        run: |
+          python - <<'PY'
+          import glob, json, re, os
+          rows = []
+          for d in sorted(glob.glob('arms/arm-*')):
+              m = glob.glob(os.path.join(d, '*_metrics.txt'))
+              if not m:
+                  rows.append((os.path.basename(d)[4:], 'FAILED', '', '', '', '', ''))
+                  continue
+              txt = open(m[0]).read()
+              arm = re.search(r'ARM (\S+)', txt)
+              val = re.search(r'"val":\s*([0-9.]+)', txt)
+              ana = re.search(r'pass (\d+)/(\d+).*?parse (\d+)/\d+.*?stmt (\d+)/\d+', txt)
+              bind = re.search(r'bind\s+(\d+)', txt)
+              run_ = re.search(r'\brun (\d+)', txt)
+              rows.append((
+                  arm.group(1) if arm else '?',
+                  val.group(1) if val else '-',
+                  f"{ana.group(1)}/{ana.group(2)}" if ana else '-',
+                  ana.group(3) if ana else '-',
+                  ana.group(4) if ana else '-',
+                  bind.group(1) if bind else '-',
+                  run_.group(1) if run_ else '-',
+              ))
+          hdr = '| arm | val | pass | parse | stmt | bind-fail | run |'
+          lines = [hdr, '|---|---|---|---|---|---|---|']
+          lines += [f'| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |'
+                    for r in rows]
+          table = '\n'.join(lines)
+          print(table)
+          open('arm_results.md', 'w').write(table + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('## Arm hunt results\n\n' + table + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arm-results
+          path: arm_results.md
+      - name: Push table to arm-results branch
+        run: |
+          git config user.email "ci@new-ai.local"
+          git config user.name "arm-collector"
+          git add arm_results.md
+          git -c commit.gpgsign=false commit -m "arm hunt ${GITHUB_RUN_ID}" || true
+          git push -f origin HEAD:refs/heads/arm-results

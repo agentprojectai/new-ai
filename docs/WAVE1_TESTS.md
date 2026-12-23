@@ -551,3 +551,35 @@ loop 9× more than prod (5%); loop-rate is a key arm-comparison metric.
   copy path), (c) a standing bind-probe metric (synthetic prompts
   with distinctive param names) to track binding across arms without
   touching the external benchmark.
+
+## AN33 (2026-12-23): the fleet becomes the lab — arm-hunt workflow
+- **Problem**: the matrix's experiment arms ran as SEQUENTIAL sandbox
+  chains (A-S: hours each on 2 CPUs) while the 20-VM fleet only ever
+  ran data-sharding training. The user's directive: split the work
+  across all 20 VMs — "1 hour → 1h/20" — inventing the mechanism if
+  needed.
+- **Build**: `.github/workflows/v2-arm-hunt.yml` +
+  `scripts/arm_hunt_job.py` — one matrix job PER ARM (train → E6-40 →
+  analyzer + bind taxonomy, serial inside the job), arms parallel up
+  to the concurrency cap; a 20-arm wave = ONE wall-clock wave. Arm
+  configs are JSON (defaults in the driver), corpus waves are
+  run-level so the wave stays the controlled background. Results:
+  per-arm artifacts + a merged markdown table in the step summary,
+  force-pushed to the `arm-results` branch (git courier — the artifact
+  CDN is unreachable from the sandbox).
+- **Smoke-tested locally** (mini arm: 30 steps / 200 KB / d128 L2 /
+  E6-3): train→eval→analyzer→taxonomy→staging all green; the test
+  surfaced a real bug first — the three eval harnesses hardcoded
+  d=384/L=6 (no `--d/--layers`), so any non-default-width checkpoint
+  failed to load. Fixed across `v2_humaneval_eval`, `v2_rag_humaneval`,
+  `v2_agentic_eval`.
+- **Bind probe** (`scripts/bind_probe.py`): standing diagnostic for
+  AN32's wall — synthetic generic prompts with nonce vs common
+  parameter names; nonce mentions prove COPY from context (cannot come
+  from pretraining), common-vs-nonce gap = the seen/new asymmetry
+  tiny-python-llm reports. Internal diagnostic only (byte_class_acc
+  class — external benchmarks carry every claim).
+- **Sequencing**: Wave E (run 51250700310, ctx512 era, w1-w6, 3000
+  steps × 20 shards) owns the fleet; arm-hunt waves dispatch after its
+  shards complete. Local sandbox keeps exactly one training resident
+  (AN24): t13 chain now, t9-shuffle next.

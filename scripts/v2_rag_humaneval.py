@@ -147,6 +147,10 @@ def main():
     ap.add_argument("--arch", choices=["plain", "conv", "convar"],
                     default="conv")
     ap.add_argument("--ctx", type=int, default=1024)
+    ap.add_argument("--d", type=int, default=384,
+                    help="model width (must match training)")
+    ap.add_argument("--layers", type=int, default=6,
+                    help="model depth (must match training)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--max-tokens", type=int, default=512)
@@ -174,7 +178,7 @@ def main():
         from v2_train_proposer import ProposerLM, ConvProposer, ConvARProposer
         cls = {"plain": ProposerLM, "conv": ConvProposer,
                "convar": ConvARProposer}[args.arch]
-        model = cls(ctx=args.ctx)
+        model = cls(d=args.d, layers=args.layers, ctx=args.ctx)
         model.load_state_dict(torch.load(args.checkpoint,
                                          map_location="cpu"))
         model.eval()
