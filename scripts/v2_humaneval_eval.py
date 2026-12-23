@@ -112,6 +112,14 @@ def main():
     ap.add_argument("--doc-close", action="store_true",
                     help="if the kept context ends inside a docstring, "
                          "append the closing quotes + indent (AN17)")
+    ap.add_argument("--k", type=int, default=1,
+                    help="proposer: samples per task; k>1 reports "
+                         "pass@k (any of k passes the official tests) — "
+                         "AN14: greedy is arithmetically hopeless at "
+                         "75%% top-1 byte accuracy, so pass@k is the "
+                         "yardstick sampling arms must be judged on")
+    ap.add_argument("--temperature", type=float, default=0.8,
+                    help="proposer sampling temperature when --k > 1")
     args = ap.parse_args()
 
     problems = read_problems()
@@ -210,15 +218,30 @@ def main():
                             if opens % 2 == 1:
                                 add = encode('"""\n    ').tolist()
                                 ids = ids[:max(0, model.ctx - len(add))] + add
-                    new_ids = model.generate(ids, max_new=args.max_tokens)
-                completion_text = "".join(chr(b) for b in new_ids
-                                         if 9 <= b < 128)
-                code = (raw_prompt + ("\n# solution:\n" if args.marker else "")
-                        + completion_text)
-            passed, raw = check(tid, problems[tid], code)
+                    # pass@k (L2): sample k completions, official tests
+                    # decide; first passing completion is kept. k=1 keeps
+                    # the historical greedy protocol exactly.
+                    passed = False
+                    raw = {}
+                    completion_text = ""
+                    for _attempt in range(max(1, args.k)):
+                        new_ids = model.generate(
+                            ids, max_new=args.max_tokens,
+                            temperature=0.0 if args.k == 1
+                            else args.temperature)
+                        completion_text = "".join(
+                            chr(b) for b in new_ids if 9 <= b < 128)
+                        code = (raw_prompt
+                                + ("\n# solution:\n" if args.marker else "")
+                                + completion_text)
+                        passed, raw = check(tid, problems[tid], code)
+                        if passed:
+                            break
+            if args.backend == "minicpm":
+                passed, raw = check(tid, problems[tid], code)
             n_pass += passed
             f.write(json.dumps({
-                "task_id": tid, "passed": passed,
+                "task_id": tid, "passed": passed, "k": args.k,
                 "completion": completion_text[:4000],
                 "result": raw.get("result"),
             }) + "\n")
@@ -226,10 +249,10 @@ def main():
             if i % 10 == 0 or i == len(task_ids):
                 seen = len(done) + i
                 rate = 100 * n_pass / seen
-                print(f"[{seen}/{total}] pass@1 = {n_pass}/{seen} "
+                print(f"[{seen}/{total}] pass@{args.k} = {n_pass}/{seen} "
                       f"({rate:.1f}%)  elapsed {time.time()-t0:.0f}s",
                       flush=True)
-    print(f"\nFINAL {args.backend}: pass@1 = {n_pass}/{total} "
+    print(f"\nFINAL {args.backend}: pass@{args.k} = {n_pass}/{total} "
           f"= {100*n_pass/total:.1f}%  "
           f"({time.time()-t0:.0f}s) -> {args.out}")
 
