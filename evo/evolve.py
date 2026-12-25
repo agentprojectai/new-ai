@@ -59,7 +59,10 @@ class MapElites:
         self.cells: dict[tuple, Organism] = {}
 
     def insert(self, org: Organism):
-        key = descriptor(org.genome)
+        try:
+            key = descriptor(org.genome)
+        except Exception:
+            key = (NB_PARAMS - 1, 0)
         cur = self.cells.get(key)
         if cur is None or org.fitness > cur.fitness:
             self.cells[key] = org
@@ -128,7 +131,11 @@ def run_island(island: int, gens: int, pop: int, steps: int,
         seeds.append(g)
     print(f"[island {island}] gen0: evaluating {len(seeds)} seeds", flush=True)
     for g in seeds:
-        org = eval_organism(g, steps, rng.randrange(1 << 30), cull_log)
+        try:
+            org = eval_organism(g, steps, rng.randrange(1 << 30), cull_log)
+        except Exception as e:
+            cull_log.append(f"seed crash: {type(e).__name__}")
+            org = None
         if org:
             archive.insert(org)
             print(f"  seed fitness={org.fitness:.2f} "
@@ -144,19 +151,24 @@ def run_island(island: int, gens: int, pop: int, steps: int,
             break
         produced = 0
         for _ in range(pop):
-            parent = archive.sample_parent(rng)
-            if parent is None:
-                child = Genome(width=rng.choice([8, 16, 24]),
-                               vocab=V).seed(ctx_rank=rng.choice([2, 4, 6]))
-            else:
-                child = parent.mutate(rng)
-                if child is None:
-                    cull_log.append("mutation produced invalid genome")
-                    continue
-            org = eval_organism(child, steps, rng.randrange(1 << 30), cull_log)
-            if org:
-                archive.insert(org)
-                produced += 1
+            try:
+                parent = archive.sample_parent(rng)
+                if parent is None:
+                    child = Genome(width=rng.choice([8, 16, 24]),
+                                   vocab=V).seed(ctx_rank=rng.choice([2, 4, 6]))
+                else:
+                    child = parent.mutate(rng)
+                    if child is None:
+                        cull_log.append("mutation produced invalid genome")
+                        continue
+                org = eval_organism(child, steps, rng.randrange(1 << 30),
+                                    cull_log)
+                if org:
+                    archive.insert(org)
+                    produced += 1
+            except Exception as e:
+                cull_log.append(f"loop crash (skipped): {type(e).__name__}: "
+                                f"{str(e)[:60]}")
         best = max((o.fitness for o in archive.cells.values()), default=0.0)
         stats_rows.append([gen, len(archive.cells), produced, round(best, 4),
                            round(time.time() - t_start, 1)])
