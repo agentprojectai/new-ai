@@ -33,7 +33,7 @@ def _peak_rss_kb():
 
 @torch.inference_mode()
 def profile(genome_model: GraphModel, vocab_sample: int = 64,
-            batch: int = 1) -> dict:
+            batch: int = 1, probe_long: int = None) -> dict:
     m = genome_model
     m.eval()
     dev = m.embed.weight.device
@@ -47,7 +47,8 @@ def profile(genome_model: GraphModel, vocab_sample: int = 64,
     gc.collect()
     base = _peak_rss_kb()
     max_abs = 0.0
-    for T in (TOKENS["short"], TOKENS["long"]):
+    T_long = probe_long or TOKENS["long"]
+    for T in (TOKENS["short"], T_long):
         x = torch.randint(0, min(vocab_sample, m.g.vocab), (batch, T), device=dev)
         y = torch.full_like(x, -100)
         m.forward_loss(x, y)

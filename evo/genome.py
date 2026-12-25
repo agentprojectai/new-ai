@@ -482,7 +482,7 @@ class GraphModel(nn.Module):
         return out_cache[int(ref)]
 
     # ------- primitive ops -------
-    def _apply(self, n, xs, emb_hist):
+    def _apply_node(self, n, xs, emb_hist):
         op = n["op"]
         W = self.g.width
         p = self.params_by_node[str(n["id"])] if str(n["id"]) in \
@@ -593,12 +593,12 @@ class GraphModel(nn.Module):
                 if n["op"] in STATE_WRITE_OPS:
                     y = None
                     for _ in range(nloop):
-                        y = self._apply(n, xs, hist)
+                        y = self._apply_node(n, xs, hist)
                         self.state[n["state"]] = y
                 else:
                     y = None
                     for _ in range(nloop):
-                        y = self._apply(n, xs, hist)
+                        y = self._apply_node(n, xs, hist)
                         if y is None:
                             break
                         xs = [y] + xs[1:] if len(xs) > 1 else [y]
@@ -641,11 +641,11 @@ class GraphModel(nn.Module):
                 nloop = int(n.get("loop", 1))
                 if n["op"] in STATE_WRITE_OPS:
                     for _ in range(nloop):
-                        y = self._apply(n, xs, hist)
+                        y = self._apply_node(n, xs, hist)
                         self.state[n["state"]] = y
                 else:
                     for _ in range(nloop):
-                        y = self._apply(n, xs, hist)
+                        y = self._apply_node(n, xs, hist)
                         if y is None:
                             break
                         xs = [y] + xs[1:] if len(xs) > 1 else [y]
