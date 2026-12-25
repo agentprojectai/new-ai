@@ -1,5 +1,5 @@
 {
-  "run_id": "evo-gpu-r4",
+  "run_id": "evo-gpu-r5",
   "gpu": "T4",
   "script": "evo/gpu_run.py",
   "requirements": "",
@@ -11,7 +11,7 @@
     "steps": 150,
     "batch": 48,
     "seeds": 3,
-    "max_minutes": 100,
+    "max_minutes": 78,
     "prev_champion_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/evo-arm-r3/arm_champion.json"
   }
 }
