@@ -84,22 +84,28 @@ class MapElites:
 
 def eval_organism(genome: Genome, steps: int, seed: int,
                   cull_log: list) -> Organism | None:
-    err = genome.validate()
-    if err:
-        cull_log.append(f"invalid: {err}")
-        return None
     try:
-        model = GraphModel(genome)
+        err = genome.validate()
+        if err:
+            cull_log.append(f"invalid: {err}")
+            return None
+        try:
+            model = GraphModel(genome)
+        except Exception as e:
+            cull_log.append(f"build fail: {type(e).__name__}")
+            return None
+        prof = profile(model)
+        ok, why = survives(prof)
+        if not ok:
+            cull_log.append(f"HARDWARE CULL: {why}")
+            return None
+        f = evaluate_fitness(model, seed=seed, steps=steps)
+        return Organism(genome=genome, fitness=fitness_scalar(f),
+                        fdict=f, pdict=prof)
     except Exception as e:
-        cull_log.append(f"build fail: {type(e).__name__}")
+        cull_log.append(f"eval crash (culled): {type(e).__name__}: "
+                        f"{str(e)[:60]}")
         return None
-    prof = profile(model)
-    ok, why = survives(prof)
-    if not ok:
-        cull_log.append(f"HARDWARE CULL: {why}")
-        return None
-    f = evaluate_fitness(model, seed=seed, steps=steps)
-    return Organism(genome=genome, fitness=fitness_scalar(f), fdict=f, pdict=prof)
 
 
 def run_island(island: int, gens: int, pop: int, steps: int,
