@@ -97,3 +97,37 @@ the finish line** (dispatch 17:06:53Z + boot ~8 min + 100-min evolution
 was not. Fixes: r5 uses `max_minutes: 78`; finalist re-scoring steps
 now bounded (`min(steps*2, 360)` re-score, `min(steps*3, 540)`
 held-out). Rule: `boot + max_minutes + 30 ≤ 120`.
+
+## GPU round 4 (evo-gpu-r4) — results (complete)
+
+All 10 islands populated (the inference-leak fix held on CUDA), 94.3-min
+wall, adaptive steps hit the floor (60 — preflight measured T4 tok/s
+lower than modeled at batch 48). Global champion (isl1): `gate →
+outer_write(λ0.9) → dual outer_read`, 4-slot×64 state, 17,894 params,
+gate PASS (max_act 140), rescore 8.37 stable, heldout_acc 0.109,
+400-step curve 56 → 2.26. **Fourth independent replication** of the
+associative-memory core (round-1 ARM: 2×45; ARM r1: 16×48; ARM r2:
+4×48+conv; GPU r4: 4×64 dual-read). Channel note: results push lagged
+script end by ~100 min — patience, not failure, is the right response
+to a missing results dir.
+
+## Champion head-to-head (identical budget: 110 steps, seeds 4242/777/31337)
+
+| champion | fitness mean ±sd | query acc |
+|---|---|---|
+| gpu_r4 (17.9k params) | 10.70 ±0.14 | 0.062 |
+| arm_r1 isl19 (7.6k) | 11.89 ±0.79 | 0.083 |
+| **arm_r2 isl14 (8.8k)** | **10.93 ±0.075** | **0.156** |
+
+Winner: **isl14** (`conv → outer_write(λ0.9) → outer_read → gate`, raw
+skip) — best accuracy, tightest variance. Sent to Stage 2.
+
+## Stage 2 — evo-onto-r1 (dispatched 2026-12-25 22:50Z)
+
+Locked isl14 graph → 262-id byte tokenizer → real-code corpus
+(requests/flask/pydantic/uvicorn, 48 MB cap, no benchmark text) →
+85-min training budget, val in bits/byte, streaming generation sample.
+Success criteria: bits/byte well below the 4.7-4.8 untrained-zone,
+monotone val curve, coherent-ish generation sample, gate PASS at the
+new vocab. (r5's champion push still pending at dispatch time; if it
+lands and wins the head-to-head, it becomes the next ontogeny seed.)
