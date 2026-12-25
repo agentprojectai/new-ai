@@ -90,3 +90,17 @@ A champion genome is locked and trainable: fresh-init training on the
 synthetic mixture shows monotone loss descent (loss 3.0→1.9 with 3× steps
 in the smoke). Stage-2 proper — training the locked graph on real
 coding/tool-use corpora — is the next program phase.
+
+## Round-2 directives (from round-1 post-mortem)
+
+1. **Multi-seed fitness averaging** — round-1 fitness used one training
+   seed; the champion's score varies 1.9–10.4 across seeds at 200 steps
+   (single-seed selection noise). Round 2: fitness = mean over 3 seeds,
+   finalists re-scored at 3× steps.
+2. **Curriculum on horizon** — start T=32, expand to 64 for finalists;
+   tiny graphs need shorter horizons to build state representations first.
+3. **Deeper islands** — 20 islands × 20 generations with the stability
+   gate, now that the fitness landscape is honest.
+4. **Stage-2 (ontogeny)** — lock the round-2 champion graph and train on
+   real coding/tool-use corpora (the champion contract already supports
+   this: `Genome.from_dict` → `GraphModel`).
