@@ -31,7 +31,7 @@ def _peak_rss_kb():
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def profile(genome_model: GraphModel, vocab_sample: int = 64,
             batch: int = 1, probe_long: int = None) -> dict:
     m = genome_model
