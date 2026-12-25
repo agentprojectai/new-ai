@@ -155,7 +155,7 @@ def make_batch(rng: random.Random, B=8, T=48, tasks=None):
 # ---------------------------------------------------------------- scoring
 def evaluate_fitness(model, seed: int = 0, steps: int = 90, B: int = 8,
                      T: int = 48, lr: float = 3e-3, record_every: int = 10,
-                     log=None) -> dict:
+                     log=None, device=None) -> dict:
     """Train from random init on the task mixture; return the fitness dict.
 
     learning_speed = -(median late slope of val loss)  (higher = faster)
@@ -163,12 +163,14 @@ def evaluate_fitness(model, seed: int = 0, steps: int = 90, B: int = 8,
     """
     rng = random.Random(seed)
     torch.manual_seed(seed)
+    dev = device or next(model.parameters()).device
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     losses = []
     t0 = time.perf_counter()
     ntok = 0
     for step in range(steps):
         X, Y = make_batch(rng, B=B, T=T)
+        X, Y = X.to(dev), Y.to(dev)
         loss = model.forward_loss(X, Y)
         opt.zero_grad()
         loss.backward()
@@ -190,6 +192,7 @@ def evaluate_fitness(model, seed: int = 0, steps: int = 90, B: int = 8,
     with torch.inference_mode():
         for _ in range(4):
             X, Y = make_batch(rng, B=B, T=T)
+            X, Y = X.to(dev), Y.to(dev)
             logits = model.forward_stream(X)
             L = min(logits.shape[1], Y.shape[1])
             pred = logits[:, :L].argmax(-1)

@@ -1,7 +1,16 @@
 {
-  "run_id": "test-003",
+  "run_id": "evo-gpu-r3",
   "gpu": "T4",
-  "script": "test_weights.py",
+  "script": "evo/gpu_run.py",
   "requirements": "",
-  "output_dir": "/content/output"
+  "output_dir": "/content/output",
+  "args": {
+    "islands": 10,
+    "gens": 8,
+    "pop": 8,
+    "steps": 150,
+    "batch": 48,
+    "seeds": 3,
+    "max_minutes": 100
+  }
 }
