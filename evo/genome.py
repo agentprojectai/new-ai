@@ -160,8 +160,9 @@ class Genome:
     def mutate(self, rng: random.Random):
         g = copy.deepcopy(self)
         g.rng = rng
-        ops = [g.m_add_node, g.m_drop_node, g.m_mutate_op, g.m_rewire,
-               g.m_mutate_param, g.m_mutate_width]
+        ops = [g.m_add_node, g.m_add_node, g.m_drop_node, g.m_mutate_op,
+               g.m_rewire, g.m_rewire, g.m_mutate_param, g.m_mutate_width,
+               g.m_add_state, g.m_drop_state]
         for _ in range(6):
             fn = rng.choice(ops)
             err = fn(rng)
@@ -279,6 +280,73 @@ class Genome:
             n["loop"] = max(1, min(8, int(n.get("loop", 1)) + rng.choice([-1, 1])))
         return None
 
+    def m_add_state(self, rng):
+        if len(self.states) >= 6:
+            return "stateful enough"
+        name = f"s{rng.randrange(1000)}"
+        kind = rng.random()
+        if kind < 0.5:
+            self.states[name] = [rng.choice([2, 4, 8, 16]), self.width]
+        else:
+            self.states[name] = [self.width]
+        # clone a writer so the old state stays written; rewire one reader
+        writers = [n for n in self.nodes if n["op"] in STATE_WRITE_OPS]
+        readers = [n for n in self.nodes if n["op"] in STATE_READ_OPS]
+        if writers:
+            src = rng.choice(writers)
+            nid = max(n["id"] for n in self.nodes) + 1
+            clone = {"id": nid, "op": src["op"],
+                     "inputs": list(src["inputs"]), "state": name,
+                     "decay": src.get("decay", 0.9), "loop": src.get("loop", 1)}
+            self.nodes.append(clone)
+        if readers:
+            r = rng.choice(readers)
+            old_ref = next((x for x in r["inputs"]
+                            if isinstance(x, str) and x.startswith("state:")),
+                           None)
+            # only steal the reader if its old state keeps another reader;
+            # otherwise clone the reader too
+            steal = False
+            if old_ref:
+                n_read_old = sum(
+                    1 for m in self.nodes
+                    for x in m["inputs"]
+                    if isinstance(x, str) and x == old_ref)
+                steal = n_read_old >= 2
+            if steal:
+                for i, x in enumerate(r["inputs"]):
+                    if isinstance(x, str) and x == old_ref:
+                        r["inputs"][i] = f"state:{name}"
+                        break
+            else:
+                nid = max(n["id"] for n in self.nodes) + 1
+                clone = {"id": nid, "op": r["op"],
+                         "inputs": [f"state:{name}" if isinstance(x, str)
+                                    and x.startswith("state:") else x
+                                    for x in r["inputs"]],
+                         "loop": r.get("loop", 1)}
+                if r["op"] == "nonlin":
+                    clone["act"] = r.get("act", "tanh")
+                if r["op"] == "conv":
+                    clone["kernel"] = r.get("kernel", 3)
+                self.nodes.append(clone)
+        return None
+
+    def m_drop_state(self, rng):
+        if len(self.states) <= 1:
+            return "need one state"
+        name = rng.choice(sorted(self.states))
+        others = [n2 for n2 in sorted(self.states) if n2 != name]
+        repl = rng.choice(others)
+        for n in self.nodes:
+            if n["op"] in STATE_WRITE_OPS and n.get("state") == name:
+                n["state"] = repl
+            for i, x in enumerate(n["inputs"]):
+                if isinstance(x, str) and x == f"state:{name}":
+                    n["inputs"][i] = f"state:{repl}"
+        del self.states[name]
+        return None
+
     def m_mutate_width(self, rng):
         f = rng.choice([0.75, 1.25, 1.5])
         nw = max(8, min(512, int(self.width * f)))
@@ -379,7 +447,7 @@ class GraphModel(nn.Module):
                                                  (1 - n.get("decay", 0.9)))))
             m.lam = nn.Parameter(lam)
             if op == "outer_write":
-                R = shp[0]
+                R = shp[0] if len(shp) > 1 else 1
                 m.kw = nn.Parameter(
                     torch.randn(R, W) / math.sqrt(W))
         return m
@@ -438,13 +506,22 @@ class GraphModel(nn.Module):
             return a * torch.sigmoid(p.w(b))
         if op == "outer_write":
             s = self.state[n["state"]]
+            squeeze_back = s.dim() == 2          # 1-D state [W]
+            s4 = s.unsqueeze(1) if squeeze_back else s
             lam = torch.sigmoid(p.lam)
+            if squeeze_back:
+                lam = lam.unsqueeze(1)           # [1, W] over R=1
             key, val = self._to_vec(xs[0]), self._to_vec(xs[-1])
             kproj = torch.tanh(F.linear(key, p.kw))
             upd = torch.einsum("br,bw->brw", kproj, val)
-            return lam * s + upd
+            out = lam * s4 + upd
+            return out.squeeze(1) if squeeze_back else out
         if op == "outer_read":
-            s = xs[0] if xs[0].dim() == 3 else self._xs_state_fallback(n)
+            s = xs[0]
+            if s.dim() == 2:                     # vec-shaped state [W]
+                s = s.unsqueeze(1)
+            elif s.dim() != 3:
+                s = self._xs_state_fallback(n)
             k = self._to_vec(xs[1])
             r = torch.einsum("brw,bw->br", s, k)
             R = r.shape[1]

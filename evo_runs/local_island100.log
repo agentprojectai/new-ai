@@ -4,3 +4,7 @@
   seed fitness=3.03 (params=1,310 projRAM=60.0MB O(1)=True (+0.0MB@16k) 13544 tok/s nodes=4 states=1 maxloop=1)
 [island 100] gen 0: cells=3 new=7 best=12.761
 [island 100] gen 1: cells=5 new=8 best=12.761
+[island 100] gen 2: cells=5 new=9 best=15.307
+[island 100] gen 3: cells=5 new=10 best=19.735
+[island 100] gen 4: cells=5 new=8 best=19.735
+[island 100] gen 5: cells=5 new=9 best=19.735

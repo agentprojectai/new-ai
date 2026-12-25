@@ -1,7 +1,7 @@
 digraph island100_champion {
   rankdir=TB; node [shape=box, fontsize=10];
-  x [label="input 38→12", color=blue];
-  sm [label="state m[6, 12]", shape=cylinder, color=darkgreen];
+  x [label="input 38→18", color=blue];
+  sm [label="state m[6, 18]", shape=cylinder, color=darkgreen];
   n0 [label="0: gate"];
   n1 [label="1: outer_write λ=0.9"];
   n2 [label="2: outer_read"];
@@ -18,5 +18,5 @@ digraph island100_champion {
   n2 -> n3;
   n0 -> n3;
   n3 -> n4;
-  n0 -> n4;
+  n2 -> n4;
 }
