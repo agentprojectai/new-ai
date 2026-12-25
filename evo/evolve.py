@@ -85,8 +85,12 @@ class MapElites:
         return out
 
 
-def eval_organism(genome: Genome, steps: int, seed: int,
-                  cull_log: list) -> Organism | None:
+SCREEN_SEED = 4242   # fixed screening batches: fair comparison
+
+
+def eval_organism(genome: Genome, steps: int, seed: int = SCREEN_SEED,
+                  cull_log: list | None = None) -> Organism | None:
+    cull_log = [] if cull_log is None else cull_log
     try:
         err = genome.validate()
         if err:
@@ -98,6 +102,7 @@ def eval_organism(genome: Genome, steps: int, seed: int,
             cull_log.append(f"build fail: {type(e).__name__}")
             return None
         prof = profile(model)
+        model.reset_state(1)          # purge any probe-resident tensors
         ok, why = survives(prof)
         if not ok:
             cull_log.append(f"HARDWARE CULL: {why}")
@@ -109,6 +114,20 @@ def eval_organism(genome: Genome, steps: int, seed: int,
         cull_log.append(f"eval crash (culled): {type(e).__name__}: "
                         f"{str(e)[:60]}")
         return None
+
+
+def _write_metrics(outdir, island, gens_done, archive, cull_log, wall_min):
+    if not archive.cells:
+        m = {"island": island, "status": "empty", "gens_done": gens_done}
+    else:
+        champ = max(archive.cells.values(), key=lambda o: o.fitness)
+        m = {"island": island, "status": "ok", "gens_done": gens_done,
+             "cells": len(archive.cells), "wall_min": round(wall_min, 1),
+             "best_fitness": round(champ.fitness, 4),
+             "best_acc": round(champ.fdict["recall_acc"], 4),
+             "culls": len(cull_log),
+             "champion_params": champ.pdict.get("params")}
+    json.dump(m, open(os.path.join(outdir, "metrics.json"), "w"), indent=1)
 
 
 def run_island(island: int, gens: int, pop: int, steps: int,
@@ -126,13 +145,13 @@ def run_island(island: int, gens: int, pop: int, steps: int,
     # --- generation 0: seeds ---
     seeds = init_genomes or []
     while len(seeds) < max(2, pop // 3):
-        g = Genome(width=rng.choice([8, 12, 16, 24]),
-                   vocab=V).seed(ctx_rank=rng.choice([2, 4, 6]))
+        g = Genome(width=rng.choice([12, 16, 24, 32, 48]),
+                   vocab=V).seed(ctx_rank=rng.choice([4, 8, 16]))
         seeds.append(g)
     print(f"[island {island}] gen0: evaluating {len(seeds)} seeds", flush=True)
     for g in seeds:
         try:
-            org = eval_organism(g, steps, rng.randrange(1 << 30), cull_log)
+            org = eval_organism(g, steps, SCREEN_SEED, cull_log)
         except Exception as e:
             cull_log.append(f"seed crash: {type(e).__name__}")
             org = None
@@ -153,16 +172,15 @@ def run_island(island: int, gens: int, pop: int, steps: int,
         for _ in range(pop):
             try:
                 parent = archive.sample_parent(rng)
-                if parent is None:
-                    child = Genome(width=rng.choice([8, 16, 24]),
-                                   vocab=V).seed(ctx_rank=rng.choice([2, 4, 6]))
+                if parent is None or rng.random() < 0.15:
+                    child = Genome(width=rng.choice([12, 16, 24, 32, 48, 96]),
+                                   vocab=V).seed(ctx_rank=rng.choice([4, 8, 16]))
                 else:
                     child = parent.mutate(rng)
                     if child is None:
                         cull_log.append("mutation produced invalid genome")
                         continue
-                org = eval_organism(child, steps, rng.randrange(1 << 30),
-                                    cull_log)
+                org = eval_organism(child, steps, SCREEN_SEED, cull_log)
                 if org:
                     archive.insert(org)
                     produced += 1
@@ -187,11 +205,33 @@ def run_island(island: int, gens: int, pop: int, steps: int,
             w = csv.writer(f)
             w.writerow(["gen", "cells", "new", "best_fitness", "secs"])
             w.writerows(stats_rows)
+        with open(os.path.join(outdir, "cull_log.txt"), "w") as f:
+            f.write("\n".join(cull_log[-400:]))
+        _write_metrics(outdir, island, gen + 1, archive, cull_log,
+                       (time.time() - t_start) / 60)
 
     if not archive.cells:
         print(f"[island {island}] EMPTY archive", flush=True)
         return None
     champ = max(archive.cells.values(), key=lambda o: o.fitness)
+    # multi-seed re-score: same-genome fitness noise measured at 1.9-10.4x
+    # across seeds, so screening fitness alone is not trustworthy
+    rescored = []
+    for s in range(3):
+        m2 = GraphModel(champ.genome)
+        f2 = evaluate_fitness(m2, seed=90210 + s, steps=steps * 2)
+        rescored.append(fitness_scalar(f2))
+    rescore_mean = sum(rescored) / len(rescored)
+    print(f"[island {island}] champion re-score (3 fresh seeds x "
+          f"{steps*2} steps): mean={rescore_mean:.3f} "
+          f"fits={[round(x, 2) for x in rescored]}", flush=True)
+    try:
+        mm = json.load(open(os.path.join(outdir, "metrics.json")))
+    except Exception:
+        mm = {"island": island}
+    mm["champion_rescore_mean"] = round(rescore_mean, 4)
+    mm["champion_rescore_fits"] = [round(x, 4) for x in rescored]
+    json.dump(mm, open(os.path.join(outdir, "metrics.json"), "w"), indent=1)
     print(f"[island {island}] CHAMPION fitness={champ.fitness:.3f} "
           f"acc={champ.fdict['recall_acc']:.3f} "
           f"({format_profile(champ.pdict)})", flush=True)
@@ -206,16 +246,34 @@ def merge_islands(pattern: str, outdir: str):
     import torch as _t
     files = sorted(glob.glob(pattern))
     if not files:
-        print("no island archives found"); return None
-    global_best = None
+        raise SystemExit("no island archives found — merge inputs are "
+                         "missing; check artifact names/pattern")
+    # screening fitness is noisy (measured 1.9-10.4x across seeds): take
+    # the top-K screen candidates and crown by multi-seed re-score mean.
+    cands = []
     for fp in files:
         data = json.load(open(fp))
         for key, cell in data.get("cells", {}).items():
-            if global_best is None or cell["fitness"] > global_best[0]:
-                global_best = (cell["fitness"], cell["genome"], fp, key)
-    if not global_best:
-        print("no cells in island archives"); return None
-    fit, gdict, src, key = global_best
+            cands.append((cell["fitness"], cell["genome"], fp, key))
+    if not cands:
+        raise SystemExit("no cells in island archives")
+    cands.sort(key=lambda c: -c[0])
+    shortlist = cands[:8]
+    rescored = []
+    for fit, gdict, fp, key in shortlist:
+        g2 = Genome.from_dict(gdict)
+        fits = []
+        for s in range(3):
+            m2 = GraphModel(g2)
+            f2 = evaluate_fitness(m2, seed=90210 + s, steps=120)
+            fits.append(fitness_scalar(f2))
+        mean = sum(fits) / len(fits)
+        rescored.append((mean, fit, gdict, fp, key, fits))
+        print(f"  candidate {fp.split('/')[-2]} cell {key}: "
+              f"screen={fit:.3f} rescore={mean:.3f} "
+              f"fits={[round(x, 2) for x in fits]}", flush=True)
+    mean, fit, gdict, src, key, fits = max(rescored, key=lambda c: c[0])
+    print(f"crowned by RESCORE mean {mean:.3f} (screen {fit:.3f})")
     g = Genome.from_dict(gdict)
     os.makedirs(outdir, exist_ok=True)
     json.dump(g.to_dict(), open(os.path.join(outdir, "champion.json"), "w"),
@@ -229,13 +287,26 @@ def merge_islands(pattern: str, outdir: str):
     print("profile:", format_profile(prof))
     ok, why = survives(prof)
     print("hardware gate:", "PASS" if ok else f"FAIL ({why})")
-    f = evaluate_fitness(m, seed=12345, steps=60)
-    print("fresh-init fitness check:",
-          {k: round(v, 3) if isinstance(v, float) else v for k, v in f.items()},
-          "scalar:", round(fitness_scalar(f), 3))
+    fits = []
+    for s in range(3):
+        m2 = GraphModel(g)
+        f = evaluate_fitness(m2, seed=12345 + s, steps=60)
+        fits.append(fitness_scalar(f))
+        print(f"fresh-init fitness (seed {12345+s}): "
+              f"{fitness_scalar(f):.3f}", flush=True)
     json.dump({"champion": g.to_dict(), "island_fitness": fit,
-               "profile": prof, "fresh_fitness": f},
-              open(os.path.join(outdir, "champion_summary.json"), "w"), indent=1)
+               "crown_rescore_mean": round(mean, 4),
+               "crown_rescore_fits": [round(x, 4) for x in fits],
+               "crown_source": src, "crown_cell": key,
+               "profile": prof, "rescore_fits": fits,
+               "rescore_mean": sum(fits) / len(fits)},
+              open(os.path.join(outdir, "champion_summary.json"), "w"),
+              indent=1)
+    json.dump({"global_champion_fitness": fit,
+               "rescore_mean": round(sum(fits) / len(fits), 4),
+               "profile": {k: (round(v, 4) if isinstance(v, float) else v)
+                           for k, v in prof.items()}},
+              open(os.path.join(outdir, "metrics.json"), "w"), indent=1)
     return g
 
 
