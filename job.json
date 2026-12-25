@@ -1,17 +1,19 @@
 {
-  "run_id": "evo-gpu-r5",
+  "run_id": "evo-onto-r1",
   "gpu": "T4",
-  "script": "evo/gpu_run.py",
+  "script": "evo/ontogeny.py",
   "requirements": "",
   "output_dir": "/content/output",
   "args": {
-    "islands": 10,
-    "gens": 8,
-    "pop": 8,
-    "steps": 150,
-    "batch": 48,
-    "seeds": 3,
-    "max_minutes": 78,
-    "prev_champion_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/evo-arm-r3/arm_champion.json"
+    "champion_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/evo-arm-r4/arm_champion_r2.json",
+    "corpus_repos": "psf/requests pallets/flask pydantic/pydantic encode/uvicorn",
+    "corpus_mb": 48,
+    "steps": 3000,
+    "batch": 32,
+    "seq_len": 128,
+    "lr": 0.003,
+    "eval_every": 150,
+    "sample_bytes": 300,
+    "max_minutes": 85
   }
 }
