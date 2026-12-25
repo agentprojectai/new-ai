@@ -104,3 +104,13 @@ coding/tool-use corpora — is the next program phase.
 4. **Stage-2 (ontogeny)** — lock the round-2 champion graph and train on
    real coding/tool-use corpora (the champion contract already supports
    this: `Genome.from_dict` → `GraphModel`).
+
+## GPU channel (Colab T4, round-2 dispatch)
+
+The GPU channel runs any script committed to `main` via `job.json`
+({run_id, gpu, script, requirements, output_dir}); artifacts written to
+`/content/output` return as `results/<run_id>/`. Dispatched:
+`evo-gpu-r2` — 10 islands × 7 gens × 6 offspring × 160 steps × 2 seeds,
+B=32 on T4, horizon curriculum (32→48→64), finalist re-eval at 3× steps,
+full artifact export (archives, champion.pt checkpoints, plots,
+summary.json). Multi-seed fitness is the round-2 selection fix.
