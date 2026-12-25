@@ -1,0 +1,7 @@
+{
+  "run_id": "test-001",
+  "gpu": "T4",
+  "script": "test_gpu.py",
+  "requirements": "",
+  "output_dir": "/content/output"
+}
