@@ -83,10 +83,24 @@ jobs:
           python3 -m evo.evolve \
             --merge 'islands/island-*/archive.json' \
             --out evo_runs/champion | tee evo_runs/merge_log.txt
+      - name: Upload champion artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: champion
+          path: |
+            evo_runs/champion/
+            evo_runs/merge_log.txt
+          if-no-files-found: warn
       - name: Commit champion into the branch
         run: |
           git config user.name "evo-bot"
           git config user.email "evo-bot@users.noreply.github.com"
           git add evo_runs/champion evo_runs/merge_log.txt
           git commit -m "evo: global champion (20-island ARM64 run, automated)" || echo "nothing to commit"
-          git push origin HEAD:${GITHUB_REF_NAME}
+          ok=0
+          for i in 1 2 3 4; do
+            if git pull --rebase -q origin "$GITHUB_REF_NAME" && \
+               git push origin "HEAD:$GITHUB_REF_NAME"; then ok=1; break; fi
+            sleep 15
+          done
+          [ "$ok" = "1" ] || echo "push failed after retries"
