@@ -6,6 +6,9 @@ name: evo-islands
 # commits it into the branch (genome json + graphviz + summary).
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/evo-islands.yaml']
   workflow_dispatch:
     inputs:
       gens:
