@@ -1,0 +1,132 @@
+# 20-island ARM phylogeny round — CPU-side evolution run in parallel with
+# the Colab GPU job. Islands run as a 20-way matrix; a merge job downloads
+# every island's archive, picks the global champion, re-validates it
+# (multi-seed, fresh-init) and commits results back to the dispatching
+# branch. NEVER touches job.json (that file triggers the Colab GPU VM).
+#
+# Dispatch (from the arena branch):
+#   gh workflow run cpu-arm.yml --ref <branch> \
+#     -f run_tag=evo-arm-r3 -f gens=8 -f pop=10 -f steps=110
+
+name: ARM evolution battery
+
+on:
+  workflow_dispatch:
+    inputs:
+      islands:
+        description: 'islands (matrix size, max 20)'
+        default: '20'
+        required: false
+      gens:
+        description: 'generations per island'
+        default: '8'
+        required: false
+      pop:
+        description: 'evaluations per generation'
+        default: '10'
+        required: false
+      steps:
+        description: 'training steps per screening eval'
+        default: '110'
+        required: false
+      max_minutes:
+        description: 'per-island wall budget (minutes)'
+        default: '40'
+        required: false
+      run_tag:
+        description: 'results directory tag'
+        default: 'evo-arm'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  island:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        island: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install torch
+        run: pip install torch numpy matplotlib --quiet
+      - name: Evolve island ${{ matrix.island }}
+        run: |
+          N=${{ matrix.island }}
+          MAXN=${{ inputs.islands }}
+          if [ "$N" -ge "$MAXN" ]; then
+            echo "island $N >= islands $MAXN — skipping"
+            exit 0
+          fi
+          python3 -m evo.evolve \
+            --island "$N" \
+            --gens ${{ inputs.gens }} \
+            --pop ${{ inputs.pop }} \
+            --steps ${{ inputs.steps }} \
+            --max-minutes ${{ inputs.max_minutes }} \
+            --out evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}
+      - name: Upload island archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-${{ matrix.island }}
+          path: evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}/
+          retention-days: 14
+
+  merge:
+    needs: island
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      BRANCH: ${{ github.ref_name }}
+      TAG: ${{ inputs.run_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch numpy matplotlib --quiet
+      - name: Download island artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ github.run_id }} -D dl_tmp --pattern 'island-*'
+      - name: Assemble + merge archives
+        run: |
+          mkdir -p "evo_runs/$TAG"
+          cp -r dl_tmp/island-* "evo_runs/$TAG/" 2>/dev/null || true
+          ls "evo_runs/$TAG"
+          python3 -m evo.evolve \
+            --merge "evo_runs/$TAG/island_*/archive.json" \
+            --out "evo_runs/$TAG/champion"
+      - name: Commit results to ${{ github.ref_name }}
+        run: |
+          git config user.email "ci@new-ai.local"
+          git config user.name "arm-evo"
+          git add -f "evo_runs/$TAG"
+          git -c commit.gpgsign=false commit -m \
+            "evo: $TAG results (20-island ARM round) [skip ci]" || true
+          ok=0
+          for i in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then ok=1; break; fi
+            echo "push attempt $i failed — rebase and retry"
+            git fetch origin "$BRANCH" --depth=1 || true
+            git reset --soft "origin/$BRANCH"
+            git -c commit.gpgsign=false commit -m \
+              "evo: $TAG results (20-island ARM round) [skip ci]" || true
+            sleep 10
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::push failed after retries — results remain in run artifacts"
+            exit 1
+          fi
