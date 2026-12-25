@@ -1,0 +1,162 @@
+{
+ "gpu_r4": {
+  "width": 64,
+  "vocab": 38,
+  "nodes": [
+   {
+    "id": 0,
+    "op": "gate",
+    "inputs": [
+     "x",
+     "x"
+    ],
+    "loop": 1
+   },
+   {
+    "id": 1,
+    "op": "outer_write",
+    "inputs": [
+     "x",
+     0
+    ],
+    "state": "m",
+    "decay": 0.9,
+    "loop": 1
+   },
+   {
+    "id": 2,
+    "op": "outer_read",
+    "inputs": [
+     "state:m",
+     0
+    ],
+    "loop": 1
+   },
+   {
+    "id": 4,
+    "op": "outer_read",
+    "inputs": [
+     "x",
+     "x"
+    ],
+    "loop": 1
+   }
+  ],
+  "states": {
+   "m": [
+    4,
+    64
+   ]
+  },
+  "out_node": 4
+ },
+ "arm_r1": {
+  "width": 48,
+  "vocab": 38,
+  "nodes": [
+   {
+    "id": 0,
+    "op": "norm",
+    "inputs": [
+     "x"
+    ],
+    "loop": 1
+   },
+   {
+    "id": 1,
+    "op": "outer_write",
+    "inputs": [
+     "x",
+     0
+    ],
+    "state": "m",
+    "decay": 0.9,
+    "loop": 1
+   },
+   {
+    "id": 2,
+    "op": "outer_read",
+    "inputs": [
+     "state:m",
+     0
+    ],
+    "loop": 1
+   },
+   {
+    "id": 3,
+    "op": "nonlin",
+    "inputs": [
+     2
+    ],
+    "act": "gelu",
+    "loop": 1
+   },
+   {
+    "id": 4,
+    "op": "norm",
+    "inputs": [
+     "x"
+    ],
+    "loop": 1
+   }
+  ],
+  "states": {
+   "m": [
+    16,
+    48
+   ]
+  },
+  "out_node": 3
+ },
+ "arm_r2": {
+  "width": 48,
+  "vocab": 38,
+  "nodes": [
+   {
+    "id": 0,
+    "op": "conv",
+    "inputs": [
+     "x"
+    ],
+    "loop": 1,
+    "kernel": 5
+   },
+   {
+    "id": 1,
+    "op": "outer_write",
+    "inputs": [
+     "x",
+     0
+    ],
+    "state": "m",
+    "decay": 0.9,
+    "loop": 1
+   },
+   {
+    "id": 2,
+    "op": "outer_read",
+    "inputs": [
+     "state:m",
+     0
+    ],
+    "loop": 1
+   },
+   {
+    "id": 3,
+    "op": "gate",
+    "inputs": [
+     2,
+     "x"
+    ],
+    "loop": 1
+   }
+  ],
+  "states": {
+   "m": [
+    4,
+    48
+   ]
+  },
+  "out_node": 3
+ }
+}
