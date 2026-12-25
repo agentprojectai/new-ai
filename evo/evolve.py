@@ -245,16 +245,34 @@ def merge_islands(pattern: str, outdir: str):
     import torch as _t
     files = sorted(glob.glob(pattern))
     if not files:
-        print("no island archives found"); return None
-    global_best = None
+        raise SystemExit("no island archives found — merge inputs are "
+                         "missing; check artifact names/pattern")
+    # screening fitness is noisy (measured 1.9-10.4x across seeds): take
+    # the top-K screen candidates and crown by multi-seed re-score mean.
+    cands = []
     for fp in files:
         data = json.load(open(fp))
         for key, cell in data.get("cells", {}).items():
-            if global_best is None or cell["fitness"] > global_best[0]:
-                global_best = (cell["fitness"], cell["genome"], fp, key)
-    if not global_best:
-        print("no cells in island archives"); return None
-    fit, gdict, src, key = global_best
+            cands.append((cell["fitness"], cell["genome"], fp, key))
+    if not cands:
+        raise SystemExit("no cells in island archives")
+    cands.sort(key=lambda c: -c[0])
+    shortlist = cands[:8]
+    rescored = []
+    for fit, gdict, fp, key in shortlist:
+        g2 = Genome.from_dict(gdict)
+        fits = []
+        for s in range(3):
+            m2 = GraphModel(g2)
+            f2 = evaluate_fitness(m2, seed=90210 + s, steps=120)
+            fits.append(fitness_scalar(f2))
+        mean = sum(fits) / len(fits)
+        rescored.append((mean, fit, gdict, fp, key, fits))
+        print(f"  candidate {fp.split('/')[-2]} cell {key}: "
+              f"screen={fit:.3f} rescore={mean:.3f} "
+              f"fits={[round(x, 2) for x in fits]}", flush=True)
+    mean, fit, gdict, src, key, fits = max(rescored, key=lambda c: c[0])
+    print(f"crowned by RESCORE mean {mean:.3f} (screen {fit:.3f})")
     g = Genome.from_dict(gdict)
     os.makedirs(outdir, exist_ok=True)
     json.dump(g.to_dict(), open(os.path.join(outdir, "champion.json"), "w"),
@@ -276,6 +294,9 @@ def merge_islands(pattern: str, outdir: str):
         print(f"fresh-init fitness (seed {12345+s}): "
               f"{fitness_scalar(f):.3f}", flush=True)
     json.dump({"champion": g.to_dict(), "island_fitness": fit,
+               "crown_rescore_mean": round(mean, 4),
+               "crown_rescore_fits": [round(x, 4) for x in fits],
+               "crown_source": src, "crown_cell": key,
                "profile": prof, "rescore_fits": fits,
                "rescore_mean": sum(fits) / len(fits)},
               open(os.path.join(outdir, "champion_summary.json"), "w"),

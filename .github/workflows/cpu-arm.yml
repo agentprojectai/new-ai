@@ -76,7 +76,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: island-${{ matrix.island }}
+          name: island_${{ matrix.island }}
           path: evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}/
           retention-days: 14
 
@@ -100,12 +100,19 @@ jobs:
       - name: Download island artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download ${{ github.run_id }} -D dl_tmp --pattern 'island-*'
+        run: |
+          gh run download ${{ github.run_id }} -D dl_tmp --pattern 'island_*'
+          test -n "$(ls dl_tmp 2>/dev/null)" || { echo "::error::no island artifacts downloaded"; exit 1; }
       - name: Assemble + merge archives
         run: |
           mkdir -p "evo_runs/$TAG"
-          cp -r dl_tmp/island-* "evo_runs/$TAG/" 2>/dev/null || true
+          for d in dl_tmp/island_*; do
+            n=$(basename "$d")
+            mkdir -p "evo_runs/$TAG/$n"
+            cp -r "$d"/. "evo_runs/$TAG/$n/"
+          done
           ls "evo_runs/$TAG"
+          test "$(ls evo_runs/$TAG/island_*/archive.json 2>/dev/null | wc -l)" -ge 1 || { echo "::error::no archive.json in artifacts"; exit 1; }
           python3 -m evo.evolve \
             --merge "evo_runs/$TAG/island_*/archive.json" \
             --out "evo_runs/$TAG/champion"
