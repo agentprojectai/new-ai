@@ -39,7 +39,8 @@ def descriptor(g: Genome) -> tuple[int, int]:
     from .genome import quantized_bytes
     m = GraphModel(g)
     w4, st, n = quantized_bytes(m)
-    p_bucket = min(NB_PARAMS - 1, max(0, int(math.log2(max(2, n))) - 6))
+    # log2 params relative to 256: 256->0, 512->1, 1k->2, 2k->3, 4k->4, 8k+->5
+    p_bucket = min(NB_PARAMS - 1, max(0, int(math.log2(max(2, n))) - 8))
     ratio = st / max(1.0, w4)
     s_bucket = min(NB_STATE - 1, int(ratio * 4))
     return (p_bucket, s_bucket)
