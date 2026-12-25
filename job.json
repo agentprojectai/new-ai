@@ -1,7 +1,15 @@
 {
-  "run_id": "test-002",
+  "run_id": "evo-gpu-r2",
   "gpu": "T4",
-  "script": "test_gpu.py",
+  "script": "evo/gpu_run.py",
   "requirements": "",
-  "output_dir": "/content/output"
+  "output_dir": "/content/output",
+  "args": {
+    "islands": 10,
+    "gens": 7,
+    "pop": 6,
+    "steps": 160,
+    "seeds": 2,
+    "batch": 32
+  }
 }
