@@ -558,10 +558,12 @@ class GraphModel(nn.Module):
         if cache is None:
             cache = self._router_cache = {}
         if R not in cache or cache[R].device != device:
+            # build on CPU (generators are CPU-bound) then move to the
+            # compute device — GPU-safe and deterministic
             with torch.inference_mode(False):     # usable under autograd
                 gen = torch.Generator().manual_seed(1234 + R)
-                cache[R] = torch.randn(R, self.g.width, generator=gen,
-                                       device=device, dtype=dtype) / R ** 0.5
+                t = torch.randn(R, self.g.width, generator=gen) / R ** 0.5
+            cache[R] = t.to(device=device, dtype=dtype)
         return cache[R]
 
     def _xs_state_fallback(self, n):
@@ -618,6 +620,10 @@ class GraphModel(nn.Module):
                     logits[mask], tgt[mask], ignore_index=-100,
                     reduction="sum")
                 ntok = ntok + mask.sum()
+        if float(ntok) == 0.0:
+            # no labeled positions: grad-connected zero (harmless step)
+            z = sum(p.sum() for p in self.head.parameters()) * 0.0
+            return z
         return total / ntok.clamp(min=1.0)
 
     def forward_stream(self, tokens):
