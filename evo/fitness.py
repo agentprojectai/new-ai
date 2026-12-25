@@ -49,12 +49,13 @@ def gen_vartrack(rng: random.Random, T=48):
         x = rng.randrange(V_BASE)
         toks += [_enc_var(v), _enc_val(x)]
         vals[v] = x
-    for _ in range(rng.randint(6, T - 8)):
+    budget = max(4, (T - len(toks) - 2) // 2)   # room for query pair
+    for _ in range(rng.randint(4, budget)):
         v = rng.randrange(nvar)
         x = rng.randrange(V_BASE)
         toks += [_enc_var(v), _enc_val(x)]
         vals[v] = x
-        if rng.random() < 0.15:
+        if rng.random() < 0.15 and len(toks) < T - 2:
             toks.append(V_SPECIAL["sep"])
     qv = rng.randrange(nvar)
     toks += [V_SPECIAL["query"], _enc_var(qv)]
@@ -70,7 +71,7 @@ def gen_nestscope(rng: random.Random, T=48):
     toks = [V_SPECIAL["bos"]]
     depth = 0
     maxd = 5
-    for _ in range(rng.randint(8, T - 6)):
+    for _ in range(rng.randint(8, max(8, T - 4))):
         if depth <= 0 or rng.random() < 0.5:
             if depth < maxd:
                 toks.append(_enc_var(0))          # open
@@ -93,7 +94,7 @@ def gen_statemachine(rng: random.Random, T=48):
     k = rng.choice([3, 4, 5])
     toks = [V_SPECIAL["bos"]]
     state = 0
-    for _ in range(rng.randint(6, T - 6)):
+    for _ in range(rng.randint(6, max(6, T - 4))):
         op = rng.randrange(V_BASE)
         toks.append(_enc_var(op % 6))
         state = (state + op) % k
@@ -107,7 +108,7 @@ def gen_codediff(rng: random.Random, T=48):
     """rolling line buffer under insert/delete ops; query a slot's content."""
     buf = [rng.randrange(V_BASE) for _ in range(4)]
     toks = [V_SPECIAL["bos"]]
-    for _ in range(rng.randint(4, (T - 10) // 2)):
+    for _ in range(rng.randint(4, max(4, (T - 8) // 3))):
         op = rng.random()
         if op < 0.5:                               # insert at pos
             pos = rng.randrange(len(buf) + 1)
@@ -138,9 +139,16 @@ def make_batch(rng: random.Random, B=8, T=48, tasks=None):
     """Pad a batch of mixed-task samples to [B, T] inputs + targets."""
     tasks = tasks or list(TASKS)
     xs, ys = [], []
-    for _ in range(B):
+    tries = 0
+    while len(xs) < B and tries < B * 8:
+        tries += 1
         g = TASKS[rng.choice(tasks)]
         x, y = g(rng, T)
+        if len(x) > T or not any(t != -100 for t in y):
+            continue                     # overlong or unlabeled: regenerate
+        xs.append(x); ys.append(y)
+    while len(xs) < B:                   # deterministic safe fallback
+        x, y = gen_vartrack(rng, T)
         xs.append(x[:T]); ys.append(y[:T])
     maxlen = max(len(x) for x in xs)
     pad = V_SPECIAL["pad"]
