@@ -405,10 +405,12 @@ def main():
         fin_rows = []
         for c in finalists:
             g = Genome.from_dict(c["genome"])
-            mean, det = multi_seed_score(g, steps * 2, args.batch, 48,
-                                         device, seeds=args.seeds)
+            mean, det = multi_seed_score(g, min(steps * 2, 360),
+                                         args.batch, 48, device,
+                                         seeds=args.seeds)
             m = GraphModel(g).to(device)
-            f_ho = evaluate_fitness(m, seed=HELDOUT_SEED, steps=steps * 3,
+            f_ho = evaluate_fitness(m, seed=HELDOUT_SEED,
+                                    steps=min(steps * 3, 540),
                                     B=args.batch, T=48, device=device)
             fin_rows.append({
                 "island": c["island"], "params": c["params"],

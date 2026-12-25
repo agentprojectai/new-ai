@@ -88,3 +88,12 @@ r4 champion is validated.
 3. Later: Titans-style momentum op, per-channel delta decay,
    entropy/byte-patching for ontogeny throughput (see
    RESEARCH_NOTES.md §2/§3).
+
+### r4 post-mortem (added after dispatch)
+
+**evo-gpu-r4 produced no artifacts: killed by the 120-min VM timeout at
+the finish line** (dispatch 17:06:53Z + boot ~8 min + 100-min evolution
++ ~20 min finalists/curve ≈ 121 min). Engine healthy — schedule margin
+was not. Fixes: r5 uses `max_minutes: 78`; finalist re-scoring steps
+now bounded (`min(steps*2, 360)` re-score, `min(steps*3, 540)`
+held-out). Rule: `boot + max_minutes + 30 ≤ 120`.
