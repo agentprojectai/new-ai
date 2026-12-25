@@ -61,3 +61,32 @@ python3 -m evo.evolve --merge 'evo_runs/island_*/archive.json' --out evo_runs/ch
 never touches the genome format (topology + hyperparameters only), so a
 champion is a *blank-slate architecture* ready for Stage-2 (ontogeny)
 training on real coding corpora.
+
+## Round-1 phylogeny results (20 concurrent ARM64 islands, 2026-12-18)
+
+Workflow run 51757594005: 20 islands × 14 generations × 14 offspring ×
+100 training steps, every organism hardware-gated before training.
+
+**Global champion** (`evo_runs/champion/champion.json`, committed by CI):
+an *associative-memory controller* — input → outer_write (λ=0.9) into a
+2-slot, width-45 state → outer_read + residual skip → tanh → output head.
+5,708 params, 8.7k tok/s streaming, O(1) memory verified (flat RSS to 16k
+tokens), hardware gate PASS.
+
+**Selection-pressure hardening discovered during the round** (all fixed
+and permanent in the engine):
+1. *Explosive-graph exploit* — a multiplicative outer-product loop with no
+   normalization reached init loss 2.7e14 and was rewarded for "stabilizing
+   from explosion". Fix: activation-magnitude probe in the profiler
+   (cull > 1e4) + fitness clipping (loss_drop ≤ 5, explosive init ×0.01).
+2. *Island fragility* — a single mutant crashing the whole island: full
+   crash isolation (mutation/eval/insert paths), per-organism culls.
+3. *MAP-Elites descriptor collapse* — params-bucket offset bug put every
+   body in one row; fixed so the grid actually spans body sizes.
+
+## Stage-2 (ontogeny) contract
+
+A champion genome is locked and trainable: fresh-init training on the
+synthetic mixture shows monotone loss descent (loss 3.0→1.9 with 3× steps
+in the smoke). Stage-2 proper — training the locked graph on real
+coding/tool-use corpora — is the next program phase.
