@@ -1,0 +1,20 @@
+GLOBAL CHAMPION fitness=405926464039396617224192.000 from islands/island-17/archive.json cell 3_0
+digraph g {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→20", color=blue];
+  sm [label="state m[2, 20]", shape=cylinder, color=darkgreen];
+  n2 [label="2: outer_read"];
+  n3 [label="3: mul x2"];
+  n4 [label="4: outer_write λ=0.778"];
+  n3 [peripheries=2];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> n3;
+  x -> n3;
+  x -> n4;
+  n3 -> n4;
+  n4 -> sm [style=dashed, color=darkgreen];
+}
+profile: params=2,058 projRAM=60.0MB O(1)=True (+11.8MB@16k) 14896 tok/s nodes=3 states=1 maxloop=2
+hardware gate: PASS
+fresh-init fitness check: {'learning_speed': 2.29, 'recall_acc': 0.286, 'final_loss': 3.426, 'init_loss': 268501324390400.0, 'loss_drop': 268501324390396.56, 'train_secs': 0.65, 'tok_per_sec': 35446.4} scalar: 537002648780908.75

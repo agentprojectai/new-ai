@@ -1,0 +1,16 @@
+digraph global_champion {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→20", color=blue];
+  sm [label="state m[2, 20]", shape=cylinder, color=darkgreen];
+  n2 [label="2: outer_read"];
+  n3 [label="3: mul x2"];
+  n4 [label="4: outer_write λ=0.778"];
+  n3 [peripheries=2];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> n3;
+  x -> n3;
+  x -> n4;
+  n3 -> n4;
+  n4 -> sm [style=dashed, color=darkgreen];
+}
