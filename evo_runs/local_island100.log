@@ -8,3 +8,9 @@
 [island 100] gen 3: cells=5 new=10 best=19.735
 [island 100] gen 4: cells=5 new=8 best=19.735
 [island 100] gen 5: cells=5 new=9 best=19.735
+[island 100] gen 6: cells=5 new=9 best=19.735
+[island 100] gen 7: cells=5 new=6 best=19.735
+[island 100] gen 8: cells=5 new=7 best=19.735
+[island 100] gen 9: cells=5 new=8 best=36.478
+[island 100] CHAMPION fitness=36.478 acc=0.310 (params=3,332 projRAM=60.0MB O(1)=True (+0.0MB@16k) 5610 tok/s nodes=6 states=1 maxloop=2)
+[island 100] hardware culls: 0/19 gate events

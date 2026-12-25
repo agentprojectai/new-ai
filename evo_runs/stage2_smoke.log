@@ -1,0 +1,3 @@
+champion genome: width 18 states {'m': [6, 18]} nodes 5
+steps=90: drop=6.57 acc=0.115 final_loss=3.010 scalar=14.0
+steps=300: drop=0.54 acc=0.192 final_loss=1.873 scalar=1.9

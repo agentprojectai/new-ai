@@ -48,6 +48,15 @@
     2
    ],
    "loop": 1
+  },
+  {
+   "id": 5,
+   "op": "outer_read",
+   "inputs": [
+    1,
+    1
+   ],
+   "loop": 2
   }
  ],
  "states": {
@@ -56,5 +65,5 @@
    18
   ]
  },
- "out_node": 3
+ "out_node": 5
 }

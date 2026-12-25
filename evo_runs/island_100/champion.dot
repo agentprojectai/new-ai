@@ -7,7 +7,8 @@ digraph island100_champion {
   n2 [label="2: outer_read"];
   n3 [label="3: add"];
   n4 [label="4: lin"];
-  n3 [peripheries=2];
+  n5 [label="5: outer_read x2"];
+  n5 [peripheries=2];
   x -> n0;
   x -> n0;
   x -> n1;
@@ -19,4 +20,6 @@ digraph island100_champion {
   n0 -> n3;
   n3 -> n4;
   n2 -> n4;
+  n1 -> n5;
+  n1 -> n5;
 }
