@@ -1,7 +1,18 @@
 {
- "width": 20,
+ "width": 45,
  "vocab": 38,
  "nodes": [
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
   {
    "id": 2,
    "op": "outer_read",
@@ -13,30 +24,28 @@
   },
   {
    "id": 3,
-   "op": "mul",
+   "op": "nonlin",
    "inputs": [
-    2,
-    "x"
+    2
    ],
-   "loop": 2
+   "act": "tanh",
+   "loop": 1
   },
   {
    "id": 4,
-   "op": "outer_write",
+   "op": "add",
    "inputs": [
-    "x",
-    3
+    2,
+    1
    ],
-   "loop": 1,
-   "state": "m",
-   "decay": 0.778
+   "loop": 1
   }
  ],
  "states": {
   "m": [
    2,
-   20
+   45
   ]
  },
- "out_node": 3
+ "out_node": 4
 }
