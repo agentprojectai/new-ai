@@ -1,0 +1,94 @@
+name: evo-islands
+
+# Bottom-up neuroevolution on free GitHub-hosted ARM64 runners.
+# 20 independent island populations evolve concurrently (matrix strategy);
+# a merge job collects every island archive, picks the global champion and
+# commits it into the branch (genome json + graphviz + summary).
+
+on:
+  workflow_dispatch:
+    inputs:
+      gens:
+        description: 'generations per island'
+        type: number
+        default: 10
+      pop:
+        description: 'offspring per generation'
+        type: number
+        default: 10
+      steps:
+        description: 'training steps per organism'
+        type: number
+        default: 90
+
+permissions:
+  contents: write
+
+jobs:
+  island:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        island: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install torch (CPU, ARM)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu || pip install torch
+      - name: Evolve island ${{ matrix.island }}
+        run: |
+          mkdir -p evo_runs/island_${{ matrix.island }}
+          python3 -m evo.evolve \
+            --island ${{ matrix.island }} \
+            --gens ${{ inputs.gens }} \
+            --pop ${{ inputs.pop }} \
+            --steps ${{ inputs.steps }} \
+            --max-minutes 55
+      - name: Upload island artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-${{ matrix.island }}
+          path: |
+            evo_runs/island_${{ matrix.island }}/archive.json
+            evo_runs/island_${{ matrix.island }}/champion.json
+            evo_runs/island_${{ matrix.island }}/champion.dot
+            evo_runs/island_${{ matrix.island }}/log.csv
+          if-no-files-found: warn
+
+  merge:
+    runs-on: ubuntu-24.04-arm
+    needs: [island]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install torch (CPU, ARM)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu || pip install torch
+      - name: Download all island archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: island-*
+          path: islands
+          merge-multiple: false
+      - name: Merge islands -> global champion
+        run: |
+          mkdir -p evo_runs/champion
+          python3 -m evo.evolve \
+            --merge 'islands/island-*/archive.json' \
+            --out evo_runs/champion | tee evo_runs/merge_log.txt
+      - name: Commit champion into the branch
+        run: |
+          git config user.name "evo-bot"
+          git config user.email "evo-bot@users.noreply.github.com"
+          git add evo_runs/champion evo_runs/merge_log.txt
+          git commit -m "evo: global champion (20-island ARM64 run, automated)" || echo "nothing to commit"
+          git push origin HEAD:${GITHUB_REF_NAME}
