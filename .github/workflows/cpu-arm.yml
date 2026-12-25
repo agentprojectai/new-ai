@@ -37,8 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: pip
+          python-version: "3.11" 
       - name: Install torch (CPU, ARM)
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu || pip install torch
       - name: Evolve island ${{ matrix.island }}
@@ -69,8 +68,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: pip
+          python-version: "3.11" 
       - name: Install torch (CPU, ARM)
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu || pip install torch
       - name: Download all island archives
