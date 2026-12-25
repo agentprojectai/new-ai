@@ -210,6 +210,14 @@ def evaluate_fitness(model, seed: int = 0, steps: int = 90, B: int = 8,
 
 
 def fitness_scalar(f: dict) -> float:
-    """Scalarized fitness for ranking (multi-objective → single)."""
-    speed = max(0.0, f["loss_drop"]) * 2.0 + max(0.0, f["learning_speed"]) * 50.0
-    return speed + 3.0 * f["recall_acc"] + 0.05 * math.log10(max(1.0, f["tok_per_sec"]))
+    """Scalarized fitness (multi-objective → single). Numerically unstable
+    organisms (huge init loss) are heavily discounted, not rewarded: the
+    reward is for *learning signal*, not for recovering from explosion."""
+    drop = min(5.0, max(0.0, f["loss_drop"]))
+    speed = min(10.0, max(0.0, f["learning_speed"]) * 50.0)
+    base = drop * 2.0 + speed + 3.0 * f["recall_acc"] + \
+        0.05 * math.log10(max(1.0, f["tok_per_sec"]))
+    if f.get("init_loss", 0.0) > 50.0 or f.get("init_loss", 0.0) <= 0 or \
+            f.get("final_loss", 1.0) <= 0:
+        base *= 0.01
+    return base

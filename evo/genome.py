@@ -579,6 +579,7 @@ class GraphModel(nn.Module):
         self.reset_state(B, dev)
         total = tokens.new_zeros((), dtype=torch.float)
         ntok = tokens.new_zeros((), dtype=torch.float)
+        self.max_abs_seen = 0.0
         hist = []
         for t in range(T):
             emb = self.embed(tokens[:, t])
@@ -602,6 +603,10 @@ class GraphModel(nn.Module):
                             break
                         xs = [y] + xs[1:] if len(xs) > 1 else [y]
                 cache[nid] = y
+            with torch.no_grad():
+                self.max_abs_seen = max(self.max_abs_seen,
+                                        float(cache[self.g.out_node]
+                                              .abs().max()))
             tgt = targets[:, t]
             mask = tgt != -100
             if bool(mask.any()):

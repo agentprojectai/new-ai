@@ -12,6 +12,7 @@ Hard environmental constraints (selection pressure):
 from __future__ import annotations
 
 import gc
+import math
 import resource
 import time
 
@@ -45,10 +46,12 @@ def profile(genome_model: GraphModel, vocab_sample: int = 64,
     # using the streaming-loss path (model-internal memory only) ---
     gc.collect()
     base = _peak_rss_kb()
+    max_abs = 0.0
     for T in (TOKENS["short"], TOKENS["long"]):
         x = torch.randint(0, min(vocab_sample, m.g.vocab), (batch, T), device=dev)
         y = torch.full_like(x, -100)
         m.forward_loss(x, y)
+        max_abs = max(max_abs, getattr(m, "max_abs_seen", 0.0))
         del x, y
     rss_long = _peak_rss_kb()
     growth_mb = max(0, rss_long - base) / 1024.0
@@ -71,6 +74,7 @@ def profile(genome_model: GraphModel, vocab_sample: int = 64,
         "n_nodes": len(m.g.nodes),
         "n_states": len(m.g.states),
         "max_loop": max(int(n.get("loop", 1)) for n in m.g.nodes),
+        "max_activation": max_abs,
     }
 
 
@@ -87,6 +91,10 @@ def survives(prof: dict, ceiling_mb: float = RAM_CEILING_MB,
                        f"(+{prof['rss_growth_long_seq_mb']:.0f} MB @16k)")
     if prof["tokens_per_sec"] < 200:
         return False, f"too slow: {prof['tokens_per_sec']:.0f} tok/s"
+    if prof.get("max_activation", 0.0) > 1e4 or math.isnan(
+            prof.get("max_activation", 0.0)):
+        return False, (f"numerically unstable (max activation "
+                       f"{prof.get('max_activation', 0.0):.2e})")
     return True, "ok"
 
 
