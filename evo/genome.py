@@ -587,12 +587,14 @@ class GraphModel(nn.Module):
         if cache is None:
             cache = self._router_cache = {}
         if R not in cache or cache[R].device != device:
-            # build on CPU (generators are CPU-bound) then move to the
-            # compute device — GPU-safe and deterministic
-            with torch.inference_mode(False):     # usable under autograd
+            # build on CPU (generators are CPU-bound), move to the compute
+            # device, and cache — all under no_grad: tensors created under
+            # inference_mode are poisoned for later autograd use (CUDA
+            # save-for-backward rejects them), no_grad tensors are normal
+            with torch.no_grad():
                 gen = torch.Generator().manual_seed(1234 + R)
                 t = torch.randn(R, self.g.width, generator=gen) / R ** 0.5
-            cache[R] = t.to(device=device, dtype=dtype)
+                cache[R] = t.to(device=device, dtype=dtype)
         return cache[R]
 
     def _xs_state_fallback(self, n):

@@ -102,6 +102,7 @@ def eval_organism(genome: Genome, steps: int, seed: int = SCREEN_SEED,
             cull_log.append(f"build fail: {type(e).__name__}")
             return None
         prof = profile(model)
+        model.reset_state(1)          # purge any probe-resident tensors
         ok, why = survives(prof)
         if not ok:
             cull_log.append(f"HARDWARE CULL: {why}")

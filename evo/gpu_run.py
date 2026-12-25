@@ -101,6 +101,7 @@ def eval_genome(genome, steps, B, T, device, screen=True, cull_log=None):
             return None
         model = model.to(device)
         prof = profile(model, probe_long=PROBE_LONG)
+        model.reset_state(1)          # purge any probe-resident tensors
         ok, why = survives(prof)
         if not ok:
             cull_log.append(f"HARDWARE CULL: {why}")
