@@ -301,7 +301,7 @@ def main():
     args = ap.parse_args()
     jargs, run_id = load_job_args()
     for k in ("islands", "gens", "pop", "steps", "batch", "seeds",
-              "max_minutes"):
+              "max_minutes", "prev_champion_url"):
         if k in jargs:
             setattr(args, k, type(getattr(args, k))(jargs[k]))
 
