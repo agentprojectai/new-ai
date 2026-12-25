@@ -1,0 +1,635 @@
+{
+ "island": 0,
+ "gens_done": 8,
+ "cells": {
+  "4_3": {
+   "fitness": 11.9076,
+   "genome": {
+    "width": 48,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "norm",
+      "inputs": [
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "gelu",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "norm",
+      "inputs": [
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 5,
+      "op": "conv",
+      "inputs": [
+       "x"
+      ],
+      "loop": 1,
+      "kernel": 3
+     },
+     {
+      "id": 6,
+      "op": "conv",
+      "inputs": [
+       1
+      ],
+      "loop": 1,
+      "kernel": 6
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      48
+     ]
+    },
+    "out_node": 3
+   },
+   "acc": 0.15104166666666666,
+   "params": 7583
+  },
+  "5_0": {
+   "fitness": 11.3043,
+   "genome": {
+    "width": 48,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "loop": 1,
+      "act": "silu"
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      48
+     ]
+    },
+    "out_node": 4
+   },
+   "acc": 0.19270833333333334,
+   "params": 8774
+  },
+  "5_2": {
+   "fitness": 4.5884,
+   "genome": {
+    "width": 48,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "add",
+      "inputs": [
+       "x",
+       0
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      48
+     ]
+    },
+    "out_node": 4
+   },
+   "acc": 0.125,
+   "params": 9926
+  },
+  "5_1": {
+   "fitness": 4.4678,
+   "genome": {
+    "width": 80,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 3
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "delta_write",
+      "inputs": [
+       3,
+       "state:m"
+      ],
+      "loop": 2,
+      "state": "m",
+      "decay": 0.823
+     },
+     {
+      "id": 5,
+      "op": "norm",
+      "inputs": [
+       0
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      80
+     ]
+    },
+    "out_node": 4
+   },
+   "acc": 0.19270833333333334,
+   "params": 24214
+  },
+  "3_3": {
+   "fitness": 4.1598,
+   "genome": {
+    "width": 24,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 1,
+      "op": "delta_write",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      24
+     ]
+    },
+    "out_node": 3
+   },
+   "acc": 0.11458333333333333,
+   "params": 3246
+  },
+  "4_1": {
+   "fitness": 4.309,
+   "genome": {
+    "width": 36,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 2
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      8,
+      36
+     ]
+    },
+    "out_node": 3
+   },
+   "acc": 0.140625,
+   "params": 6014
+  },
+  "3_1": {
+   "fitness": 4.3263,
+   "genome": {
+    "width": 24,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 2
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      8,
+      24
+     ]
+    },
+    "out_node": 3
+   },
+   "acc": 0.125,
+   "params": 3446
+  },
+  "4_2": {
+   "fitness": 4.0048,
+   "genome": {
+    "width": 32,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      32
+     ]
+    },
+    "out_node": 3
+   },
+   "acc": 0.16666666666666666,
+   "params": 5606
+  },
+  "5_3": {
+   "fitness": 13.9241,
+   "genome": {
+    "width": 60,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "norm",
+      "inputs": [
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "gelu",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "norm",
+      "inputs": [
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 5,
+      "op": "conv",
+      "inputs": [
+       "x"
+      ],
+      "loop": 1,
+      "kernel": 3
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      60
+     ]
+    },
+    "out_node": 3
+   },
+   "acc": 0.11979166666666667,
+   "params": 10181
+  },
+  "4_0": {
+   "fitness": 12.2399,
+   "genome": {
+    "width": 48,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "loop": 1,
+      "act": "silu"
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      48
+     ]
+    },
+    "out_node": 4
+   },
+   "acc": 0.09375,
+   "params": 6422
+  }
+ }
+}

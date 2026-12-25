@@ -1,0 +1,1 @@
+HARDWARE CULL: numerically unstable (max activation 3.45e+04)

@@ -1,0 +1,2 @@
+loop crash: KeyError: 'decay'
+HARDWARE CULL: numerically unstable (max activation 2.04e+06)

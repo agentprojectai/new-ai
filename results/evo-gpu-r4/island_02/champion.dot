@@ -1,0 +1,16 @@
+digraph island2_champion {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→64", color=blue];
+  sm [label="state m[4, 64]", shape=cylinder, color=darkgreen];
+  n1 [label="1: outer_write λ=0.9"];
+  n2 [label="2: outer_read"];
+  n3 [label="3: add"];
+  n3 [peripheries=2];
+  x -> n1;
+  x -> n1;
+  n1 -> sm [style=dashed, color=darkgreen];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> n3;
+  n1 -> n3;
+}

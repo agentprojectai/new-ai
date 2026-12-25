@@ -1,0 +1,215 @@
+{
+ "run_id": "evo-gpu-r4",
+ "gpu": "Tesla T4",
+ "device": "cuda",
+ "torch": "2.14.1+cu130",
+ "config": {
+  "islands": 10,
+  "gens": 8,
+  "pop": 8,
+  "steps": 150,
+  "batch": 48,
+  "seeds": 3
+ },
+ "status": "complete",
+ "wall_minutes": 94.3,
+ "adaptive_steps": 60,
+ "islands_completed": 10,
+ "island_champions": [
+  {
+   "island": 0,
+   "fitness": 13.9241,
+   "acc": 0.1198,
+   "params": 10181
+  },
+  {
+   "island": 1,
+   "fitness": 15.9585,
+   "acc": 0.151,
+   "params": 17894
+  },
+  {
+   "island": 2,
+   "fitness": 13.1748,
+   "acc": 0.125,
+   "params": 9574
+  },
+  {
+   "island": 3,
+   "fitness": 10.1015,
+   "acc": 0.1615,
+   "params": 4046
+  },
+  {
+   "island": 4,
+   "fitness": 7.2266,
+   "acc": 0.1198,
+   "params": 6154
+  },
+  {
+   "island": 5,
+   "fitness": 4.4646,
+   "acc": 0.1302,
+   "params": 4966
+  },
+  {
+   "island": 6,
+   "fitness": 11.5608,
+   "acc": 0.1406,
+   "params": 5030
+  },
+  {
+   "island": 7,
+   "fitness": 12.2366,
+   "acc": 0.1406,
+   "params": 7003
+  },
+  {
+   "island": 8,
+   "fitness": 5.5858,
+   "acc": 0.1615,
+   "params": 3542
+  },
+  {
+   "island": 9,
+   "fitness": 11.7963,
+   "acc": 0.1615,
+   "params": 4682
+  }
+ ],
+ "finalists": [
+  {
+   "island": 1,
+   "params": 17894,
+   "screen_fitness": 15.9585,
+   "rescore_mean": 8.366,
+   "rescore": {
+    "acc_mean": 0.13194444444444445,
+    "loss_mean": 3.3827626705169678,
+    "fits": [
+     0.116,
+     12.287,
+     12.695
+    ]
+   },
+   "heldout": {
+    "learning_speed": 0.01,
+    "recall_acc": 0.1094,
+    "final_loss": 2.5894,
+    "init_loss": 44.8809,
+    "loss_drop": 42.2916,
+    "train_secs": 15.966,
+    "tok_per_sec": 25975.1903
+   }
+  },
+  {
+   "island": 0,
+   "params": 10181,
+   "screen_fitness": 13.9241,
+   "rescore_mean": 7.425,
+   "rescore": {
+    "acc_mean": 0.13715277777777776,
+    "loss_mean": 2.6101044019063315,
+    "fits": [
+     0.106,
+     11.088,
+     11.08
+    ]
+   },
+   "heldout": {
+    "learning_speed": 0.0024,
+    "recall_acc": 0.1667,
+    "final_loss": 2.1777,
+    "init_loss": 46.0102,
+    "loss_drop": 43.8325,
+    "train_secs": 18.6093,
+    "tok_per_sec": 22285.6072
+   }
+  },
+  {
+   "island": 2,
+   "params": 9574,
+   "screen_fitness": 13.1748,
+   "rescore_mean": 7.903,
+   "rescore": {
+    "acc_mean": 0.14930555555555555,
+    "loss_mean": 2.7720113595326743,
+    "fits": [
+     11.059,
+     0.108,
+     12.544
+    ]
+   },
+   "heldout": {
+    "learning_speed": 0.0156,
+    "recall_acc": 0.1198,
+    "final_loss": 2.2134,
+    "init_loss": 50.5103,
+    "loss_drop": 48.2969,
+    "train_secs": 16.4192,
+    "tok_per_sec": 25258.1777
+   }
+  }
+ ],
+ "global_champion": {
+  "island": 1,
+  "rescore_mean": 8.366,
+  "heldout_acc": 0.1094,
+  "params": 17894,
+  "genome": {
+   "width": 64,
+   "vocab": 38,
+   "nodes": [
+    {
+     "id": 0,
+     "op": "gate",
+     "inputs": [
+      "x",
+      "x"
+     ],
+     "loop": 1
+    },
+    {
+     "id": 1,
+     "op": "outer_write",
+     "inputs": [
+      "x",
+      0
+     ],
+     "state": "m",
+     "decay": 0.9,
+     "loop": 1
+    },
+    {
+     "id": 2,
+     "op": "outer_read",
+     "inputs": [
+      "state:m",
+      0
+     ],
+     "loop": 1
+    },
+    {
+     "id": 4,
+     "op": "outer_read",
+     "inputs": [
+      "x",
+      "x"
+     ],
+     "loop": 1
+    }
+   ],
+   "states": {
+    "m": [
+     4,
+     64
+    ]
+   },
+   "out_node": 4
+  }
+ },
+ "champion_loss_curve_last": [
+  399,
+  2.2588
+ ]
+}
