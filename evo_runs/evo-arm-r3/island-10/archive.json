@@ -1,0 +1,983 @@
+{
+ "island": 10,
+ "gens_done": 8,
+ "cells": {
+  "5_0": {
+   "fitness": 14.2611,
+   "genome": {
+    "width": 48,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "loop": 1,
+      "act": "relu"
+     },
+     {
+      "id": 5,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "state": "s3",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 6,
+      "op": "outer_read",
+      "inputs": [
+       "state:s3",
+       "x"
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      48
+     ],
+     "s3": [
+      48
+     ]
+    },
+    "out_node": 4
+   },
+   "fdict": {
+    "learning_speed": 0.08112714643490668,
+    "recall_acc": 0.0,
+    "final_loss": 2.012589693069458,
+    "init_loss": 37.00646464029948,
+    "loss_drop": 34.99387494723002,
+    "train_secs": 3.401444137999988,
+    "tok_per_sec": 12418.254801866791
+   },
+   "pdict": {
+    "params": 8870,
+    "weights_4bit_mb": 0.0044,
+    "state_mb": 0.001,
+    "projected_inference_mb": 60.0054,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 6834.262,
+    "n_nodes": 6,
+    "n_states": 2,
+    "max_loop": 1,
+    "max_activation": 235.2097
+   }
+  },
+  "4_1": {
+   "fitness": 5.3185,
+   "genome": {
+    "width": 32,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      8,
+      32
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": 0.00877958649680728,
+    "recall_acc": 0.17391304347826086,
+    "final_loss": 1.7474006414413452,
+    "init_loss": 3.819483915964762,
+    "loss_drop": 2.072083274523417,
+    "train_secs": 2.2548929550000025,
+    "tok_per_sec": 18732.59655467767
+   },
+   "pdict": {
+    "params": 5094,
+    "weights_4bit_mb": 0.0025,
+    "state_mb": 0.001,
+    "projected_inference_mb": 60.0036,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 11309.0344,
+    "n_nodes": 4,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 1.0
+   }
+  },
+  "2_3": {
+   "fitness": 4.8084,
+   "genome": {
+    "width": 12,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "lin",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      12
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": 0.006075200626442024,
+    "recall_acc": 0.13043478260869565,
+    "final_loss": 1.9542423486709595,
+    "init_loss": 3.9041252930959067,
+    "loss_drop": 1.9498829444249473,
+    "train_secs": 2.264862988999994,
+    "tok_per_sec": 18650.13477863853
+   },
+   "pdict": {
+    "params": 1802,
+    "weights_4bit_mb": 0.0009,
+    "state_mb": 0.0008,
+    "projected_inference_mb": 60.0017,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 10454.4823,
+    "n_nodes": 4,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 1.0
+   }
+  },
+  "3_3": {
+   "fitness": 4.9889,
+   "genome": {
+    "width": 15,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "s794",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 5,
+      "op": "outer_read",
+      "inputs": [
+       "state:s794",
+       2
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      15
+     ],
+     "s794": [
+      8,
+      15
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": 0.005388296586359483,
+    "recall_acc": 0.21739130434782608,
+    "final_loss": 2.0199310779571533,
+    "init_loss": 3.949187676111857,
+    "loss_drop": 1.9292565981547036,
+    "train_secs": 2.8177660139999716,
+    "tok_per_sec": 14990.598860988472
+   },
+   "pdict": {
+    "params": 2618,
+    "weights_4bit_mb": 0.0013,
+    "state_mb": 0.0014,
+    "projected_inference_mb": 60.0027,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 6773.4781,
+    "n_nodes": 6,
+    "n_states": 2,
+    "max_loop": 1,
+    "max_activation": 1.0
+   }
+  },
+  "4_2": {
+   "fitness": 5.2908,
+   "genome": {
+    "width": 32,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "s577",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 5,
+      "op": "outer_read",
+      "inputs": [
+       "state:s577",
+       0
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      32
+     ],
+     "s577": [
+      32
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": 0.002312319005624975,
+    "recall_acc": 0.17391304347826086,
+    "final_loss": 1.828041434288025,
+    "init_loss": 4.051648298899333,
+    "loss_drop": 2.223606864611308,
+    "train_secs": 3.173751858000003,
+    "tok_per_sec": 13309.169049724733
+   },
+   "pdict": {
+    "params": 6726,
+    "weights_4bit_mb": 0.0034,
+    "state_mb": 0.0022,
+    "projected_inference_mb": 60.0055,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 6297.1426,
+    "n_nodes": 6,
+    "n_states": 2,
+    "max_loop": 1,
+    "max_activation": 1.0
+   }
+  },
+  "3_0": {
+   "fitness": 10.6513,
+   "genome": {
+    "width": 20,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "silu",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "gate",
+      "inputs": [
+       "x",
+       1
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      20
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": -0.0028357476954908143,
+    "recall_acc": 0.17391304347826086,
+    "final_loss": 1.7367244958877563,
+    "init_loss": 6.695807933807373,
+    "loss_drop": 4.959083437919617,
+    "train_secs": 2.4959158030000026,
+    "tok_per_sec": 16923.647804637083
+   },
+   "pdict": {
+    "params": 2978,
+    "weights_4bit_mb": 0.0015,
+    "state_mb": 0.0003,
+    "projected_inference_mb": 60.0018,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 8111.6559,
+    "n_nodes": 5,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 23.7158
+   }
+  },
+  "2_1": {
+   "fitness": 3.7314,
+   "genome": {
+    "width": 16,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      16
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": 0.006266823483863546,
+    "recall_acc": 0.08695652173913043,
+    "final_loss": 2.2377936840057373,
+    "init_loss": 3.708684047063192,
+    "loss_drop": 1.4708903630574546,
+    "train_secs": 2.075938027999996,
+    "tok_per_sec": 20347.428213305066
+   },
+   "pdict": {
+    "params": 1926,
+    "weights_4bit_mb": 0.001,
+    "state_mb": 0.0003,
+    "projected_inference_mb": 60.0012,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 11803.8133,
+    "n_nodes": 4,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 1.0
+   }
+  },
+  "3_1": {
+   "fitness": 4.9294,
+   "genome": {
+    "width": 20,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "silu",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      20
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": -0.004068004087745146,
+    "recall_acc": 0.13043478260869565,
+    "final_loss": 1.8287338018417358,
+    "init_loss": 3.9900918006896973,
+    "loss_drop": 2.1613579988479614,
+    "train_secs": 2.082306485999993,
+    "tok_per_sec": 20285.1983048571
+   },
+   "pdict": {
+    "params": 2558,
+    "weights_4bit_mb": 0.0013,
+    "state_mb": 0.0003,
+    "projected_inference_mb": 60.0016,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 11226.6294,
+    "n_nodes": 4,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 18.114
+   }
+  },
+  "5_2": {
+   "fitness": 10.7696,
+   "genome": {
+    "width": 48,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "loop": 1,
+      "act": "relu"
+     },
+     {
+      "id": 5,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       1
+      ],
+      "state": "s811",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 6,
+      "op": "outer_read",
+      "inputs": [
+       "state:s811",
+       0
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      48
+     ],
+     "s811": [
+      16,
+      48
+     ]
+    },
+    "out_node": 4
+   },
+   "fdict": {
+    "learning_speed": 0.0009533387506944028,
+    "recall_acc": 0.17391304347826086,
+    "final_loss": 1.7394484281539917,
+    "init_loss": 9.1504225730896,
+    "loss_drop": 7.410974144935608,
+    "train_secs": 4.188658901999986,
+    "tok_per_sec": 10084.373301399977
+   },
+   "pdict": {
+    "params": 12662,
+    "weights_4bit_mb": 0.0063,
+    "state_mb": 0.0038,
+    "projected_inference_mb": 60.0102,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 5055.9197,
+    "n_nodes": 7,
+    "n_states": 2,
+    "max_loop": 1,
+    "max_activation": 67.1781
+   }
+  },
+  "4_0": {
+   "fitness": 10.6058,
+   "genome": {
+    "width": 30,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "silu",
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      4,
+      30
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": -0.00411168976640149,
+    "recall_acc": 0.13043478260869565,
+    "final_loss": 2.2584683895111084,
+    "init_loss": 9.150588830312094,
+    "loss_drop": 6.892120440800985,
+    "train_secs": 2.1692418039999666,
+    "tok_per_sec": 19472.241371207067
+   },
+   "pdict": {
+    "params": 4418,
+    "weights_4bit_mb": 0.0022,
+    "state_mb": 0.0005,
+    "projected_inference_mb": 60.0027,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 11270.9021,
+    "n_nodes": 4,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 42.6673
+   }
+  },
+  "5_1": {
+   "fitness": 4.3121,
+   "genome": {
+    "width": 32,
+    "vocab": 38,
+    "nodes": [
+     {
+      "id": 0,
+      "op": "gate",
+      "inputs": [
+       "x",
+       "x"
+      ],
+      "loop": 1
+     },
+     {
+      "id": 1,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 2,
+      "op": "outer_read",
+      "inputs": [
+       0,
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 3,
+      "op": "nonlin",
+      "inputs": [
+       2
+      ],
+      "act": "tanh",
+      "loop": 1
+     },
+     {
+      "id": 4,
+      "op": "outer_write",
+      "inputs": [
+       "x",
+       0
+      ],
+      "state": "m",
+      "decay": 0.9,
+      "loop": 1
+     },
+     {
+      "id": 5,
+      "op": "outer_read",
+      "inputs": [
+       "state:m",
+       0
+      ],
+      "loop": 1
+     },
+     {
+      "id": 6,
+      "op": "gate",
+      "inputs": [
+       3,
+       3
+      ],
+      "loop": 1
+     }
+    ],
+    "states": {
+     "m": [
+      16,
+      32
+     ]
+    },
+    "out_node": 3
+   },
+   "fdict": {
+    "learning_speed": -0.00041929435852718473,
+    "recall_acc": 0.21739130434782608,
+    "final_loss": 1.8595190048217773,
+    "init_loss": 3.584950606028239,
+    "loss_drop": 1.7254316012064614,
+    "train_secs": 2.7794139650000034,
+    "tok_per_sec": 15197.44828654912
+   },
+   "pdict": {
+    "params": 8742,
+    "weights_4bit_mb": 0.0044,
+    "state_mb": 0.002,
+    "projected_inference_mb": 60.0064,
+    "rss_growth_long_seq_mb": 0.0,
+    "o1_memory": true,
+    "tokens_per_sec": 5566.9947,
+    "n_nodes": 7,
+    "n_states": 1,
+    "max_loop": 1,
+    "max_activation": 1.0
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+loop crash (skipped): KeyError: 'decay'
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome

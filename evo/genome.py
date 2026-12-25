@@ -11,6 +11,11 @@ Primitive ops (the whole mutation search space):
   lin         y = W x + b                     (per input edge, concat)
   gate        y = x0 * sigmoid(W x1)          (element-wise gating)
   outer_write s <- lambda*s + x0 (x) x1       (associative memory write)
+  delta_write s <- l*s - b_r (s_r.k)k + b_r a_r x1
+              (gated delta rule: erase each slot's component along the
+               normalized key before writing — DeltaNet/Gated DeltaNet/
+               RWKV-7 family; one step of test-time gradient descent on
+               the associative recall loss, O(1) like outer_write)
   outer_read  y = W_r (s k)                   (read associative memory)
   decay       s <- lambda * s                 (state retention gate)
   norm        y = rmsnorm(x)
@@ -37,15 +42,16 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 # ---------------------------------------------------------------- primitives
-OPS = ("lin", "gate", "outer_write", "outer_read", "decay", "norm",
-       "conv", "nonlin", "add", "mul")
+OPS = ("lin", "gate", "outer_write", "delta_write", "outer_read", "decay",
+       "norm", "conv", "nonlin", "add", "mul")
 NONLINS = ("tanh", "gelu", "relu", "silu")
 # ops that READ state buffers as a possible input
-STATE_READ_OPS = {"outer_read", "decay", "outer_write"}
+STATE_READ_OPS = {"outer_read", "decay", "outer_write", "delta_write"}
 # ops that WRITE a state buffer
-STATE_WRITE_OPS = {"outer_write", "decay"}
+STATE_WRITE_OPS = {"outer_write", "decay", "delta_write"}
 N_INPUTS = {"lin": (1, 2), "gate": 2, "outer_write": 2, "outer_read": 2,
-            "decay": 0, "norm": 1, "conv": 1, "nonlin": 1, "add": 2, "mul": 2}
+            "delta_write": 2, "decay": 0, "norm": 1, "conv": 1, "nonlin": 1,
+            "add": 2, "mul": 2}
 
 
 def _n_in(op):
@@ -446,10 +452,13 @@ class GraphModel(nn.Module):
             lam = torch.full(shp, float(math.log(n.get("decay", 0.9) /
                                                  (1 - n.get("decay", 0.9)))))
             m.lam = nn.Parameter(lam)
-            if op == "outer_write":
+            if op in ("outer_write", "delta_write"):
                 R = shp[0] if len(shp) > 1 else 1
                 m.kw = nn.Parameter(
                     torch.randn(R, W) / math.sqrt(W))
+                if op == "delta_write":
+                    # per-slot write strength, init sigmoid(2.0)=0.88
+                    m.beta = nn.Parameter(torch.full((R,), 2.0))
         return m
 
     # ------- state -------
@@ -515,6 +524,26 @@ class GraphModel(nn.Module):
             kproj = torch.tanh(F.linear(key, p.kw))
             upd = torch.einsum("br,bw->brw", kproj, val)
             out = lam * s4 + upd
+            return out.squeeze(1) if squeeze_back else out
+        if op == "delta_write":
+            s = self.state[n["state"]]
+            squeeze_back = s.dim() == 2          # 1-D state [W] -> R=1
+            s4 = s.unsqueeze(1) if squeeze_back else s
+            lam = torch.sigmoid(p.lam)
+            if squeeze_back:
+                lam = lam.unsqueeze(1)
+            key = self._to_vec(xs[0])
+            val = self._to_vec(xs[-1])
+            khat = key / (key.norm(dim=-1, keepdim=True) + 1e-6)
+            r = torch.einsum("brw,bw->br", s4, khat)      # slot response
+            a = torch.tanh(F.linear(khat, p.kw))          # replacement act
+            beta = torch.sigmoid(p.beta)
+            if squeeze_back:
+                beta = beta[:1].unsqueeze(0)
+            out = (lam * s4
+                   - beta.unsqueeze(-1) * r.unsqueeze(-1)
+                     * khat.unsqueeze(1)
+                   + (beta * a).unsqueeze(-1) * val.unsqueeze(1))
             return out.squeeze(1) if squeeze_back else out
         if op == "outer_read":
             s = xs[0]
