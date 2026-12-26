@@ -1,0 +1,39 @@
+{
+ "run_id": "gpu-live-probe-testgpu-001",
+ "device": "cpu",
+ "stage": 2,
+ "status": "complete",
+ "config": {
+  "champion": "evo_runs/evo-arm-r16/champion/champion.json",
+  "champion_url": "",
+  "resume_pt": "",
+  "corpus_repos": "psf/requests pallets/flask pydantic/pydantic encode/uvicorn",
+  "corpus_mb": 48.0,
+  "corpus_url": "file:///tmp/corpus_prebuild/code_corpus_v1_10mb.txt.gz",
+  "steps": 2200,
+  "batch": 32,
+  "seq_len": 128,
+  "warmup_short": 0,
+  "lr": 0.003,
+  "seed": 20260101,
+  "optimizer": "muon",
+  "eval_every": 400,
+  "sample_bytes": 150,
+  "max_minutes": 15.0,
+  "out": "/tmp/onto_isl16r16_crown"
+ },
+ "corpus_bytes": 10005761,
+ "repos": [
+  "file:///tmp/corpus_prebuild/code_corpus_v1_10mb.txt.gz"
+ ],
+ "train_curve_last": [
+  2199,
+  1.9719
+ ],
+ "val_best": 2.024592638015747,
+ "bits_per_byte_best": 2.9209,
+ "wall_minutes": 7.7,
+ "params": 29302,
+ "nodes": 4,
+ "steps_done": 2200
+}
