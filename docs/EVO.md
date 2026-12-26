@@ -176,3 +176,20 @@ min). Consistent with free-quota exhaustion (~day reset per user).
 old dispatch triggers were dropped, not queued. Ontogeny config is
 ready (isl14 champion, 48 MB real-code corpus, 85-min budget); local
 CPU scaling run reached 2.67 bits/byte and calibrates expectations.
+
+## ZeroGPU channel first contact (2026-12-26 10:11Z dispatch, 10:19Z result)
+
+- **Turnaround: 8 minutes** (vs Colab's ~100-min result lag). device=cuda
+  confirmed; the space echoes job config (run_id, script) in
+  results/<run_id>/zerogpu_result.json.
+- **Contract mismatch:** ontogeny.py's stdout/artifacts did NOT come
+  back (no [ontogeny] lines; only the space's own
+  {"device","loss":0.042,"config"} — a value nothing in our code
+  produces). The gpuss space appears to run its own GPU self-test
+  rather than the submitted script. Today's ~5-10 min budget assumed
+  consumed; no re-fire today.
+- Next attempt (tomorrow): adapt a minimal burst script to the
+  observed contract — print a single final JSON line and write
+  artifacts to every plausible output location (/content/output,
+  ./output, $OUTPUT_DIR) — then verify propagation before spending
+  the budget on a real ontogeny burst.
