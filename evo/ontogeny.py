@@ -164,7 +164,12 @@ def main():
         if k in jargs:
             setattr(args, k, type(getattr(args, k))(jargs[k]))
 
-    os.makedirs(args.out, exist_ok=True)
+    try:
+        os.makedirs(args.out, exist_ok=True)
+    except OSError:
+        args.out = os.path.abspath("output")
+        os.makedirs(args.out, exist_ok=True)
+        print(f"[ontogeny] fallback outdir: {args.out}", flush=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     gpu_name = torch.cuda.get_device_name(0) if device.type == "cuda" \
         else "cpu"
