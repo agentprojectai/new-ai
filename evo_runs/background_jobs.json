@@ -129,6 +129,14 @@
       "tmp_output": "/tmp/onto_seedcheck_r16_s3",
       "status": "completed",
       "output": "evo_runs/onto-seedcheck/"
+    },
+    {
+      "process_id": "r17-watcher-5-minute-polls-98571152",
+      "kind": "arm_watch",
+      "run_id": "51979909224",
+      "tag": "evo-arm-r17",
+      "status": "running",
+      "poll_interval_seconds": 300
     }
   ]
 }

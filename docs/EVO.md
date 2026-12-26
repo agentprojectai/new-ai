@@ -356,3 +356,10 @@ monitoring contract is observed. CPU work continued meanwhile:
 r16's robust merge crown completed a 2200-step ontogeny baseline at
 2.921 bits/byte (`evo_runs/onto-local-r6/`); two fresh-seed repeats are
 running before any burst designation.
+
+The fresh-seed repeats exactly matched isl7_r7 because the active graphs
+are equivalent: r16's `norm` node and isl7's `tanh` node are disconnected;
+both active paths are `outer_write -> outer_read -> gelu`. This is recorded
+in `evo_runs/onto-seedcheck/effective_graph_check.json`; r16 is therefore
+not independent architectural evidence. r17 was dispatched with fresh seed
+base 717171 and a five-minute background watcher.
