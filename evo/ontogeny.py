@@ -226,16 +226,19 @@ def main():
                                f"{VOCAB}: {why}")
 
         # ---- corpus ----
+        corpus = None
         if args.corpus_url:
             gz = os.path.join(args.out, "code_corpus.txt.gz")
-            subprocess.run(["curl", "-sfL", args.corpus_url, "-o", gz],
-                           check=True)
-            raw = gzip.open(gz, "rb").read()
-            corpus = raw
-            print(f"[ontogeny] corpus from cache {args.corpus_url}: "
-                  f"{len(corpus)/1e6:.1f} MB (no fetch time)", flush=True)
-            repos = [args.corpus_url]
-        else:
+            r = subprocess.run(["curl", "-sfL", args.corpus_url, "-o", gz])
+            if r.returncode == 0 and os.path.exists(gz):
+                corpus = gzip.open(gz, "rb").read()
+                print(f"[ontogeny] corpus from cache {args.corpus_url}: "
+                      f"{len(corpus)/1e6:.1f} MB (no fetch time)", flush=True)
+                repos = [args.corpus_url]
+            else:
+                print("[ontogeny] corpus cache download FAILED — falling "
+                      "back to in-run repo fetch", flush=True)
+        if corpus is None:
             repos = args.corpus_repos.split()
             corpus = build_corpus(repos, args.corpus_mb, args.out)
         if len(corpus) < 200_000:
