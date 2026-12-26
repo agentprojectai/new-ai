@@ -234,6 +234,7 @@ def run_island(island: int, gens: int, pop: int, steps: int,
     except Exception:
         mm = {"island": island}
     mm["champion_rescore_mean"] = round(rescore_mean, 4)
+    mm["task_T"] = task_T
     mm["champion_rescore_fits"] = [round(x, 4) for x in rescored]
     json.dump(mm, open(os.path.join(outdir, "metrics.json"), "w"), indent=1)
     print(f"[island {island}] CHAMPION fitness={champ.fitness:.3f} "
@@ -355,7 +356,8 @@ def main():
         print(f"[island {args.island}] warm-started with "
               f"{len(init_genomes)} champions", flush=True)
     run_island(args.island, args.gens, args.pop, args.steps, outdir,
-               max_minutes=args.max_minutes, init_genomes=init_genomes)
+               max_minutes=args.max_minutes, init_genomes=init_genomes,
+               task_T=args.task_T)
 
 
 if __name__ == "__main__":
