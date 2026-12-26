@@ -1,0 +1,29 @@
+digraph island15_champion {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→48", color=blue];
+  sm [label="state m[4, 48]", shape=cylinder, color=darkgreen];
+  ss764 [label="state s764[48]", shape=cylinder, color=darkgreen];
+  n1 [label="1: outer_write λ=0.9"];
+  n2 [label="2: outer_read"];
+  n3 [label="3: nonlin relu"];
+  n4 [label="4: norm"];
+  n5 [label="5: outer_write λ=0.9"];
+  n6 [label="6: outer_read"];
+  n7 [label="7: outer_write λ=0.653"];
+  n3 [peripheries=2];
+  x -> n1;
+  x -> n1;
+  n1 -> sm [style=dashed, color=darkgreen];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> n3;
+  x -> n4;
+  x -> n5;
+  x -> n5;
+  n5 -> ss764 [style=dashed, color=darkgreen];
+  ss764 -> n6 [style=dashed];
+  x -> n6;
+  n2 -> n7;
+  ss764 -> n7 [style=dashed];
+  n7 -> sm [style=dashed, color=darkgreen];
+}

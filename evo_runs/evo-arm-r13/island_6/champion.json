@@ -1,0 +1,110 @@
+{
+ "width": 16,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 0,
+   "op": "gate",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    0
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:m",
+    0
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "gate",
+   "inputs": [
+    2,
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 4,
+   "op": "conv",
+   "inputs": [
+    0
+   ],
+   "loop": 2,
+   "kernel": 3
+  },
+  {
+   "id": 5,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    0
+   ],
+   "state": "s371",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 6,
+   "op": "outer_read",
+   "inputs": [
+    "state:s371",
+    0
+   ],
+   "loop": 1
+  },
+  {
+   "id": 7,
+   "op": "add",
+   "inputs": [
+    4,
+    4
+   ],
+   "loop": 1
+  },
+  {
+   "id": 8,
+   "op": "outer_read",
+   "inputs": [
+    7,
+    "state:m"
+   ],
+   "loop": 2
+  },
+  {
+   "id": 9,
+   "op": "norm",
+   "inputs": [
+    4
+   ],
+   "loop": 2
+  }
+ ],
+ "states": {
+  "m": [
+   16,
+   16
+  ],
+  "s371": [
+   16,
+   16
+  ]
+ },
+ "out_node": 8
+}
