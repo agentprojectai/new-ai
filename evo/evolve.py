@@ -324,6 +324,9 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=55.0)
     ap.add_argument("--merge", default=None,
                     help="glob of island archives to merge")
+    ap.add_argument("--task-T", type=int, default=48,
+                    help="sequence length for fitness tasks (longer = "
+                         "more memory interference)")
     ap.add_argument("--seed-json", default="",
                     help="comma-separated URLs of champion genome jsons "
                          "to warm-start this island with")
