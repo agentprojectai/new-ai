@@ -1,0 +1,1 @@
+{"device": "cuda", "loss": 0.042, "config": {"run_id": "evo-onto-burst1", "script": "evo/ontogeny.py"}}
