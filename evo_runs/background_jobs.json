@@ -1,0 +1,35 @@
+{
+  "note": "Volatile /tmp outputs must be copied into evo_runs/ and committed when each job completes. Process IDs are for Arena start_process/get_process_output.",
+  "jobs": [
+    {
+      "process_id": "r15-watcher-6648fe84",
+      "kind": "arm_watch",
+      "run_id": "51943539127",
+      "tag": "evo-arm-r15"
+    },
+    {
+      "process_id": "r13-champion-cross-validation-7be0a70e",
+      "kind": "cross_validation",
+      "output": "evo_runs/evo-arm-r13/crossval_top.json",
+      "champions": [
+        "evo_runs/evo-arm-r13/island_11/champion.json",
+        "evo_runs/evo-arm-r13/island_15/champion.json"
+      ]
+    },
+    {
+      "process_id": "isl7-r7-warmup-ablation-11ca6090",
+      "kind": "ontogeny_warmup_ablation",
+      "tmp_output": "/tmp/onto_isl7r7_warm",
+      "baseline_tmp_output": "/tmp/onto_isl7r7",
+      "steps": 2200,
+      "warmup_short": 400
+    },
+    {
+      "process_id": "isl11-r13-ontogeny-baseline-fa0bcec6",
+      "kind": "ontogeny_baseline",
+      "tmp_output": "/tmp/onto_isl11_r13",
+      "champion": "evo_runs/evo-arm-r13/island_11/champion.json",
+      "steps": 2200
+    }
+  ]
+}
