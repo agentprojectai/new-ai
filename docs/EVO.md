@@ -246,3 +246,11 @@ The cross-validated champion also wins on the LM side — pool
 flash-numbers mislead in both fitness AND ontogeny. Artifacts:
 evo_runs/onto-local-r3/. (Prior 8k-step isl14 run: 2.67 — scaling
 curve intact.)
+
+## r14 cross-validation (2026-12-26, 8 fresh seeds, muon, 110 steps)
+
+- r14 merge crown: mean 12.02, worst 10.48 → **ROBUST** (backup burst
+  genome, on main at results/evo-arm-r14/champion_crown.json, 6,662
+  params). isl16/isl14 island champions also robust (11.81/11.79).
+- The muon-era pool is maturing: robust champions now come from every
+  round, not just r7.
