@@ -151,6 +151,9 @@ def main():
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--seq-len", type=int, default=128)
+    ap.add_argument("--warmup-short", type=int, default=0,
+                    help="first N steps train at half seq_len (curriculum: "
+                         "short contexts first, then the full length)")
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--optimizer", default="muon",
                     choices=["muon", "adamw"],
@@ -164,7 +167,8 @@ def main():
     jargs, run_id = load_job_args()
     for k in ("champion_url", "resume_pt", "corpus_repos", "corpus_mb",
               "corpus_url", "steps", "batch", "seq_len", "lr",
-              "eval_every", "sample_bytes", "max_minutes", "optimizer"):
+              "warmup_short", "eval_every", "sample_bytes",
+              "max_minutes", "optimizer"):
         if k in jargs:
             setattr(args, k, type(getattr(args, k))(jargs[k]))
 
@@ -273,12 +277,14 @@ def main():
         tokens_per_step = args.batch * args.seq_len
         print(f"[ontogeny] training {args.steps} steps "
               f"(B={args.batch} T={args.seq_len} lr={args.lr})", flush=True)
+        warm_len = max(8, args.seq_len // 2)
         for step in range(args.steps):
             if (time.monotonic() - t0) / 60 > args.max_minutes:
                 print("[ontogeny] budget reached", flush=True)
                 break
+            cur_len = warm_len if step < args.warmup_short else args.seq_len
             X, Y = sample_windows(train_data, starts, args.batch,
-                                  args.seq_len, rng)
+                                  cur_len, rng)
             X, Y = X.to(device), Y.to(device)
             loss = model.forward_loss(X, Y)
             opt.zero_grad()

@@ -49,9 +49,24 @@ def git_reconcile():
                 or l.startswith("M  ")]
     if head != remote:
         if not modified:
-            sh(f"git reset --hard origin/{BRANCH}")
-            print(f"  HEAD was stale ({head[:7]} != {remote[:7]}) — "
-                  f"reset to origin")
+            # is HEAD an ancestor of origin (just behind)? -> reset.
+            # diverged (local commits)? -> rebase to PRESERVE them.
+            ancestor = sh(f"git merge-base --is-ancestor HEAD "
+                          f"origin/{BRANCH}")
+            if ancestor.returncode == 0:
+                sh(f"git reset --hard origin/{BRANCH}")
+                print(f"  HEAD was behind origin — fast-forwarded to "
+                      f"{remote[:7]}")
+            else:
+                rb = sh(f"git rebase origin/{BRANCH}")
+                if rb.returncode == 0:
+                    print(f"  diverged — local commits rebased onto "
+                          f"origin")
+                else:
+                    sh(f"git rebase --abort")
+                    sh(f"git reset --hard origin/{BRANCH}")
+                    print(f"  diverged + rebase conflicted — reset to "
+                          f"origin (local commits lost, see reflog)")
         else:
             print(f"  HEAD stale BUT {len(modified)} tracked files "
                   f"modified — NOT resetting (in-flight work): "
