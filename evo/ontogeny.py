@@ -26,6 +26,7 @@ Config comes from job.json "args":
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import os
@@ -143,6 +144,9 @@ def main():
     ap.add_argument("--champion", default="", help="local genome json")
     ap.add_argument("--resume-pt", default="", help="state_dict URL")
     ap.add_argument("--corpus-repos", default=" ".join(DEFAULT_REPOS))
+    ap.add_argument("--corpus-url", default="",
+                    help="pre-built gzipped corpus URL — skips in-run "
+                         "fetch so GPU minutes go to gradient updates")
     ap.add_argument("--corpus-mb", type=float, default=48.0)
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--batch", type=int, default=32)
@@ -159,8 +163,8 @@ def main():
     args = ap.parse_args()
     jargs, run_id = load_job_args()
     for k in ("champion_url", "resume_pt", "corpus_repos", "corpus_mb",
-              "steps", "batch", "seq_len", "lr", "eval_every",
-              "sample_bytes", "max_minutes", "optimizer"):
+              "corpus_url", "steps", "batch", "seq_len", "lr",
+              "eval_every", "sample_bytes", "max_minutes", "optimizer"):
         if k in jargs:
             setattr(args, k, type(getattr(args, k))(jargs[k]))
 
@@ -218,8 +222,18 @@ def main():
                                f"{VOCAB}: {why}")
 
         # ---- corpus ----
-        repos = args.corpus_repos.split()
-        corpus = build_corpus(repos, args.corpus_mb, args.out)
+        if args.corpus_url:
+            gz = os.path.join(args.out, "code_corpus.txt.gz")
+            subprocess.run(["curl", "-sfL", args.corpus_url, "-o", gz],
+                           check=True)
+            raw = gzip.open(gz, "rb").read()
+            corpus = raw
+            print(f"[ontogeny] corpus from cache {args.corpus_url}: "
+                  f"{len(corpus)/1e6:.1f} MB (no fetch time)", flush=True)
+            repos = [args.corpus_url]
+        else:
+            repos = args.corpus_repos.split()
+            corpus = build_corpus(repos, args.corpus_mb, args.out)
         if len(corpus) < 200_000:
             raise RuntimeError(f"corpus too small: {len(corpus)} bytes")
         data = bytes_to_ids(corpus)
