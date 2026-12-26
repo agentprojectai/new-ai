@@ -1,0 +1,18 @@
+{
+ "island": 13,
+ "status": "ok",
+ "gens_done": 20,
+ "cells": 14,
+ "wall_min": 16.8,
+ "best_fitness": 11.4158,
+ "best_acc": 0.0938,
+ "culls": 23,
+ "champion_params": 1742,
+ "champion_rescore_mean": 10.8277,
+ "task_T": 48,
+ "champion_rescore_fits": [
+  10.9599,
+  10.8749,
+  10.6482
+ ]
+}

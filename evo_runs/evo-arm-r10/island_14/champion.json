@@ -1,0 +1,68 @@
+{
+ "width": 24,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:s611",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "outer_write",
+   "inputs": [
+    2,
+    "state:m"
+   ],
+   "loop": 1,
+   "state": "s611",
+   "decay": 0.825
+  },
+  {
+   "id": 4,
+   "op": "outer_read",
+   "inputs": [
+    "state:m",
+    "x"
+   ],
+   "loop": 2
+  },
+  {
+   "id": 5,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "s611",
+   "decay": 0.9,
+   "loop": 1
+  }
+ ],
+ "states": {
+  "m": [
+   8,
+   24
+  ],
+  "s611": [
+   4,
+   24
+  ]
+ },
+ "out_node": 4
+}
