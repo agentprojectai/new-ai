@@ -1,0 +1,58 @@
+{
+  "step": 1200,
+  "metric": "validation loss / ln(2) = bits/byte",
+  "champions": {
+    "isl7_r7": {
+      "runs": [
+        {
+          "seed": "default",
+          "loss": 2.1865,
+          "bits_per_byte": 3.1544527069037187,
+          "path": "/tmp/onto_isl7r7/ontogeny_curve.json"
+        },
+        {
+          "seed": "seed_20260102",
+          "loss": 2.3835,
+          "bits_per_byte": 3.4386636299588447,
+          "path": "/tmp/onto_seedcheck_isl7_s2/ontogeny_curve.json"
+        },
+        {
+          "seed": "seed_20260103",
+          "loss": 2.3257,
+          "bits_per_byte": 3.3552758565954623,
+          "path": "/tmp/onto_seedcheck_isl7_s3/ontogeny_curve.json"
+        }
+      ],
+      "mean_bpb": 3.316130731152675,
+      "std_bpb": 0.119284583609703,
+      "min_bpb": 3.1544527069037187,
+      "max_bpb": 3.4386636299588447
+    },
+    "isl11_r13": {
+      "runs": [
+        {
+          "seed": "default",
+          "loss": 2.1512,
+          "bits_per_byte": 3.103525571960338,
+          "path": "/tmp/onto_isl11_r13/ontogeny_curve.json"
+        },
+        {
+          "seed": "seed_20260102",
+          "loss": 2.3643,
+          "bits_per_byte": 3.4109638851737762,
+          "path": "/tmp/onto_seedcheck_isl11_s2/ontogeny_curve.json"
+        },
+        {
+          "seed": "seed_20260103",
+          "loss": 2.2431,
+          "bits_per_byte": 3.236109246218034,
+          "path": "/tmp/onto_seedcheck_isl11_s3/ontogeny_curve.json"
+        }
+      ],
+      "mean_bpb": 3.2501995677840494,
+      "std_bpb": 0.12590600192009996,
+      "min_bpb": 3.103525571960338,
+      "max_bpb": 3.4109638851737762
+    }
+  }
+}

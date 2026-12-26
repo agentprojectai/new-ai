@@ -45,7 +45,8 @@
       "champion": "isl7_r7",
       "seed": 20260102,
       "steps": 1200,
-      "status": "running"
+      "status": "completed",
+      "output": "evo_runs/onto-seedcheck/"
     },
     {
       "process_id": "isl7-seed-repeat-3-2f5ea364",
@@ -54,7 +55,8 @@
       "champion": "isl7_r7",
       "seed": 20260103,
       "steps": 1200,
-      "status": "running"
+      "status": "completed",
+      "output": "evo_runs/onto-seedcheck/"
     },
     {
       "process_id": "isl11-seed-repeat-2-b73895e4",
@@ -63,7 +65,8 @@
       "champion": "isl11_r13",
       "seed": 20260102,
       "steps": 1200,
-      "status": "running"
+      "status": "completed",
+      "output": "evo_runs/onto-seedcheck/"
     },
     {
       "process_id": "isl11-seed-repeat-3-81b29f8d",
@@ -72,7 +75,8 @@
       "champion": "isl11_r13",
       "seed": 20260103,
       "steps": 1200,
-      "status": "running"
+      "status": "completed",
+      "output": "evo_runs/onto-seedcheck/"
     },
     {
       "process_id": "r15-champion-cross-validation-7c61fdf1",

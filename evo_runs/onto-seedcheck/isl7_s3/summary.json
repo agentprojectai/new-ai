@@ -1,0 +1,39 @@
+{
+ "run_id": "evo-onto-burst1",
+ "device": "cpu",
+ "stage": 2,
+ "status": "complete",
+ "config": {
+  "champion": "evo_runs/evo-arm-r7/island_7/champion.json",
+  "champion_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/evo-arm-r9/champion_isl12.json",
+  "resume_pt": "",
+  "corpus_repos": "psf/requests pallets/flask pydantic/pydantic",
+  "corpus_mb": 10.0,
+  "corpus_url": "file:///tmp/corpus_prebuild/code_corpus_v1_10mb.txt.gz",
+  "steps": 1200,
+  "batch": 32,
+  "seq_len": 128,
+  "warmup_short": 0,
+  "lr": 0.003,
+  "seed": 20260103,
+  "optimizer": "muon",
+  "eval_every": 400,
+  "sample_bytes": 50,
+  "max_minutes": 15.0,
+  "out": "/tmp/onto_seedcheck_isl7_s3"
+ },
+ "corpus_bytes": 10005761,
+ "repos": [
+  "file:///tmp/corpus_prebuild/code_corpus_v1_10mb.txt.gz"
+ ],
+ "train_curve_last": [
+  1199,
+  2.1341
+ ],
+ "val_best": 2.325676202774048,
+ "bits_per_byte_best": 3.3552,
+ "wall_minutes": 10.7,
+ "params": 29302,
+ "nodes": 4,
+ "steps_done": 1200
+}
