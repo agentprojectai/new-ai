@@ -35,6 +35,42 @@
       "steps": 2200,
       "max_minutes": 25,
       "restart_note": "initial 8-minute run stopped at step 75 to allow a full equal-step comparison"
+    },
+    {
+      "process_id": "isl7-seed-repeat-2-52107b69",
+      "kind": "ontogeny_seed_repeat",
+      "tmp_output": "/tmp/onto_seedcheck_isl7_s2",
+      "champion": "isl7_r7",
+      "seed": 20260102,
+      "steps": 1200,
+      "status": "running"
+    },
+    {
+      "process_id": "isl7-seed-repeat-3-2f5ea364",
+      "kind": "ontogeny_seed_repeat",
+      "tmp_output": "/tmp/onto_seedcheck_isl7_s3",
+      "champion": "isl7_r7",
+      "seed": 20260103,
+      "steps": 1200,
+      "status": "running"
+    },
+    {
+      "process_id": "isl11-seed-repeat-2-b73895e4",
+      "kind": "ontogeny_seed_repeat",
+      "tmp_output": "/tmp/onto_seedcheck_isl11_s2",
+      "champion": "isl11_r13",
+      "seed": 20260102,
+      "steps": 1200,
+      "status": "running"
+    },
+    {
+      "process_id": "isl11-seed-repeat-3-81b29f8d",
+      "kind": "ontogeny_seed_repeat",
+      "tmp_output": "/tmp/onto_seedcheck_isl11_s3",
+      "champion": "isl11_r13",
+      "seed": 20260103,
+      "steps": 1200,
+      "status": "running"
     }
   ]
 }
