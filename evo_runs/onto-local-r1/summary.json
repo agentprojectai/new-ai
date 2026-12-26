@@ -1,0 +1,23 @@
+{
+ "run_id": "evo-onto-r1",
+ "device": "cpu",
+ "stage": 2,
+ "status": "complete",
+ "corpus_bytes": 11708562,
+ "repos": [
+  "psf/requests",
+  "pallets/flask",
+  "pydantic/pydantic",
+  "encode/uvicorn"
+ ],
+ "train_curve_last": [
+  2999,
+  2.1676
+ ],
+ "val_best": 2.173129081726074,
+ "bits_per_byte_best": 3.1352,
+ "wall_minutes": 5.1,
+ "params": 30507,
+ "nodes": 4,
+ "steps_done": 2999
+}
