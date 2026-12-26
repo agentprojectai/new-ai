@@ -209,3 +209,28 @@ Lessons: (1) pool rescore numbers need a fresh-seed-set validation step
 before crowning; (2) merge crowns sometimes beat island metrics at
 predicting robustness; (3) **designated ontogeny-burst genome:
 isl7_r7** (on main at results/evo-arm-r7/champion_isl7_r7.json).
+
+## Automation layer (2026-12-26 — eliminating session-start waste)
+
+- **tools/bootstrap.py**: one command reconciles everything the
+  workspace snapshot breaks — git (fast-forward if behind; REBASE if
+  local commits diverged, after the aggressive reset once lost a
+  commit), pip packages, untracked artifact recovery (auto-commit+push),
+  live GPU job status via results/<run_id>/status.json, zerogpu/colab
+  budget state.
+- **tools/watch_arm.py**: background round watcher (polls gh, pulls
+  results, writes evo_runs/<tag>/WATCH_SUMMARY.md). The agent dispatches
+  and moves on; no bash babysitting.
+- **CPU-side prep so GPU minutes go straight to gradient updates**:
+  pre-built corpus cache on main (results/corpus_cache/
+  code_corpus_v1.txt.gz, 10.9 MB pure-python text; ontogeny
+  --corpus-url skips all in-run fetching; byte-level = zero
+  tokenization), curriculum warmup (--warmup-short), READY payloads:
+  docs/NEXT_COLAB_JOB.json (evo-onto-c1) and docs/NEXT_ZEROGPU_JOB.json
+  (probe-then-burst).
+- **Merge cross-validation**: crowned champions now get a fresh-seed-set
+  check (mean + worst-case) — isl7_r12-style fragility (fits
+  [0.13, 13.4, 14.4, 17.9]) is caught automatically; isl7_r7 verifies
+  ROBUST ([12.5, 12.1, 12.2, 11.5]).
+- **Multi-state seeds** (45%): r12's best champion evolved a second
+  state buffer; seeds now cover that niche from gen 0.
