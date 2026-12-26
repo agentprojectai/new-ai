@@ -5,7 +5,8 @@
       "process_id": "r15-watcher-artifact-safe-a0955ae1",
       "kind": "arm_watch",
       "run_id": "51943539127",
-      "tag": "evo-arm-r15"
+      "tag": "evo-arm-r15",
+      "status": "completed"
     },
     {
       "process_id": "r13-champion-cross-validation-7be0a70e",
@@ -34,7 +35,8 @@
       "champion": "evo_runs/evo-arm-r13/island_11/champion.json",
       "steps": 2200,
       "max_minutes": 25,
-      "restart_note": "initial 8-minute run stopped at step 75 to allow a full equal-step comparison"
+      "restart_note": "initial 8-minute run stopped at step 75 to allow a full equal-step comparison",
+      "status": "completed"
     },
     {
       "process_id": "isl7-seed-repeat-2-52107b69",
@@ -70,6 +72,19 @@
       "champion": "isl11_r13",
       "seed": 20260103,
       "steps": 1200,
+      "status": "running"
+    },
+    {
+      "process_id": "r15-champion-cross-validation-7c61fdf1",
+      "kind": "cross_validation",
+      "output": "evo_runs/evo-arm-r15/crossval_top.json",
+      "status": "running"
+    },
+    {
+      "process_id": "r16-watcher-artifact-safe-492ad443",
+      "kind": "arm_watch",
+      "run_id": "51946739601",
+      "tag": "evo-arm-r16",
       "status": "running"
     }
   ]
