@@ -218,9 +218,18 @@ isl7_r7** (on main at results/evo-arm-r7/champion_isl7_r7.json).
   commit), pip packages, untracked artifact recovery (auto-commit+push),
   live GPU job status via results/<run_id>/status.json, zerogpu/colab
   budget state.
-- **tools/watch_arm.py**: background round watcher (polls gh, pulls
-  results, writes evo_runs/<tag>/WATCH_SUMMARY.md). The agent dispatches
-  and moves on; no bash babysitting.
+- **tools/watch_arm.py**: background round watcher (polls gh, downloads
+  island/merge artifacts directly, and writes
+  evo_runs/<tag>/WATCH_SUMMARY.md). It never hard-resets a dirty tree;
+  missing files are copied without clobbering local work.
+- **tools/watch_gpu.py**: background monitor for the GPU dispatcher's
+  `results/<run_id>/status.json` and `live.log`; saves final console.log
+  under `/tmp/gpu-watch-<run_id>/` when published.
+- **tools/cross_validate.py**: reproducible fresh-seed, two-optimizer
+  champion check with per-seed values and a JSON summary.
+- Recovery commands: `python3 tools/bootstrap.py`, then
+  `python3 tools/watch_arm.py <run_id> <tag>` or
+  `python3 tools/watch_gpu.py <run_id>` as background processes.
 - **CPU-side prep so GPU minutes go straight to gradient updates**:
   pre-built corpus cache on main (results/corpus_cache/
   code_corpus_v1.txt.gz, 10.9 MB pure-python text; ontogeny
