@@ -1,0 +1,19 @@
+digraph island11_champion {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→18", color=blue];
+  sm [label="state m[16, 18]", shape=cylinder, color=darkgreen];
+  n1 [label="1: outer_write λ=0.886"];
+  n2 [label="2: outer_read"];
+  n3 [label="3: norm"];
+  n4 [label="4: conv"];
+  n5 [label="5: nonlin gelu"];
+  n5 [peripheries=2];
+  x -> n1;
+  x -> n1;
+  n1 -> sm [style=dashed, color=darkgreen];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> n3;
+  n1 -> n4;
+  n2 -> n5;
+}
