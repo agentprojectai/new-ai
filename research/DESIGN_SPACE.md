@@ -5,6 +5,9 @@ any candidate is novel, superior, or empirically validated. Every candidate
 must eventually be tested against external datasets and measured against
 an independently profiled MiniCPM5-2B baseline.
 
+The deeper research pass is recorded in `DEEP_THINKING.md`; it distinguishes
+architecture search, learning-rule discovery, and deployment engineering.
+
 ## A. Design axes
 
 Instead of starting with a standard model template, separate the problem
