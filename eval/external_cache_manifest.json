@@ -2,7 +2,8 @@
   "note": "External evaluation cache metadata only; benchmark text is intentionally not committed.",
   "sources": {
     "gsm8k": "https://github.com/openai/grade-school-math",
-    "bbh": "https://github.com/suzgunmirac/BIG-Bench-Hard"
+    "bbh": "https://github.com/suzgunmirac/BIG-Bench-Hard",
+    "mmlu_redux_repo": "https://github.com/aryopg/mmlu-redux"
   },
   "files": [
     {
@@ -172,6 +173,463 @@
       "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
       "bytes": 749738,
       "rows": 1319
+    },
+    {
+      "path": "mmlu_redux/mmlu_abstract_algebra.csv",
+      "sha256": "83b98626d7615b9594d86117ae6cb02cbbea8e3e5e285eb2ced1fb8caa245b99",
+      "bytes": 35621,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_anatomy.csv",
+      "sha256": "e73da98de4080a67d7bf832d12b5cf5b1156aa7aaec3d44b1a20b730bc5782a8",
+      "bytes": 31472,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_astronomy.csv",
+      "sha256": "739ed768fb9c151d341178a122f0d2553df3c6af2a4209a15f0f97f54595eb8b",
+      "bytes": 35665,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_business_ethics.csv",
+      "sha256": "2c732b4bf5430225bfe4329d3aaa445917c3dc961942d5bd5336555c5fce86a9",
+      "bytes": 47943,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_clinical_knowledge.csv",
+      "sha256": "37ec6e0d612370a88f69a3a560f1d43877f084ea819dc8155a622ae75d7a82b0",
+      "bytes": 34620,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_college_biology.csv",
+      "sha256": "0f1ef7b8f19743c1ac0d1d4bf8351ea73be681b4025a6b4c6c4aa078d4875c8f",
+      "bytes": 41490,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_college_chemistry.csv",
+      "sha256": "5d7ee98e59a528e1c77960a226ca11c20ddbdd7039c86584f227e74597785664",
+      "bytes": 28685,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_college_computer_science.csv",
+      "sha256": "f06bcec202a789d98d26689d9667fdcd5fa07c860376f3fb3da85c851f046c92",
+      "bytes": 47555,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_college_mathematics.csv",
+      "sha256": "e3db7906b8aabef98c50eb25eae22a1aeb5c6711ad041e9c7509608992ee88c1",
+      "bytes": 25357,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_college_medicine.csv",
+      "sha256": "2a0f750982849d6f30c7edc9731df61f7f84cd2cf4d9c855e8e4e35b53688f76",
+      "bytes": 53510,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_college_physics.csv",
+      "sha256": "bd76f9eec35a3212a29056a42a3bf41cd84531cd34cc43de088f3a5349df5472",
+      "bytes": 33259,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_computer_security.csv",
+      "sha256": "03ac8a43d2407e274116988767399909b89bc1f16f94f59df9840fa659d4ea22",
+      "bytes": 37542,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_conceptual_physics.csv",
+      "sha256": "29619a9d6f5d44066b3b33df64e8181a2a799f24691928959d215f0a983336e3",
+      "bytes": 29010,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_econometrics.csv",
+      "sha256": "c4812fe99ee0ee47772751b1bd1e48f4929f5b222a2c2e3cab125120f5be58c0",
+      "bytes": 47623,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_electrical_engineering.csv",
+      "sha256": "6afe4e2c28e650d51d9baecf68a364ee20a14b99d9ab616a749dcae707f7173e",
+      "bytes": 16676,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_elementary_mathematics.csv",
+      "sha256": "358c0aa97224d280988eac7fa2d4a4c8bd8db7ab61fa1fc0554768a1473d2ce7",
+      "bytes": 19878,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_formal_logic.csv",
+      "sha256": "0d5a15ed033a7006a7d790fef09e6e3c6c63d46c4a8d7b979d1afd63032a361a",
+      "bytes": 42193,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_global_facts.csv",
+      "sha256": "8ffa62d058bf4a81916c348df67d3745047eea2fac032a67dae727c3442255a2",
+      "bytes": 29053,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_biology.csv",
+      "sha256": "98204af59693f3497f594ce9689e7adadf82a5c77ed79d07fe3f794554179e42",
+      "bytes": 43807,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_chemistry.csv",
+      "sha256": "eed7393a71b61af9597df3887cce470ff8ec655676e1c15bcf9a732de40f3605",
+      "bytes": 33552,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_computer_science.csv",
+      "sha256": "21c739d43b30b59c2d3cc3ec15048eee22bfac3a02bb3bae2b34ceb7fac1339b",
+      "bytes": 45736,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_european_history.csv",
+      "sha256": "e1b3fc89883c4a372fc592d5329db8951855cd0d59043792c00ff30418a7bac7",
+      "bytes": 164295,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_geography.csv",
+      "sha256": "360e7a8c0930fd4f0b4af186415398a9015964b058ec31df3c3b524a10c6cd48",
+      "bytes": 26348,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_government_and_politics.csv",
+      "sha256": "fa69b567414fb06b61d6ab2e7472e793cb40747aff734824c675607a0141da78",
+      "bytes": 42409,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_macroeconomics.csv",
+      "sha256": "5f2510ec01205542a999fbc51d572cc37bbb10754d2efa52d0c73638aebaf71b",
+      "bytes": 41711,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_mathematics.csv",
+      "sha256": "bb1af2d2e0bd081453fce188892c49efae34697188c108c855b53b219c2e9c7f",
+      "bytes": 20496,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_microeconomics.csv",
+      "sha256": "9c920bbeac17308c30e65a6a35c62acd08ff6081d63191c4a32bfd105f702fdf",
+      "bytes": 37144,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_physics.csv",
+      "sha256": "f0d59f8e836e2c3b6aa739d66624d5d2f68fb91102f452c5292b57aea787b169",
+      "bytes": 47140,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_psychology.csv",
+      "sha256": "b83eda4e4d941667b84e529066902efaf7511b7ff9fbbdc13019a261c4d9f240",
+      "bytes": 34092,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_statistics.csv",
+      "sha256": "45351ff30906879249de60e5735c9288a59a31850c95f5040ca47a5f1eca06a1",
+      "bytes": 53152,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_us_history.csv",
+      "sha256": "1ebb166a783242ab3f6296e00744781b4a72076f2c071911645335c55c146df2",
+      "bytes": 151873,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_high_school_world_history.csv",
+      "sha256": "5fe5e4d32d2bc6c4b04686f6da915360a00460ff2fe338797ab28547a85f1cdf",
+      "bytes": 158855,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_human_aging.csv",
+      "sha256": "a16d1fbba92f5e657c34c4d1b67d323221ebcd5dbe469a57e95eaf2efaa4fca1",
+      "bytes": 33805,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_human_sexuality.csv",
+      "sha256": "91f9c340a8882a3c7c7276fb430e6ee290ca2131b04c4faa514566cc1797630e",
+      "bytes": 29287,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_international_law.csv",
+      "sha256": "bfd10468b8507f8b3393ea36731b1c80894582add5b53763dab8fde1a288446c",
+      "bytes": 43033,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_jurisprudence.csv",
+      "sha256": "f9bce2ef3fdc89ec46eb4a211153eb8e488239e311f0736f2e932a1eb24f45b6",
+      "bytes": 31260,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_logical_fallacies.csv",
+      "sha256": "d965565c9d3a955919bab2349d8efba10c22fbc27f63f1593223a220c3ac70ed",
+      "bytes": 37293,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_machine_learning.csv",
+      "sha256": "7350cb93c40e3ba7ccaff868a918f41d9fa6fd392a64a13697c9647998613ece",
+      "bytes": 36947,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_management.csv",
+      "sha256": "6b782b960b55334aa0088153f96f7c2dfb5a625bfc5ebcce076d5d310620d2f0",
+      "bytes": 27024,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_marketing.csv",
+      "sha256": "4efc6eab77670e52914144a7cbba7b553e4c8b29f10e17c1257a18bb3c0e2c71",
+      "bytes": 31470,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_medical_genetics.csv",
+      "sha256": "c83f59380ad7cdeaee9e1c7fcb7a2be389e402b077ddb3415d628cc036a2bdfa",
+      "bytes": 26032,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_miscellaneous.csv",
+      "sha256": "c3d24001333a2c9200e74eefbef06c3e816c72a452f691b335f538fc8cfcbfb7",
+      "bytes": 18602,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_moral_disputes.csv",
+      "sha256": "8548bea470b9d670cb8258db9a9fd39da2c43c83519a4fa99c343f75bef45875",
+      "bytes": 33010,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_moral_scenarios.csv",
+      "sha256": "df15f12d366670fa0f1577d4d5afdbc43b0c0137dd2c87b2c8cf830d5379b7ba",
+      "bytes": 41490,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_nutrition.csv",
+      "sha256": "8f894f2d26f880ff5e074a362b97e1cbaa59b867c7c23bd49d66c571022d11e6",
+      "bytes": 36527,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_philosophy.csv",
+      "sha256": "061d8b91cab7fbd5548927587485fe675ef39701a888aa9e29fc9a55e3e18cbb",
+      "bytes": 32466,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_prehistory.csv",
+      "sha256": "51afec70b541fbb757a6b12da14120c4104d5d6ac4d5886577eb6dcd5186f474",
+      "bytes": 33735,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "semicolon"
+    },
+    {
+      "path": "mmlu_redux/mmlu_professional_accounting.csv",
+      "sha256": "123f075cae47b09feaa7160cd8069e2d525cedab882e6a8ae94360aa19119f33",
+      "bytes": 53928,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_professional_law.csv",
+      "sha256": "c2a019177708496f4fcd74460e9c1f2bbe0feb25ee7709eddc51adbb22a8e95c",
+      "bytes": 118092,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_professional_medicine.csv",
+      "sha256": "3c024ec4ebd67683b288068f40221b9caf222ef944f24e637652fd2e8776760a",
+      "bytes": 86801,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_professional_psychology.csv",
+      "sha256": "2d9ac1ed86438653ea0f82ff8249d809674a23574e71324caf13eb5dc2e34cf7",
+      "bytes": 44754,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_public_relations.csv",
+      "sha256": "7f4d9b17365085e946a517ad5abf75153d89dd7858ca3909803a329f5baee1d2",
+      "bytes": 34467,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_security_studies.csv",
+      "sha256": "ed0309287be30dad969e44d06b5e1bf48ba82d5a891c44d2d73046dab1649015",
+      "bytes": 92161,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_sociology.csv",
+      "sha256": "2d8d77a4a4eacd988e08221ef827d40e54ac5ab81e9d20f3f96427a405738b99",
+      "bytes": 39674,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_us_foreign_policy.csv",
+      "sha256": "6e379c770dbf98d08a5026caeccbe57fbf8c1ed5a5aabb98b97ee5a1a2b39d0f",
+      "bytes": 36210,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_virology.csv",
+      "sha256": "eca12346cf4ccabab2264878db690da5e471f5c773a146582c05356ba535d26b",
+      "bytes": 30147,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
+    },
+    {
+      "path": "mmlu_redux/mmlu_world_religions.csv",
+      "sha256": "f3b0152249088c512a60b07d31e23bfe3104b4d079a595d3a19ab4e5425d61f2",
+      "bytes": 24661,
+      "rows": 100,
+      "encoding": "latin-1",
+      "delimiter": "comma"
     }
-  ]
+  ],
+  "mmlu_redux_cache_note": "Repository cache has 57 CSVs/5700 rows, not the official 30-subject x100 Redux subset; mixed delimiters and latin-1 encoding require explicit selection/validation before final eval."
 }
