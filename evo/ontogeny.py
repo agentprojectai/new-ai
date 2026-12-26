@@ -198,6 +198,13 @@ def main():
     t0 = time.monotonic()
     summary = {"run_id": run_id, "device": str(device), "stage": 2,
                "status": "running"}
+    summary["config"] = {
+        k: getattr(args, k) for k in (
+            "champion", "champion_url", "resume_pt", "corpus_repos",
+            "corpus_mb", "corpus_url", "steps", "batch", "seq_len",
+            "warmup_short", "lr", "optimizer", "eval_every",
+            "sample_bytes", "max_minutes", "out")
+    }
     curve, val_curve = [], []
     try:
         # ---- champion genome: lock the evolved graph ----
@@ -297,6 +304,9 @@ def main():
             if (time.monotonic() - t0) / 60 > args.max_minutes:
                 print("[ontogeny] budget reached", flush=True)
                 break
+            if step == args.warmup_short and args.warmup_short > 0:
+                print(f"[ontogeny] warmup complete; seq_len={args.seq_len}",
+                      flush=True)
             cur_len = warm_len if step < args.warmup_short else args.seq_len
             X, Y = sample_windows(train_data, starts, args.batch,
                                   cur_len, rng)
