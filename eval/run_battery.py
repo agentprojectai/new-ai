@@ -118,9 +118,14 @@ def run_task(backend, task: dict, demo_k: int, max_items: int = None,
     total = time.time() - t0
     n = len(scored)
     acc = correct / max(n, 1)
-    return {"task": name, "type": task["type"], "n": n, "correct": correct,
-            "acc": round(acc, 4), "total_secs": round(total, 2),
-            "secs_per_item": round(total / max(n, 1), 3)}
+    result = {"task": name, "type": task["type"], "n": n,
+              "correct": correct, "acc": round(acc, 4),
+              "total_secs": round(total, 2),
+              "secs_per_item": round(total / max(n, 1), 3)}
+    for key in ("variant", "gold_field"):
+        if key in task:
+            result[key] = task[key]
+    return result
 
 
 def main():

@@ -151,16 +151,34 @@ jobs:
         run: |
           git config user.email "ci@new-ai.local"
           git config user.name "arm-evo"
+          # A retry must never stage unrelated differences from a stale
+          # checkout. Only the result directory is eligible for commit.
+          guard_results_only() {
+            if git diff --cached --name-only | grep -v "^evo_runs/$TAG/" | grep -q .; then
+              echo "::error::refusing to commit files outside evo_runs/$TAG"
+              exit 1
+            fi
+          }
           git add -f "evo_runs/$TAG"
+          guard_results_only
           git -c commit.gpgsign=false commit -m \
             "evo: $TAG results (20-island ARM round) [skip ci]" || true
           ok=0
           for i in 1 2 3 4 5 6; do
             if git push origin "HEAD:$BRANCH"; then ok=1; break; fi
-            echo "push attempt $i failed — re-sync and retry"
+            echo "push attempt $i failed — clean CI retry"
             git fetch origin "$BRANCH" || true
-            git reset --soft "origin/$BRANCH"
+            # Preserve only this run's results, then reset the disposable
+            # CI checkout. A soft reset with a stale index previously
+            # staged unrelated reverts; never use that pattern here.
+            rm -rf "/tmp/arm_results_$TAG"
+            cp -r "evo_runs/$TAG" "/tmp/arm_results_$TAG"
+            git reset --hard "origin/$BRANCH"
+            mkdir -p "evo_runs"
+            rm -rf "evo_runs/$TAG"
+            cp -r "/tmp/arm_results_$TAG" "evo_runs/$TAG"
             git add -f "evo_runs/$TAG"
+            guard_results_only
             git -c commit.gpgsign=false commit -m \
               "evo: $TAG results (20-island ARM round) [skip ci]" || true
             sleep $((15 * i))

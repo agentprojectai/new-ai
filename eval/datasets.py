@@ -2,8 +2,8 @@
 Genuine external benchmark loaders.
 
 Sources (fetched from GitHub mirrors, see docs/EXPERIMENTS.md):
-  * MMLU-Redux        — aryopg/mmlu-redux  (curated MMLU test subset, human-
-                        corrected labels; Gema et al. 2024)
+  * MMLU-Redux        — aryopg/mmlu-redux  (57-subject Redux 2.0-style
+                        archive; Gema et al. 2024; mixed CSV formats)
   * GSM8K             — openai/grade-school-math (Cobbe et al. 2021)
   * BIG-Bench-Hard    — suzgunmirac/BIG-Bench-Hard (Suzgun et al. 2022)
   * BIG-bench         — google/BIG-bench (Srivastava et al. 2022)
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import ast
 import csv
+import io
 import json
 import os
 import random
@@ -26,26 +27,49 @@ DEPS = os.environ.get("WEFT_DEPS") or os.path.join(
     "work", "deps")
 
 
-def load_mmlu_redux(limit: int = 300, seed: int = 42) -> dict:
+def _read_csv_dicts(path):
+    """Read the public MMLU archive's mixed encoding/delimiter CSVs."""
+    raw = open(path, "rb").read()
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw.decode("latin-1")
+    header = text.splitlines()[0] if text.splitlines() else ""
+    delimiter = ";" if header.count(";") > header.count(",") else ","
+    return list(csv.DictReader(io.StringIO(text), delimiter=delimiter))
+
+
+def load_mmlu_redux(limit: int = 300, seed: int = 42, subjects=None,
+                    gold_field="correct_answer") -> dict:
+    """Load the public MMLU-Redux repository mirror.
+
+    The aryopg archive contains the 57-subject Redux 2.0-style CSVs,
+    not necessarily the original 30-subject Redux subset. Callers can
+    pass an explicit subject list; the variant and gold-field choice are
+    returned in the task metadata so evaluations remain auditable.
+    """
     d = os.path.join(DEPS, "mmlu_redux", "mmlu_redux")
     by_subject = {}
+    wanted = set(subjects) if subjects is not None else None
     for fn in sorted(os.listdir(d)):
         if not fn.endswith(".csv"):
             continue
+        subject = fn[5:-4]
+        if wanted is not None and subject not in wanted:
+            continue
         rows = []
-        with open(os.path.join(d, fn), encoding="utf-8", errors="replace") as f:
-            for row in csv.DictReader(f):
-                try:
-                    choices = ast.literal_eval(row["choices"])
-                    ans = row.get("correct_answer") or row["answer"]
-                    ans = int(float(ans))
-                except Exception:
-                    continue
-                if not (0 <= ans < len(choices)):
-                    continue
-                rows.append({"input": row["question"],
-                             "options": list(choices), "answer": ans,
-                             "subject": fn[5:-4]})
+        for row in _read_csv_dicts(os.path.join(d, fn)):
+            try:
+                choices = ast.literal_eval(row["choices"])
+                ans = row.get(gold_field) or row["answer"]
+                ans = int(float(ans))
+            except Exception:
+                continue
+            if not (0 <= ans < len(choices)):
+                continue
+            rows.append({"input": row["question"],
+                         "options": list(choices), "answer": ans,
+                         "subject": subject})
         by_subject[fn] = rows
     # stratified subsample across subjects
     rng = random.Random(seed)
@@ -56,7 +80,9 @@ def load_mmlu_redux(limit: int = 300, seed: int = 42) -> dict:
         items.extend(rows[:per])
     rng.shuffle(items)
     items = items[:limit]
-    return {"task": "mmlu_redux", "type": "mc", "items": items}
+    variant = "redux2_all57" if wanted is None else "filtered_from_redux2"
+    return {"task": "mmlu_redux", "type": "mc", "items": items,
+            "variant": variant, "gold_field": gold_field}
 
 
 def load_gsm8k(limit: int = 100, seed: int = 42) -> dict:
