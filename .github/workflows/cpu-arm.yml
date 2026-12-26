@@ -37,6 +37,10 @@ on:
         description: 'results directory tag'
         default: 'evo-arm'
         required: false
+      seed_base:
+        description: 'RNG base for island seeds (vary per round)'
+        default: '1000'
+        required: false
       optimizer:
         description: 'fitness optimizer (muon | adamw)'
         default: 'muon'
@@ -89,6 +93,7 @@ jobs:
             --max-minutes ${{ inputs.max_minutes }} \
             --task-T ${{ inputs.task_T }} \
             --optimizer ${{ inputs.optimizer }} \
+            --seed-base ${{ inputs.seed_base }} \
             $SEED_FLAG \
             --out evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}
       - name: Upload island archive

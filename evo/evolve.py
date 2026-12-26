@@ -135,9 +135,10 @@ def _write_metrics(outdir, island, gens_done, archive, cull_log, wall_min):
 def run_island(island: int, gens: int, pop: int, steps: int,
                outdir: str, max_minutes: float = 55.0,
                init_genomes: list[Genome] | None = None,
-               task_T: int = 48, optimizer: str = "muon"):
+               task_T: int = 48, optimizer: str = "muon",
+               seed_base: int = 1000):
     os.makedirs(outdir, exist_ok=True)
-    rng = random.Random(1000 + island)
+    rng = random.Random(seed_base + island)
     torch.set_num_threads(min(4, os.cpu_count() or 2))
     V = task_vocab()
     archive = MapElites()
@@ -328,6 +329,10 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=55.0)
     ap.add_argument("--merge", default=None,
                     help="glob of island archives to merge")
+    ap.add_argument("--seed-base", type=int, default=1000,
+                    help="RNG base per island — vary between rounds for "
+                         "genuine novelty (fixed base replays the same "
+                         "evolution)")
     ap.add_argument("--optimizer", default="muon",
                     choices=["muon", "adamw"],
                     help="fitness optimizer (muon: verified ~1.8x "
@@ -364,7 +369,8 @@ def main():
               f"{len(init_genomes)} champions", flush=True)
     run_island(args.island, args.gens, args.pop, args.steps, outdir,
                max_minutes=args.max_minutes, init_genomes=init_genomes,
-               task_T=args.task_T, optimizer=args.optimizer)
+               task_T=args.task_T, optimizer=args.optimizer,
+               seed_base=args.seed_base)
 
 
 if __name__ == "__main__":
