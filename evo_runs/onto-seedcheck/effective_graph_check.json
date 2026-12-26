@@ -1,13 +1,18 @@
 {
-  "note": "Effective active graphs are identical; disconnected nodes explain identical training curves.",
+  "note": "State writers are included through state-buffer dependencies. Both active paths are outer_write -> outer_read -> gelu; one unused node explains identical curves.",
   "graphs": {
     "r16": {
       "out_node": 3,
       "reachable_nodes": [
+        1,
         2,
         3
       ],
       "active_ops": [
+        [
+          "outer_write",
+          null
+        ],
         [
           "outer_read",
           null
@@ -18,17 +23,21 @@
         ]
       ],
       "disconnected_nodes": [
-        1,
         4
       ]
     },
     "isl7": {
       "out_node": 4,
       "reachable_nodes": [
+        1,
         2,
         4
       ],
       "active_ops": [
+        [
+          "outer_write",
+          null
+        ],
         [
           "outer_read",
           null
@@ -39,7 +48,6 @@
         ]
       ],
       "disconnected_nodes": [
-        1,
         3
       ]
     }
