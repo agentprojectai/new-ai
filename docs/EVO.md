@@ -305,3 +305,19 @@ The external GSM8K/BBH CPU caches were also validated (1,319 GSM8K test
 rows; 27 BBH task JSONs). Only hashes/counts are committed in
 `eval/external_cache_manifest.json`; benchmark text stays out of Git and
 ontogeny training.
+
+## Warmup curriculum ablation (partial, matched checkpoints)
+
+The isl7_r7 warmup run used the same 10 MB corpus and 2,200-step target,
+but hit its 8-minute CPU cap at step 1,912. Matched validation losses:
+
+| step | baseline | warmup |
+|---|---|---|
+| 400 | 2.4960 | 2.5279 |
+| 800 | 2.3240 | 2.3037 |
+| 1200 | 2.1865 | 2.1700 |
+| 1600 | 2.0753 | 2.1170 |
+
+The benefit is inconsistent (worse at 400 and 1600), so the curriculum is
+not adopted. Full partial artifacts and `matched_comparison.json` are in
+`evo_runs/onto-local-r4/`; no additional full rerun was spent.
