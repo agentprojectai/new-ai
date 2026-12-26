@@ -1,0 +1,22 @@
+{
+ "run_id": "evo-onto-burst1",
+ "device": "cpu",
+ "stage": 2,
+ "status": "complete",
+ "corpus_bytes": 10005761,
+ "repos": [
+  "psf/requests",
+  "pallets/flask",
+  "pydantic/pydantic"
+ ],
+ "train_curve_last": [
+  2199,
+  1.9206
+ ],
+ "val_best": 2.0636239051818848,
+ "bits_per_byte_best": 2.9772,
+ "wall_minutes": 6.3,
+ "params": 29302,
+ "nodes": 4,
+ "steps_done": 2199
+}

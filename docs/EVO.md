@@ -234,3 +234,15 @@ isl7_r7** (on main at results/evo-arm-r7/champion_isl7_r7.json).
   ROBUST ([12.5, 12.1, 12.2, 11.5]).
 - **Multi-state seeds** (45%): r12's best champion evolved a second
   state buffer; seeds now cover that niche from gen 0.
+
+## Equal-budget ontogeny A/B (2,200 muon steps, 10.9 MB real-code corpus)
+
+| champion genome | val bits/byte |
+|---|---|
+| **isl7_r7** (cross-validated task-champion) | **2.98** |
+| isl12_r9 (pool flash 15.17) | 3.26 |
+
+The cross-validated champion also wins on the LM side — pool
+flash-numbers mislead in both fitness AND ontogeny. Artifacts:
+evo_runs/onto-local-r3/. (Prior 8k-step isl14 run: 2.67 — scaling
+curve intact.)
