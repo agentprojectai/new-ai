@@ -30,6 +30,16 @@ def main():
     args = ap.parse_args()
     torch.set_num_threads(2)
     results = []
+
+    def checkpoint():
+        if not args.out:
+            return
+        os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+        with open(args.out, "w") as f:
+            json.dump({"steps": args.steps, "seeds": args.seeds,
+                       "seed_base": args.seed_base, "results": results},
+                      f, indent=2)
+
     for path in args.champions:
         name = os.path.basename(os.path.dirname(path)) + "/" + os.path.basename(path)
         try:
@@ -52,6 +62,7 @@ def main():
                     "acc_mean": round(statistics.mean(accs), 4),
                 }
             results.append(row)
+            checkpoint()
             m = row["optimizers"]["muon"]
             a = row["optimizers"]["adamw"]
             print(f"{name}: muon={m['mean']:.2f}±{m['std']:.2f} "
@@ -61,12 +72,9 @@ def main():
         except Exception as e:
             print(f"{name}: ERROR {type(e).__name__}: {e}", flush=True)
             results.append({"path": path, "error": str(e)})
+            checkpoint()
     if args.out:
-        os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-        with open(args.out, "w") as f:
-            json.dump({"steps": args.steps, "seeds": args.seeds,
-                       "seed_base": args.seed_base, "results": results},
-                      f, indent=2)
+        checkpoint()
         print(f"wrote {args.out}", flush=True)
 
 
