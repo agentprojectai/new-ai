@@ -321,3 +321,15 @@ but hit its 8-minute CPU cap at step 1,912. Matched validation losses:
 The benefit is inconsistent (worse at 400 and 1600), so the curriculum is
 not adopted. Full partial artifacts and `matched_comparison.json` are in
 `evo_runs/onto-local-r4/`; no additional full rerun was spent.
+
+## r15 results and r16 dispatch (2026-12-26)
+
+- r15 finished; the artifact-safe watcher recovered 20/20 islands and
+  the merge crown. Screening leaders: isl3 rescore 12.977 / acc 0.281,
+  isl10 12.863 / 0.156; merge crown rescore 15.9199 (27,494 params).
+- The r15 merge ran before the automatic cross-validation change, so its
+  crown and top islands are being checked with `tools/cross_validate.py`
+  before any staging decision.
+- r16 dispatched with fresh seed base 616161 (20 islands, 20 gens,
+  pop 10, 70 steps, muon, T=48). Its background watcher is
+  `r16-watcher-artifact-safe-492ad443`; no foreground sleep loop is used.
