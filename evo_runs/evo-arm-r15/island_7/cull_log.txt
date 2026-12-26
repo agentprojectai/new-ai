@@ -1,0 +1,23 @@
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+eval crash (culled): RuntimeError: The size of tensor a (96) must match the size of tensor b (1
+HARDWARE CULL: numerically unstable (max activation 6.38e+04)
+mutation produced invalid genome

@@ -34,9 +34,7 @@
       "champion": "evo_runs/evo-arm-r13/island_11/champion.json",
       "steps": 2200,
       "max_minutes": 25,
-      "restart_note": "initial 8-minute run stopped at step 75 to allow a full equal-step comparison",
-      "status": "completed",
-      "output": "evo_runs/onto-local-r5/"
+      "restart_note": "initial 8-minute run stopped at step 75 to allow a full equal-step comparison"
     }
   ]
 }
