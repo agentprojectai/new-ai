@@ -1,0 +1,22 @@
+{
+ "run_id": "evo-gpu-test2",
+ "device": "cpu",
+ "stage": 2,
+ "status": "complete",
+ "corpus_bytes": 10913362,
+ "repos": [
+  "psf/requests",
+  "pallets/flask",
+  "pydantic/pydantic"
+ ],
+ "train_curve_last": [
+  7999,
+  2.0664
+ ],
+ "val_best": 1.8498722314834595,
+ "bits_per_byte_best": 2.6688,
+ "wall_minutes": 21.7,
+ "params": 30507,
+ "nodes": 4,
+ "steps_done": 7999
+}
