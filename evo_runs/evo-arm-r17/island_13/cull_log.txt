@@ -1,0 +1,19 @@
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+HARDWARE CULL: numerically unstable (max activation 1.09e+38)
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+HARDWARE CULL: numerically unstable (max activation 1.04e+13)
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+HARDWARE CULL: numerically unstable (max activation 1.53e+04)
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome

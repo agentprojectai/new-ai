@@ -1,0 +1,78 @@
+{
+ "width": 22,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 0,
+   "op": "conv",
+   "inputs": [
+    "x"
+   ],
+   "loop": 1,
+   "kernel": 4
+  },
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    0
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:m",
+    0
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "nonlin",
+   "inputs": [
+    2
+   ],
+   "act": "tanh",
+   "loop": 1
+  },
+  {
+   "id": 4,
+   "op": "mul",
+   "inputs": [
+    "x",
+    2
+   ],
+   "loop": 1
+  },
+  {
+   "id": 5,
+   "op": "mul",
+   "inputs": [
+    "x",
+    3
+   ],
+   "loop": 2
+  },
+  {
+   "id": 6,
+   "op": "add",
+   "inputs": [
+    2,
+    4
+   ],
+   "loop": 1
+  }
+ ],
+ "states": {
+  "m": [
+   4,
+   22
+  ]
+ },
+ "out_node": 4
+}
