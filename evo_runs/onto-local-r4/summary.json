@@ -1,0 +1,20 @@
+{
+ "run_id": "evo-onto-burst1",
+ "device": "cpu",
+ "stage": 2,
+ "status": "complete",
+ "corpus_bytes": 10005761,
+ "repos": [
+  "file:///tmp/corpus_prebuild/code_corpus_v1_10mb.txt.gz"
+ ],
+ "train_curve_last": [
+  1900,
+  2.0156
+ ],
+ "val_best": 2.1169679164886475,
+ "bits_per_byte_best": 3.0541,
+ "wall_minutes": 8.0,
+ "params": 29302,
+ "nodes": 4,
+ "steps_done": 1912
+}

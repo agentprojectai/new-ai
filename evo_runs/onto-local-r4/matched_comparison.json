@@ -1,0 +1,35 @@
+{
+  "note": "Warmup run hit 8-minute budget at step 1912; matched validation checkpoints only.",
+  "baseline_summary": "/tmp/onto_isl7r7/summary.json",
+  "warmup_summary": "/tmp/onto_isl7r7_warm/summary.json",
+  "matched_val": [
+    {
+      "step": 400,
+      "baseline_loss": 2.496,
+      "warmup_loss": 2.5279,
+      "baseline_bpb": 3.6009668220588527,
+      "warmup_bpb": 3.6469887938632106
+    },
+    {
+      "step": 800,
+      "baseline_loss": 2.324,
+      "warmup_loss": 2.3037,
+      "baseline_bpb": 3.352823275025951,
+      "warmup_bpb": 3.323536565695905
+    },
+    {
+      "step": 1200,
+      "baseline_loss": 2.1865,
+      "warmup_loss": 2.17,
+      "baseline_bpb": 3.1544527069037187,
+      "warmup_bpb": 3.1306482387290506
+    },
+    {
+      "step": 1600,
+      "baseline_loss": 2.0753,
+      "warmup_loss": 2.117,
+      "baseline_bpb": 2.994025018356866,
+      "warmup_bpb": 3.0541854015619356
+    }
+  ]
+}

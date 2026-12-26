@@ -23,7 +23,9 @@
       "tmp_output": "/tmp/onto_isl7r7_warm",
       "baseline_tmp_output": "/tmp/onto_isl7r7",
       "steps": 2200,
-      "warmup_short": 400
+      "warmup_short": 400,
+      "status": "completed_partial_budget",
+      "output": "evo_runs/onto-local-r4/"
     },
     {
       "process_id": "isl11-r13-ontogeny-baseline-full-3afff7e1",
