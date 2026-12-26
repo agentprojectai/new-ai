@@ -1,7 +1,7 @@
 {
-  "run_id": "gpu-live-probe-001",
-  "gpu": "ZeroGPU",
-  "backend": "zerogpu",
+  "run_id": "gpu-live-probe-colab-001",
+  "gpu": "T4",
+  "backend": "colab",
   "script": "evo/zgpu_probe.py",
   "requirements": "",
   "output_dir": "/content/output"
