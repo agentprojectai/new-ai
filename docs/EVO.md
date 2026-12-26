@@ -193,3 +193,19 @@ CPU scaling run reached 2.67 bits/byte and calibrates expectations.
   artifacts to every plausible output location (/content/output,
   ./output, $OUTPUT_DIR) — then verify propagation before spending
   the budget on a real ontogeny burst.
+
+## Champion pool validation (2026-12-26, cross-seed-set discipline)
+
+6 fresh seeds per judge, both optimizers, 110 steps:
+
+| candidate | muon | adamw | acc (m/a) | verdict |
+|---|---|---|---|---|
+| isl12_r9 (pool 15.17) | 15.09±2.35 | 10.62±4.93 | .115/.135 | pool number fragile |
+| **isl7_r7 (pool 12.48)** | **12.68±0.61** | **12.17±1.32** | **.177/.161** | **true champion — robust + smallest (5.6k params)** |
+| isl14_r2 | 10.45±2.50 | 10.29±1.90 | .234/.182 | best accuracy line |
+| isl7_r12 (pool 16.80) | 10.61±7.52 | 3.58±4.88 | .146/.167 | fragile, rejected |
+
+Lessons: (1) pool rescore numbers need a fresh-seed-set validation step
+before crowning; (2) merge crowns sometimes beat island metrics at
+predicting robustness; (3) **designated ontogeny-burst genome:
+isl7_r7** (on main at results/evo-arm-r7/champion_isl7_r7.json).
