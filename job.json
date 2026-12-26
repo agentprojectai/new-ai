@@ -1,5 +1,6 @@
 {
-  "run_id": "evo-gpu-test2",
+  "run_id": "test-zerogpu-001",
+  "backend": "zerogpu",
   "gpu": "T4",
   "script": "test_gpu.py",
   "requirements": "",
