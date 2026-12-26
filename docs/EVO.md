@@ -284,3 +284,24 @@ curve intact.)
 - Ready payload: `docs/NEXT_ZEROGPU_JOB.json` (probe first; then a 2.5-min
   wrapped burst using isl7_r7 + cached corpus). Do not edit job.json
   until the probe contract is confirmed and code is on main.
+
+## r13 artifact recovery and champion validation (2026-12-26)
+
+The dirty-tree-safe watcher recovered all 20 r13 island artifacts from
+GitHub Actions after the merge-push race. Top screening candidates:
+
+- isl11: rescore 17.554, acc 0.156, 16,601 params.
+- isl15: rescore 13.725, acc 0.250, 9,254 params.
+
+Fresh-seed cross-validation (6 seeds/optimizer, 110 steps; full values in
+`evo_runs/evo-arm-r13/crossval_top.json`):
+
+| candidate | muon mean±std / min | adamw mean±std / min | decision |
+|---|---|---|---|
+| isl11 | 16.26±4.24 / 10.29 | 12.55±1.78 / 10.70 | robust candidate; ontogeny test running |
+| isl15 | 11.27±6.21 / 0.14 | 9.17±4.08 / 0.12 | reject: catastrophic seed under both judges |
+
+The external GSM8K/BBH CPU caches were also validated (1,319 GSM8K test
+rows; 27 BBH task JSONs). Only hashes/counts are committed in
+`eval/external_cache_manifest.json`; benchmark text stays out of Git and
+ontogeny training.
