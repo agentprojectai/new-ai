@@ -1,0 +1,21 @@
+digraph island8_champion {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→72", color=blue];
+  sm [label="state m[8, 72]", shape=cylinder, color=darkgreen];
+  n1 [label="1: outer_write λ=0.9"];
+  n2 [label="2: delta_write λ=0.65"];
+  n3 [label="3: nonlin tanh"];
+  n4 [label="4: mul x2"];
+  n5 [label="5: conv x2"];
+  n4 [peripheries=2];
+  x -> n1;
+  x -> n1;
+  n1 -> sm [style=dashed, color=darkgreen];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> sm [style=dashed, color=darkgreen];
+  n2 -> n3;
+  x -> n4;
+  x -> n4;
+  n4 -> n5;
+}

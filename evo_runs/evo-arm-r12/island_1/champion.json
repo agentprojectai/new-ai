@@ -1,0 +1,66 @@
+{
+ "width": 33,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 0,
+   "op": "delta_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "loop": 1,
+   "state": "s372",
+   "decay": 0.969
+  },
+  {
+   "id": 1,
+   "op": "outer_read",
+   "inputs": [
+    "x",
+    0
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "outer_write",
+   "inputs": [
+    "state:s372",
+    0
+   ],
+   "loop": 1,
+   "state": "s372",
+   "decay": 0.986
+  },
+  {
+   "id": 4,
+   "op": "delta_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "s372",
+   "decay": 0.969,
+   "loop": 1
+  },
+  {
+   "id": 5,
+   "op": "outer_read",
+   "inputs": [
+    "x",
+    0
+   ],
+   "loop": 1
+  }
+ ],
+ "states": {
+  "s372": [
+   2,
+   33
+  ]
+ },
+ "out_node": 3
+}
