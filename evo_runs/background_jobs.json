@@ -25,11 +25,13 @@
       "warmup_short": 400
     },
     {
-      "process_id": "isl11-r13-ontogeny-baseline-fa0bcec6",
+      "process_id": "isl11-r13-ontogeny-baseline-full-3afff7e1",
       "kind": "ontogeny_baseline",
       "tmp_output": "/tmp/onto_isl11_r13",
       "champion": "evo_runs/evo-arm-r13/island_11/champion.json",
-      "steps": 2200
+      "steps": 2200,
+      "max_minutes": 25,
+      "restart_note": "initial 8-minute run stopped at step 75 to allow a full equal-step comparison"
     }
   ]
 }
