@@ -14,14 +14,29 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
-report = {"probe": True, "cwd": os.getcwd()}
+report = {"probe": True, "cwd": os.getcwd(), "argv": sys.argv[:6]}
 
 # ---- environment survey ----
 report["env_keys"] = [k for k in os.environ
                       if any(s in k.upper() for s in
                              ("OUT", "DIR", "GPU", "CUDA", "JOB", "RUN"))]
 report["uid"] = os.getuid() if hasattr(os, "getuid") else None
+report["hostname"] = os.uname().nodename if hasattr(os, "uname") else None
+
+# ---- runtime introspection: are we inside a ZeroGPU/Gradio space? ----
+report["gradio_loaded"] = "gradio" in sys.modules
+try:
+    import spaces  # noqa: F401  (HF ZeroGPU runtime module)
+    report["spaces_module"] = True
+    report["spaces_attrs"] = [a for a in dir(spaces)
+                              if not a.startswith("_")][:20]
+except Exception as e:                       # noqa: BLE001
+    report["spaces_module"] = False
+    report["spaces_error"] = f"{type(e).__name__}: {str(e)[:80]}"
+report["main_module"] = sys.modules.get("__main__").__file__ \
+    if getattr(sys.modules.get("__main__"), "__file__", None) else None
 
 try:
     import torch
