@@ -1,0 +1,59 @@
+{
+ "width": 96,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:m",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "gate",
+   "inputs": [
+    2,
+    1
+   ],
+   "loop": 1
+  },
+  {
+   "id": 4,
+   "op": "conv",
+   "inputs": [
+    3
+   ],
+   "loop": 1,
+   "kernel": 5
+  },
+  {
+   "id": 5,
+   "op": "norm",
+   "inputs": [
+    "x"
+   ],
+   "loop": 1
+  }
+ ],
+ "states": {
+  "m": [
+   8,
+   96
+  ]
+ },
+ "out_node": 3
+}
