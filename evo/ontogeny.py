@@ -148,6 +148,10 @@ def main():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--seq-len", type=int, default=128)
     ap.add_argument("--lr", type=float, default=3e-3)
+    ap.add_argument("--optimizer", default="muon",
+                    choices=["muon", "adamw"],
+                    help="muon: ~1.35-2x sample efficiency (Moonlight) — "
+                         "more learning per wall-minute")
     ap.add_argument("--eval-every", type=int, default=150)
     ap.add_argument("--sample-bytes", type=int, default=200)
     ap.add_argument("--max-minutes", type=float, default=90.0)
@@ -156,7 +160,7 @@ def main():
     jargs, run_id = load_job_args()
     for k in ("champion_url", "resume_pt", "corpus_repos", "corpus_mb",
               "steps", "batch", "seq_len", "lr", "eval_every",
-              "sample_bytes", "max_minutes"):
+              "sample_bytes", "max_minutes", "optimizer"):
         if k in jargs:
             setattr(args, k, type(getattr(args, k))(jargs[k]))
 
@@ -232,10 +236,13 @@ def main():
             print("[ontogeny] resumed stage-2 weights", flush=True)
 
         # ---- training ----
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
-                                weight_decay=0.01)
-        sched = torch.optim.lr_scheduler.CosineAnnealingLR(
-            opt, T_max=args.steps, eta_min=args.lr * 0.1)
+        from evo.muon import make_optimizer
+        opt = make_optimizer(model, args.optimizer, args.lr)
+        if args.optimizer == "adamw":
+            sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+                opt, T_max=args.steps, eta_min=args.lr * 0.1)
+        else:
+            sched = None   # constant lr for muon (short runs)
         rng = random.Random(20260101)
         starts = np.random.RandomState(7).randint(
             0, len(train_data) - args.seq_len - 2,
@@ -259,11 +266,12 @@ def main():
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
-            sched.step()
+            if sched is not None:
+                sched.step()
             if step % 25 == 0 or step == args.steps - 1:
                 curve.append([step, round(float(loss.detach()), 4)])
                 print(f"  step {step}: loss={float(loss.detach()):.4f} "
-                      f"lr={sched.get_last_lr()[0]:.2e} "
+                      f"lr={sched.get_last_lr()[0] if sched else args.lr:.2e} "
                       f"wall={(time.monotonic()-t0)/60:.1f}m", flush=True)
             if (step + 1) % args.eval_every == 0 or \
                     step == args.steps - 1:
