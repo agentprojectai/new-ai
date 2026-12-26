@@ -131,3 +131,19 @@ Success criteria: bits/byte well below the 4.7-4.8 untrained-zone,
 monotone val curve, coherent-ish generation sample, gate PASS at the
 new vocab. (r5's champion push still pending at dispatch time; if it
 lands and wins the head-to-head, it becomes the next ontogeny seed.)
+
+## ARM rounds 3-4 (evo-arm-r5 deep warm-start, evo-arm-r6 long-horizon)
+
+- **evo-arm-r5** (20 islands, gens 10, steps 180; islands 0-6
+  warm-started with the three champions via `--seed-json`): 20/20
+  green, 245 cells. **Warm-start did not beat cold exploration** at
+  this scale (best rescore: warm 10.83 vs cold 11.07, isl12 6,548
+  params acc 0.156) — champions occupy niches that damp
+  diversification. Merge crown: rescore 13.50 (7,574-param
+  associative-memory line again). delta_write: 8/245 cells.
+- **evo-arm-r6**: all-cold islands at `--task-T 96` (long-horizon,
+  double memory interference) — the targeted test of whether
+  delta_write's erase-before-write wins when overwrites dominate.
+- Ontogeny CPU scale run: 8,000 steps/21.7 min → **2.67 bits/byte**
+  (from 3.14 @3k): the evolved 30k-param graph keeps improving as a
+  real LM. Calibrates the T4 config for when Colab quota returns.
