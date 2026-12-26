@@ -1,0 +1,89 @@
+{
+ "width": 9,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 0,
+   "op": "gate",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "state:s645"
+   ],
+   "state": "s645",
+   "decay": 0.995,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:s645",
+    0
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "nonlin",
+   "inputs": [
+    2
+   ],
+   "act": "tanh",
+   "loop": 1
+  },
+  {
+   "id": 4,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    0
+   ],
+   "state": "s645",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 5,
+   "op": "outer_read",
+   "inputs": [
+    "state:s645",
+    0
+   ],
+   "loop": 1
+  },
+  {
+   "id": 6,
+   "op": "outer_read",
+   "inputs": [
+    "state:s645",
+    1
+   ],
+   "loop": 1
+  },
+  {
+   "id": 7,
+   "op": "conv",
+   "inputs": [
+    0
+   ],
+   "loop": 1,
+   "kernel": 3
+  }
+ ],
+ "states": {
+  "s645": [
+   16,
+   9
+  ]
+ },
+ "out_node": 6
+}

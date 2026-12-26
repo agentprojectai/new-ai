@@ -1,0 +1,35 @@
+digraph global_champion {
+  rankdir=TB; node [shape=box, fontsize=10];
+  x [label="input 38→60", color=blue];
+  sm [label="state m[4, 60]", shape=cylinder, color=darkgreen];
+  ss222 [label="state s222[16, 60]", shape=cylinder, color=darkgreen];
+  ss868 [label="state s868[8, 60]", shape=cylinder, color=darkgreen];
+  n1 [label="1: outer_write λ=0.9"];
+  n2 [label="2: outer_read"];
+  n3 [label="3: nonlin silu"];
+  n4 [label="4: outer_write λ=0.9"];
+  n5 [label="5: outer_read"];
+  n6 [label="6: delta_write λ=0.512"];
+  n7 [label="7: outer_write λ=0.9"];
+  n8 [label="8: outer_read"];
+  n3 [peripheries=2];
+  x -> n1;
+  x -> n1;
+  n1 -> sm [style=dashed, color=darkgreen];
+  sm -> n2 [style=dashed];
+  x -> n2;
+  n2 -> n3;
+  x -> n4;
+  x -> n4;
+  n4 -> ss222 [style=dashed, color=darkgreen];
+  ss222 -> n5 [style=dashed];
+  x -> n5;
+  x -> n6;
+  n3 -> n6;
+  n6 -> ss222 [style=dashed, color=darkgreen];
+  x -> n7;
+  x -> n7;
+  n7 -> ss868 [style=dashed, color=darkgreen];
+  ss868 -> n8 [style=dashed];
+  x -> n8;
+}

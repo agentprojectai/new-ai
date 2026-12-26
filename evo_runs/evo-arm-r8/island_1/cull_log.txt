@@ -1,0 +1,29 @@
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+loop crash (skipped): KeyError: 'decay'
+mutation produced invalid genome
+mutation produced invalid genome
+HARDWARE CULL: numerically unstable (max activation 1.01e+38)
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome
+HARDWARE CULL: numerically unstable (max activation 1.13e+19)
+mutation produced invalid genome
+mutation produced invalid genome
+mutation produced invalid genome

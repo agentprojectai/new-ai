@@ -1,0 +1,101 @@
+{
+ "width": 60,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "m",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:m",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "nonlin",
+   "inputs": [
+    2
+   ],
+   "act": "silu",
+   "loop": 1
+  },
+  {
+   "id": 4,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "s222",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 5,
+   "op": "outer_read",
+   "inputs": [
+    "state:s222",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 6,
+   "op": "delta_write",
+   "inputs": [
+    "x",
+    3
+   ],
+   "loop": 1,
+   "state": "s222",
+   "decay": 0.512
+  },
+  {
+   "id": 7,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "state": "s868",
+   "decay": 0.9,
+   "loop": 1
+  },
+  {
+   "id": 8,
+   "op": "outer_read",
+   "inputs": [
+    "state:s868",
+    "x"
+   ],
+   "loop": 1
+  }
+ ],
+ "states": {
+  "m": [
+   4,
+   60
+  ],
+  "s222": [
+   16,
+   60
+  ],
+  "s868": [
+   8,
+   60
+  ]
+ },
+ "out_node": 3
+}
