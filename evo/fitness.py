@@ -131,8 +131,27 @@ def gen_codediff(rng: random.Random, T=48):
     return inp, tgt
 
 
+def gen_repeatop(rng: random.Random, T=48):
+    """(op, count) pairs; the accumulator applies op count times per pair.
+    One token pair encodes k state transitions -> rewards graphs that
+    iterate internally per token (loop>1) instead of one pass."""
+    k = rng.choice([4, 6])
+    toks = [V_SPECIAL["bos"]]
+    state = 0
+    for _ in range(rng.randint(4, max(4, (T - 8) // 3))):
+        op = rng.randrange(1, V_BASE)
+        cnt = rng.randint(1, 4)
+        state = (state + op * cnt) % k
+        toks += [_enc_var(op % 6), _enc_val(cnt % V_BASE)]
+    toks.append(V_SPECIAL["query"])
+    inp = toks[:-1]
+    tgt = [-100] * (len(toks) - 2) + [_enc_val(state)]
+    return inp, tgt
+
+
 TASKS = {"vartrack": gen_vartrack, "nestscope": gen_nestscope,
-         "statemachine": gen_statemachine, "codediff": gen_codediff}
+         "statemachine": gen_statemachine, "codediff": gen_codediff,
+         "repeatop": gen_repeatop}
 
 
 def make_batch(rng: random.Random, B=8, T=48, tasks=None):
