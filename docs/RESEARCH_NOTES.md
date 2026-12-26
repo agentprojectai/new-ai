@@ -115,3 +115,29 @@ steps is now the standard iteration budget.
 - Process: every engine change is now verified by a functional check
   (metrics key present, task_T recorded) before dispatch — the
   workspace snapshot revert bit twice before this discipline.
+
+## 6. Next state-update candidates (research only; not adopted yet)
+
+Sources: Titans, Behrouz et al. (arXiv:2501.00663,
+https://arxiv.org/pdf/2501.00663); RWKV-7 "Goose" (arXiv:2503.14456,
+https://arxiv.org/html/2503.14456v2).
+
+- **Titans surprise momentum:** the paper uses an auxiliary buffer
+  `S*_t = eta_t S_t + (1-eta_t) S*_{t-1}` and then updates memory with
+  that momentum. Our current node model writes one named state per
+  node, so a faithful primitive needs an explicit second persistent
+  state (or a separate momentum node), not just a new scalar coefficient.
+  Hypothesis to test later: a `momentum_write` primitive with a declared
+  velocity state, shape/gradient checks, and evolution selection.
+- **RWKV-7 vector gating:** the current `delta_write` has a learned
+  `lam` with the state shape (per-channel decay) and a per-slot `beta`,
+  but beta is not channel-vector-valued and erase/write keys are not
+  decoupled. The paper's vector-valued, input-dependent `w_t`/`a_t` and
+  separate removal/replacement keys are therefore not yet represented.
+  Candidate: a separate `delta_write_vec` primitive so existing
+  checkpoints remain compatible; require local shape, finite-loss, and
+  gradient tests before adding it to `OPS`.
+
+These are research hypotheses only. No benchmark claim or architecture
+adoption is made until the corresponding functional tests and a
+fresh-seed evolution comparison pass.
