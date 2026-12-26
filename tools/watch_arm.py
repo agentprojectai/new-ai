@@ -103,6 +103,8 @@ def main():
     ap.add_argument("tag")
     ap.add_argument("--once", action="store_true",
                     help="skip workflow polling and recover immediately")
+    ap.add_argument("--interval", type=int, default=300,
+                    help="seconds between workflow status polls")
     args = ap.parse_args()
     run_id, tag = args.run_id, args.tag
     print(f"[watch_arm] run={run_id} tag={tag}", flush=True)
@@ -118,7 +120,7 @@ def main():
             print(f"  {time.strftime('%H:%M:%S')} {out}", flush=True)
             if out.startswith("completed"):
                 break
-            time.sleep(90)
+            time.sleep(args.interval)
     print("[watch_arm] completed — recovering artifacts", flush=True)
 
     # If the workspace is clean, fast-forward to pick up a successful
