@@ -148,14 +148,15 @@ jobs:
           git -c commit.gpgsign=false commit -m \
             "evo: $TAG results (20-island ARM round) [skip ci]" || true
           ok=0
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5 6; do
             if git push origin "HEAD:$BRANCH"; then ok=1; break; fi
-            echo "push attempt $i failed — rebase and retry"
-            git fetch origin "$BRANCH" --depth=1 || true
+            echo "push attempt $i failed — re-sync and retry"
+            git fetch origin "$BRANCH" || true
             git reset --soft "origin/$BRANCH"
+            git add -f "evo_runs/$TAG"
             git -c commit.gpgsign=false commit -m \
               "evo: $TAG results (20-island ARM round) [skip ci]" || true
-            sleep 10
+            sleep $((15 * i))
           done
           if [ "$ok" != "1" ]; then
             echo "::error::push failed after retries — results remain in run artifacts"
