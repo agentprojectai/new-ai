@@ -18,6 +18,7 @@ Exit code 0 always — this is a report tool, never a failure.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import subprocess
@@ -114,8 +115,21 @@ def pip_restore():
         print("  all present")
 
 
+def remote_file(run_id, name):
+    """Return decoded contents of results/<run_id>/<name>, or None."""
+    r = sh(f"gh api repos/{REPO}/contents/results/{run_id}/{name} "
+           "--jq .content")
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    try:
+        return base64.b64decode(r.stdout).decode(errors="replace")
+    except Exception:
+        return None
+
+
 def channel_state():
     print("== channels ==")
+    job = {}
     try:
         job = json.load(open("job.json"))
         print(f"  job.json run_id={job.get('run_id')} "
@@ -123,29 +137,44 @@ def channel_state():
               f"script={job.get('script')}")
     except Exception as e:
         print(f"  job.json unreadable: {e}")
-    # live status of the current run (per the new monitoring contract)
-    run_id = job.get("run_id") if 'job' in dir() else None
+    # The GPU dispatcher publishes both files while a run is active.
+    run_id = job.get("run_id")
     if run_id:
-        r = sh(f"gh api repos/{REPO}/contents/results/{run_id}/status.json "
-               "--jq .content 2>/dev/null | base64 -d 2>/dev/null")
-        if r.stdout.strip():
+        status_text = remote_file(run_id, "status.json")
+        log_text = remote_file(run_id, "live.log")
+        if status_text:
             try:
-                st = json.loads(r.stdout)
+                st = json.loads(status_text)
                 print(f"  LIVE {run_id}: status={st.get('status')} "
                       f"stage={st.get('stage')} "
                       f"elapsed={st.get('elapsed_seconds')}s "
                       f"exit={st.get('exit_code')}")
+                if st.get("error_summary"):
+                    print(f"    error: {st['error_summary']}")
             except Exception:
                 print(f"  LIVE {run_id}: status.json present but unparsable")
         else:
             print(f"  no live status.json for {run_id} yet")
+        if log_text:
+            lines = log_text.splitlines()
+            print(f"  live.log: {len(lines)} lines; tail: "
+                  + " | ".join(lines[-4:]))
+        else:
+            print(f"  no live.log for {run_id} yet")
     # last zerogpu date -> is a new daily budget available?
-    r = sh(f"gh api repos/{REPO}/commits?path=results&per_page=10 --jq "
-           "'.[] | .commit.author.date + \"  \" + (.commit.message | "
-           'split("\n")[0])\' 2>/dev/null')
-    for line in r.stdout.splitlines():
-        if "zerogpu" in line.lower():
-            print(f"  last zerogpu activity: {line[:10]}...")
+    r = subprocess.run(
+        ["gh", "api", f"repos/{REPO}/commits?path=results&per_page=10"],
+        capture_output=True, text=True)
+    try:
+        commits = json.loads(r.stdout)
+    except Exception:
+        commits = []
+    for commit in commits:
+        message = commit.get("commit", {}).get("message", "")
+        if "zerogpu" in message.lower():
+            date = commit.get("commit", {}).get("author", {}).get("date", "")
+            print(f"  last zerogpu activity: {date} — "
+                  f"{message.splitlines()[0] if message else ''}")
             break
 
 
