@@ -162,6 +162,8 @@ def main():
                     help="first N steps train at half seq_len (curriculum: "
                          "short contexts first, then the full length)")
     ap.add_argument("--lr", type=float, default=3e-3)
+    ap.add_argument("--seed", type=int, default=20260101,
+                    help="model initialization and data-sampling seed")
     ap.add_argument("--optimizer", default="muon",
                     choices=["muon", "adamw"],
                     help="muon: ~1.35-2x sample efficiency (Moonlight) — "
@@ -174,7 +176,7 @@ def main():
     args = ap.parse_args()
     jargs, run_id = load_job_args()
     for k in ("champion_url", "resume_pt", "corpus_repos", "corpus_mb",
-              "corpus_url", "steps", "batch", "seq_len", "lr",
+              "corpus_url", "steps", "batch", "seq_len", "lr", "seed",
               "warmup_short", "eval_every", "sample_bytes",
               "max_minutes", "optimizer"):
         # Dispatcher defaults come from job.json, but an explicit CLI
@@ -182,6 +184,13 @@ def main():
         # previous production config).
         if k in jargs and not cli_provided(k):
             setattr(args, k, type(getattr(args, k))(jargs[k]))
+
+    # Make model initialization and both data samplers reproducible.
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
+    np.random.seed(args.seed)
+    random.seed(args.seed)
 
     try:
         os.makedirs(args.out, exist_ok=True)
@@ -202,7 +211,7 @@ def main():
         k: getattr(args, k) for k in (
             "champion", "champion_url", "resume_pt", "corpus_repos",
             "corpus_mb", "corpus_url", "steps", "batch", "seq_len",
-            "warmup_short", "lr", "optimizer", "eval_every",
+            "warmup_short", "lr", "seed", "optimizer", "eval_every",
             "sample_bytes", "max_minutes", "out")
     }
     curve, val_curve = [], []
@@ -287,8 +296,8 @@ def main():
                 opt, T_max=args.steps, eta_min=args.lr * 0.1)
         else:
             sched = None   # constant lr for muon (short runs)
-        rng = random.Random(20260101)
-        starts = np.random.RandomState(7).randint(
+        rng = random.Random(args.seed)
+        starts = np.random.RandomState(args.seed).randint(
             0, len(train_data) - args.seq_len - 2,
             size=min(200_000, len(train_data)))
         val_starts = np.arange(0, max(1, len(val_data) - args.seq_len - 2),
