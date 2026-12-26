@@ -303,7 +303,25 @@ def merge_islands(pattern: str, outdir: str):
         fits.append(fitness_scalar(f))
         print(f"fresh-init fitness (seed {12345+s}): "
               f"{fitness_scalar(f):.3f}", flush=True)
+    # cross-validation on a DIFFERENT seed set (crown candidates have
+    # shown +-7.5 variance across seed sets; pool numbers can be fragile)
+    xval = []
+    for s in range(4):
+        m3 = GraphModel(g)
+        f3 = evaluate_fitness(m3, seed=777001 + s, steps=110)
+        xval.append(fitness_scalar(f3))
+    xval_mean = sum(xval) / len(xval)
+    # worst-case matters: a champion that sometimes collapses to ~0
+    # wastes GPU time. robust = decent mean AND no catastrophic seed.
+    robust = bool(xval_mean > 0.5 * max(1e-9, mean)
+                  and min(xval) > 0.15 * max(1e-9, mean))
+    print(f"CROSS-VALIDATION (fresh seeds 777001-4, 110 steps): "
+          f"mean={xval_mean:.3f} fits={[round(x,2) for x in xval]} -> "
+          f"{'ROBUST' if robust else 'FRAGILE'}", flush=True)
     json.dump({"champion": g.to_dict(), "island_fitness": fit,
+               "crossval_mean": round(xval_mean, 4),
+               "crossval_fits": [round(x, 4) for x in xval],
+               "robust": robust,
                "crown_rescore_mean": round(mean, 4),
                "crown_rescore_fits": [round(x, 4) for x in fits],
                "crown_source": src, "crown_cell": key,
