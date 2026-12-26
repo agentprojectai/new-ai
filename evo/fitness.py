@@ -163,7 +163,7 @@ def make_batch(rng: random.Random, B=8, T=48, tasks=None):
 # ---------------------------------------------------------------- scoring
 def evaluate_fitness(model, seed: int = 0, steps: int = 90, B: int = 8,
                      T: int = 48, lr: float = 3e-3, record_every: int = 10,
-                     log=None, device=None) -> dict:
+                     log=None, device=None, optimizer: str = "muon") -> dict:
     """Train from random init on the task mixture; return the fitness dict.
 
     learning_speed = -(median late slope of val loss)  (higher = faster)
@@ -172,7 +172,8 @@ def evaluate_fitness(model, seed: int = 0, steps: int = 90, B: int = 8,
     rng = random.Random(seed)
     torch.manual_seed(seed)
     dev = device or next(model.parameters()).device
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+    from .muon import make_optimizer
+    opt = make_optimizer(model, optimizer, lr)
     losses = []
     t0 = time.perf_counter()
     ntok = 0

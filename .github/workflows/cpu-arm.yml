@@ -37,6 +37,10 @@ on:
         description: 'results directory tag'
         default: 'evo-arm'
         required: false
+      optimizer:
+        description: 'fitness optimizer (muon | adamw)'
+        default: 'muon'
+        required: false
       task_T:
         description: 'fitness task sequence length (default 48)'
         default: '48'
@@ -84,6 +88,7 @@ jobs:
             --steps ${{ inputs.steps }} \
             --max-minutes ${{ inputs.max_minutes }} \
             --task-T ${{ inputs.task_T }} \
+            --optimizer ${{ inputs.optimizer }} \
             $SEED_FLAG \
             --out evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}
       - name: Upload island archive
