@@ -1,21 +1,8 @@
 {
-  "run_id": "evo-onto-burst1",
+  "run_id": "gpu-live-probe-001",
   "gpu": "ZeroGPU",
   "backend": "zerogpu",
-  "script": "evo/ontogeny.py",
+  "script": "evo/zgpu_probe.py",
   "requirements": "",
-  "output_dir": "/content/output",
-  "args": {
-    "champion_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/evo-arm-r9/champion_isl12.json",
-    "corpus_repos": "psf/requests pallets/flask pydantic/pydantic",
-    "corpus_mb": 10,
-    "steps": 2200,
-    "batch": 32,
-    "seq_len": 128,
-    "lr": 0.003,
-    "eval_every": 400,
-    "sample_bytes": 150,
-    "max_minutes": 8,
-    "optimizer": "muon"
-  }
+  "output_dir": "/content/output"
 }
