@@ -85,7 +85,7 @@ def find_or_create_comment(pr, text):
     if comment_id:
         return comment_id
     # Reuse a prior timer comment if the background process was restarted.
-    r = gh("repos", f"{REPO}/issues/{pr}/comments", "--paginate")
+    r = gh(f"repos/{REPO}/issues/{pr}/comments", "--paginate")
     if r.returncode == 0:
         try:
             comments = json.loads(r.stdout)
@@ -96,7 +96,7 @@ def find_or_create_comment(pr, text):
                 return comment_id
         except Exception:
             pass
-    r = gh("repos", f"{REPO}/issues/{pr}/comments", "-X", "POST",
+    r = gh(f"repos/{REPO}/issues/{pr}/comments", "-X", "POST",
            "-f", f"body={text}", "--jq", ".id")
     if r.returncode != 0:
         raise RuntimeError(f"cannot create timer comment: {r.stderr.strip()}")
@@ -108,7 +108,7 @@ def find_or_create_comment(pr, text):
 def publish(pr, cfg, started, status="running"):
     text = body(cfg, started, status)
     comment_id = find_or_create_comment(pr, text)
-    r = gh("repos", f"{REPO}/issues/comments/{comment_id}", "-X", "PATCH",
+    r = gh(f"repos/{REPO}/issues/comments/{comment_id}", "-X", "PATCH",
            "-f", f"body={text}")
     if r.returncode != 0:
         raise RuntimeError(f"cannot update timer comment: {r.stderr.strip()}")
