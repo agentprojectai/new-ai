@@ -1,0 +1,72 @@
+{
+ "champion": {
+  "width": 96,
+  "vocab": 38,
+  "nodes": [
+   {
+    "id": 1,
+    "op": "outer_write",
+    "inputs": [
+     "x",
+     "x"
+    ],
+    "state": "m",
+    "decay": 0.9,
+    "loop": 1
+   },
+   {
+    "id": 2,
+    "op": "outer_read",
+    "inputs": [
+     "state:m",
+     "x"
+    ],
+    "loop": 1
+   },
+   {
+    "id": 3,
+    "op": "gate",
+    "inputs": [
+     2,
+     "x"
+    ],
+    "loop": 1
+   }
+  ],
+  "states": {
+   "m": [
+    4,
+    96
+   ]
+  },
+  "out_node": 3
+ },
+ "island_fitness": 20.6796,
+ "crown_rescore_mean": 17.5719,
+ "crown_rescore_fits": [
+  20.8667,
+  20.3982,
+  0.4917
+ ],
+ "crown_source": "evo_runs/evo-arm-r11/island_18/archive.json",
+ "crown_cell": "5_0",
+ "profile": {
+  "params": 26726,
+  "weights_4bit_mb": 0.013363,
+  "state_mb": 0.001536,
+  "projected_inference_mb": 60.014899,
+  "rss_growth_long_seq_mb": 0.0,
+  "o1_memory": true,
+  "tokens_per_sec": 9138.302025670284,
+  "n_nodes": 3,
+  "n_states": 1,
+  "max_loop": 1,
+  "max_activation": 287.9943542480469
+ },
+ "rescore_fits": [
+  20.86665838508114,
+  20.39822700256302,
+  0.49172458486944515
+ ],
+ "rescore_mean": 13.91886999083787
+}

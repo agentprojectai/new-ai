@@ -1,0 +1,88 @@
+{
+ "width": 40,
+ "vocab": 38,
+ "nodes": [
+  {
+   "id": 0,
+   "op": "gate",
+   "inputs": [
+    "x",
+    "x"
+   ],
+   "loop": 1
+  },
+  {
+   "id": 1,
+   "op": "outer_write",
+   "inputs": [
+    "x",
+    0
+   ],
+   "state": "m",
+   "decay": 0.992,
+   "loop": 1
+  },
+  {
+   "id": 2,
+   "op": "outer_read",
+   "inputs": [
+    "state:m",
+    0
+   ],
+   "loop": 1
+  },
+  {
+   "id": 3,
+   "op": "nonlin",
+   "inputs": [
+    2
+   ],
+   "act": "tanh",
+   "loop": 1
+  },
+  {
+   "id": 4,
+   "op": "delta_write",
+   "inputs": [
+    3,
+    3
+   ],
+   "loop": 1,
+   "state": "m",
+   "decay": 0.565
+  },
+  {
+   "id": 5,
+   "op": "decay",
+   "inputs": [],
+   "loop": 2,
+   "state": "m",
+   "decay": 0.931
+  },
+  {
+   "id": 6,
+   "op": "gate",
+   "inputs": [
+    2,
+    4
+   ],
+   "loop": 1
+  },
+  {
+   "id": 7,
+   "op": "add",
+   "inputs": [
+    2,
+    2
+   ],
+   "loop": 1
+  }
+ ],
+ "states": {
+  "m": [
+   4,
+   40
+  ]
+ },
+ "out_node": 7
+}
