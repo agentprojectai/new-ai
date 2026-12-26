@@ -59,6 +59,13 @@ def load_job_args():
         return {}, "local"
 
 
+def cli_provided(name):
+    """True when --name/--name=value was explicitly passed on the CLI."""
+    flag = "--" + name.replace("_", "-")
+    return any(a == flag or a.startswith(flag + "=")
+               for a in sys.argv[1:])
+
+
 # ------------------------------------------------------------- tokenizer
 def bytes_to_ids(b: bytes) -> np.ndarray:
     return (np.frombuffer(b, dtype=np.uint8).astype(np.int64) + 3)
@@ -162,14 +169,18 @@ def main():
     ap.add_argument("--eval-every", type=int, default=150)
     ap.add_argument("--sample-bytes", type=int, default=200)
     ap.add_argument("--max-minutes", type=float, default=90.0)
-    ap.add_argument("--out", default="/content/output")
+    ap.add_argument("--out", default=os.environ.get(
+        "OUTPUT_DIR", "/content/output"))
     args = ap.parse_args()
     jargs, run_id = load_job_args()
     for k in ("champion_url", "resume_pt", "corpus_repos", "corpus_mb",
               "corpus_url", "steps", "batch", "seq_len", "lr",
               "warmup_short", "eval_every", "sample_bytes",
               "max_minutes", "optimizer"):
-        if k in jargs:
+        # Dispatcher defaults come from job.json, but an explicit CLI
+        # argument must win (otherwise local smoke tests silently run the
+        # previous production config).
+        if k in jargs and not cli_provided(k):
             setattr(args, k, type(getattr(args, k))(jargs[k]))
 
     try:
@@ -281,6 +292,7 @@ def main():
         print(f"[ontogeny] training {args.steps} steps "
               f"(B={args.batch} T={args.seq_len} lr={args.lr})", flush=True)
         warm_len = max(8, args.seq_len // 2)
+        steps_done = 0
         for step in range(args.steps):
             if (time.monotonic() - t0) / 60 > args.max_minutes:
                 print("[ontogeny] budget reached", flush=True)
@@ -294,6 +306,7 @@ def main():
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
+            steps_done = step + 1
             if sched is not None:
                 sched.step()
             if step % 25 == 0 or step == args.steps - 1:
@@ -347,11 +360,16 @@ def main():
             "wall_minutes": round((time.monotonic() - t0) / 60, 1),
             "params": nparam,
             "nodes": len(g.nodes),
-            "steps_done": len(curve) and curve[-1][0] or 0,
+            "steps_done": steps_done,
         })
         print(f"[ontogeny] DONE {summary['wall_minutes']} min — "
               f"val_best={best_val:.4f} "
               f"({summary['bits_per_byte_best']} bits/byte)", flush=True)
+    except Exception as e:                       # noqa: BLE001
+        summary["status"] = "failed"
+        summary["error"] = f"{type(e).__name__}: {str(e)[:500]}"
+        print(f"[ontogeny] FAILED: {summary['error']}", flush=True)
+        raise
     finally:
         try:
             import matplotlib

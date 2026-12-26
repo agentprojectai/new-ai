@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""ZeroGPU contract probe — costs ~seconds of the daily budget.
+"""ZeroGPU contract probe — costs only a few seconds of GPU budget.
 
-Answers, with one tiny run:
-  1. Does the gpuss space execute the submitted script at all?
-  2. Which output directories are writable (and where do artifacts go)?
-  3. Does script stdout propagate to results/<run_id>/console.log?
-  4. Torch/CUDA availability inside the space?
+ZeroGPU exposes a real CUDA device inside an @spaces.GPU function, not
+necessarily at module scope. The probe therefore runs inside that
+ decorator when the spaces runtime is available, and also works as a
+plain local script for CPU testing.
 
-It prints ONE final JSON line (self-report) and writes marker files to
-every plausible output location. No real GPU work.
+It reports:
+  1. Whether this script is executed and whether stdout propagates.
+  2. Writable artifact locations and the runtime/output environment.
+  3. Torch, Gradio/spaces, argv, and real GPU forward/backward availability.
+
+The final line is one JSON object prefixed by ZGPU_PROBE_RESULT.
 """
 from __future__ import annotations
 
@@ -16,57 +19,102 @@ import json
 import os
 import sys
 
-report = {"probe": True, "cwd": os.getcwd(), "argv": sys.argv[:6]}
+_SPACES = None
+_SPACES_ERROR = None
 
-# ---- environment survey ----
-report["env_keys"] = [k for k in os.environ
-                      if any(s in k.upper() for s in
-                             ("OUT", "DIR", "GPU", "CUDA", "JOB", "RUN"))]
-report["uid"] = os.getuid() if hasattr(os, "getuid") else None
-report["hostname"] = os.uname().nodename if hasattr(os, "uname") else None
 
-# ---- runtime introspection: are we inside a ZeroGPU/Gradio space? ----
-report["gradio_loaded"] = "gradio" in sys.modules
-try:
-    import spaces  # noqa: F401  (HF ZeroGPU runtime module)
-    report["spaces_module"] = True
-    report["spaces_attrs"] = [a for a in dir(spaces)
-                              if not a.startswith("_")][:20]
-except Exception as e:                       # noqa: BLE001
-    report["spaces_module"] = False
-    report["spaces_error"] = f"{type(e).__name__}: {str(e)[:80]}"
-report["main_module"] = sys.modules.get("__main__").__file__ \
-    if getattr(sys.modules.get("__main__"), "__file__", None) else None
+def _probe():
+    report = {
+        "probe": True,
+        "cwd": os.getcwd(),
+        "argv": sys.argv[:6],
+        "hostname": os.uname().nodename if hasattr(os, "uname") else None,
+        "uid": os.getuid() if hasattr(os, "getuid") else None,
+        "spaces_module": _SPACES is not None,
+        "spaces_error": _SPACES_ERROR,
+        "gradio_loaded": "gradio" in sys.modules,
+    }
+    if _SPACES is not None:
+        report["spaces_attrs"] = [
+            a for a in dir(_SPACES) if not a.startswith("_")
+        ][:20]
+    report["env"] = {
+        k: v for k, v in os.environ.items()
+        if any(s in k.upper() for s in
+               ("OUT", "DIR", "GPU", "CUDA", "JOB", "RUN", "SPACE"))
+    }
+    report["main_module"] = getattr(
+        sys.modules.get("__main__"), "__file__", None)
 
-try:
-    import torch
-    report["torch"] = torch.__version__
-    report["cuda"] = torch.cuda.is_available()
-    if report["cuda"]:
-        report["gpu"] = torch.cuda.get_device_name(0)
-        # 3-second GPU sanity: real forward+backward on a tiny matmul
-        x = torch.randn(64, 64, device="cuda", requires_grad=True)
-        w = torch.randn(64, 64, device="cuda", requires_grad=True)
-        y = (x @ w).sum()
-        y.backward()
-        report["gpu_math_ok"] = bool(x.grad is not None and w.grad is not None)
-except Exception as e:                       # noqa: BLE001
-    report["torch_error"] = f"{type(e).__name__}: {str(e)[:120]}"
-
-# ---- marker files in every plausible output location ----
-markers = []
-for d in ("/content/output", os.path.abspath("output"),
-          os.environ.get("OUTPUT_DIR", "/tmp/nope"), "/tmp/output"):
     try:
-        os.makedirs(d, exist_ok=True)
-        p = os.path.join(d, "zgpu_probe_marker.json")
-        with open(p, "w") as f:
-            json.dump({"probe_seen_at_dir": d}, f)
-        markers.append(d)
-    except Exception as e:                   # noqa: BLE001
-        markers.append(f"{d}: UNWRITABLE {type(e).__name__}")
-report["writable_dirs"] = markers
+        import torch
+        report["torch"] = torch.__version__
+        report["cuda"] = torch.cuda.is_available()
+        if report["cuda"]:
+            report["gpu"] = torch.cuda.get_device_name(0)
+            # Three-second real GPU math check, including gradients.
+            x = torch.randn(64, 64, device="cuda", requires_grad=True)
+            w = torch.randn(64, 64, device="cuda", requires_grad=True)
+            (x @ w).sum().backward()
+            report["gpu_math_ok"] = bool(
+                x.grad is not None and w.grad is not None)
+    except Exception as e:                       # noqa: BLE001
+        report["torch_error"] = f"{type(e).__name__}: {str(e)[:160]}"
 
-# ---- self-report: one JSON line (if stdout reaches console.log, we win) ----
-print("ZGPU_PROBE_RESULT " + json.dumps(report), flush=True)
-print("ZGPU_PROBE_DONE", flush=True)
+    markers = []
+    dirs = ["/content/output", os.path.abspath("output"), "/tmp/output"]
+    if os.environ.get("OUTPUT_DIR"):
+        dirs.insert(0, os.environ["OUTPUT_DIR"])
+    for d in dict.fromkeys(dirs):
+        try:
+            os.makedirs(d, exist_ok=True)
+            p = os.path.join(d, "zgpu_probe_marker.json")
+            with open(p, "w") as f:
+                json.dump({"probe_seen_at_dir": d}, f)
+            markers.append(d)
+        except Exception as e:                   # noqa: BLE001
+            markers.append(f"{d}: UNWRITABLE {type(e).__name__}")
+    report["writable_dirs"] = markers
+    return report
+
+
+def main():
+    global _SPACES, _SPACES_ERROR
+    try:
+        import spaces  # noqa: F401  (HF ZeroGPU runtime module)
+        _SPACES = spaces
+    except Exception as e:                       # noqa: BLE001
+        _SPACES_ERROR = f"{type(e).__name__}: {str(e)[:100]}"
+
+    report = None
+    wrapper_error = None
+    if _SPACES is not None:
+        try:
+            @_SPACES.GPU(duration=30)
+            def gpu_probe():
+                return _probe()
+
+            report = gpu_probe()
+        except Exception as e:                   # noqa: BLE001
+            wrapper_error = f"{type(e).__name__}: {str(e)[:160]}"
+            # A CPU fallback still answers whether the script was invoked.
+            try:
+                report = _probe()
+            except Exception as fallback_error:  # noqa: BLE001
+                wrapper_error += "; fallback: " + str(fallback_error)[:100]
+    else:
+        try:
+            report = _probe()
+        except Exception as e:                   # noqa: BLE001
+            wrapper_error = f"{type(e).__name__}: {str(e)[:160]}"
+
+    if report is None:
+        report = {"probe": True, "error": wrapper_error or "no report"}
+    if wrapper_error:
+        report["wrapper_error"] = wrapper_error
+    print("ZGPU_PROBE_RESULT " + json.dumps(report), flush=True)
+    print("ZGPU_PROBE_DONE", flush=True)
+
+
+if __name__ == "__main__":
+    main()

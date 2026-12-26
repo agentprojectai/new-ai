@@ -254,3 +254,24 @@ curve intact.)
   params). isl16/isl14 island champions also robust (11.81/11.79).
 - The muon-era pool is maturing: robust champions now come from every
   round, not just r7.
+
+## ZeroGPU execution hardening (2026-12-26)
+
+- Public ZeroGPU documentation describes a Gradio/`@spaces.GPU` runtime:
+  real CUDA is available inside decorated calls, with a short per-call
+  duration window. The existing gpuss result only contains its fixed
+  self-test, so arbitrary-script execution remains unproven.
+- `evo/zgpu_probe.py` now runs inside `@spaces.GPU(duration=30)` when the
+  runtime exists, and reports argv, spaces/Gradio, environment, writable
+  markers, and real GPU gradients.
+- `evo/zerogpu_runner.py` wraps ontogeny in `@spaces.GPU` (default 180 s)
+  and honors the job output directory; local fallback is CPU-safe.
+- Fixed a real smoke-test bug in ontogeny: explicit CLI arguments now
+  override job.json args instead of being silently overwritten. Also
+  added accurate `steps_done` and failed-status/error summaries.
+- Verified locally: direct 2-step run and simulated-spaces wrapper both
+  completed with `steps_done=2`; probe decorator test returned a complete
+  JSON report. No GPU budget was spent.
+- Ready payload: `docs/NEXT_ZEROGPU_JOB.json` (probe first; then a 2.5-min
+  wrapped burst using isl7_r7 + cached corpus). Do not edit job.json
+  until the probe contract is confirmed and code is on main.
