@@ -1,0 +1,31 @@
+{
+  "_comment": "READY payload — fire ONLY after budget reset (new UTC day). Step 1: probe (below). Step 2: if probe propagates stdout, replace args.script with evo/ontogeny.py + these args in a single job.json edit.",
+  "_step1_probe": {
+    "run_id": "zgpu-probe-2",
+    "gpu": "ZeroGPU",
+    "backend": "zerogpu",
+    "script": "evo/zgpu_probe.py",
+    "requirements": "",
+    "output_dir": "/content/output"
+  },
+  "_step2_burst_after_probe_passes": {
+    "run_id": "evo-onto-burst2",
+    "gpu": "ZeroGPU",
+    "backend": "zerogpu",
+    "script": "evo/ontogeny.py",
+    "requirements": "",
+    "output_dir": "/content/output",
+    "args": {
+      "champion_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/evo-arm-r7/champion_isl7_r7.json",
+      "corpus_url": "https://raw.githubusercontent.com/agentprojectai/new-ai/main/results/corpus_cache/code_corpus_v1.txt.gz",
+      "steps": 2200,
+      "batch": 32,
+      "seq_len": 128,
+      "lr": 0.003,
+      "eval_every": 400,
+      "sample_bytes": 150,
+      "max_minutes": 8,
+      "optimizer": "muon"
+    }
+  }
+}

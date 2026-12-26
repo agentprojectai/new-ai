@@ -152,6 +152,14 @@ def run_island(island: int, gens: int, pop: int, steps: int,
     while len(seeds) < seed_target:
         g = Genome(width=rng.choice([12, 16, 24, 32, 48]),
                    vocab=V).seed(ctx_rank=rng.choice([4, 8, 16]))
+        # multi-state seeds: r12's best champion EVOLVED a second state
+        # buffer — cover that niche from gen 0 instead of hoping a
+        # mutation finds it
+        if rng.random() < 0.45:
+            g.m_add_state(rng)
+            if g.validate():
+                g = Genome(width=g.width, vocab=V).seed(
+                    ctx_rank=rng.choice([4, 8, 16]))
         seeds.append(g)
     print(f"[island {island}] gen0: evaluating {len(seeds)} seeds", flush=True)
     for g in seeds:
