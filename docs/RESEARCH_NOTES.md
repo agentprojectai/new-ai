@@ -93,3 +93,25 @@ Surrogate-assisted evolution literature (SA-NEAT: 6x fewer evals)
 validates our cheap-screen + re-score protocol; the ranking-correlation
 A/B is the practical version of that idea — screening at 60-70 muon
 steps is now the standard iteration budget.
+
+## 5. Rapid-iteration round results (2026-12-26, Muon era)
+
+- **r7 (muon rapid, T=48, 20 gens/23 min):** best rescore 12.48
+  (program record; prev AdamW best 11.07), mean best_acc 0.219 across
+  20 islands (prev ~0.15). Champion isl7 (outer_write -> outer_read ->
+  2x nonlin, 16x48) beats the previous champion under BOTH judges.
+- **r8 (muon rapid, T=96):** delta_write adoption tripled vs
+  adamw@T96 (15/281 vs 6/232 cells) — orthogonalized updates finally
+  give erasure structures usable gradients at long horizon. Still not
+  dominant.
+- **loop>1 findings:** 99.5% of 7746 archived nodes have loop=1 under
+  the old mixture. The new repeatop task (one token encodes (op,count)
+  -> k state transitions) was added to reward internal iteration, but
+  a controlled test shows naive loops HURT the seed skeleton
+  (baseline 2.30 vs read-x2 1.49 vs tanh-x3 2.01 loss_drop): loops
+  must co-evolve with structure (saturation, re-read semantics), they
+  are not free fitness. repeatop stays in the mixture; evolution
+  decides.
+- Process: every engine change is now verified by a functional check
+  (metrics key present, task_T recorded) before dispatch — the
+  workspace snapshot revert bit twice before this discipline.
