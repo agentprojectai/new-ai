@@ -147,3 +147,32 @@ lands and wins the head-to-head, it becomes the next ontogeny seed.)
 - Ontogeny CPU scale run: 8,000 steps/21.7 min → **2.67 bits/byte**
   (from 3.14 @3k): the evolved 30k-param graph keeps improving as a
   real LM. Calibrates the T4 config for when Colab quota returns.
+
+## Long-horizon round (evo-arm-r6c, T=96) — delta_write verdict
+
+20/20 green at task_T=96 (verified in metrics; two earlier attempts
+silently ran T=48 — a workspace snapshot revert dropped the CLI
+passthrough; detected by checking metrics.json for the task_T key).
+Result: **delta_write still does not win** — 6/232 cells, best delta
+cell 4.92 vs ~11 for additive outer_write cells, even at double
+interference horizon. The associative-memory attractor (outer_write →
+outer_read + skip) is robust across T=32/48/96. Keep delta_write in
+the mutation space (no harm; it does bootstrap occasionally) but the
+RWKV-7-style edge likely needs per-channel gating + decoupled
+removal/replacement keys — flagged as a future primitive upgrade, not
+implemented wholesale.
+
+Ops note: this workspace's snapshot restores have twice reverted files
+between edit and commit (fitness.py fixes, evolve.py task_T
+passthrough). Discipline: always verify the patched file's behavior
+(functional check, not just syntax) before dispatching any run.
+
+## Channel status (as of 2026-12-26 06:43Z)
+
+Colab T4 channel down since ~19:12Z Dec 25 (r5, ontogeny dispatch, and
+the evo-gpu-test2 probe produced nothing; healthy latency was ≤100
+min). Consistent with free-quota exhaustion (~day reset per user).
+**A fresh job.json edit will be required when quota returns** — the
+old dispatch triggers were dropped, not queued. Ontogeny config is
+ready (isl14 champion, 48 MB real-code corpus, 85-min budget); local
+CPU scaling run reached 2.67 bits/byte and calibrates expectations.
