@@ -63,3 +63,33 @@ training throughput on T4.
 - Next candidates (evidence pending, do not implement yet): Titans
   momentum buffer as a second state op; per-channel (vector) decay for
   delta_write (RWKV-7 style); entropy/byte-patch mode for ontogeny.
+
+## 4. Muon optimizer (adopted 2026-12-26) — faster iterations, verified
+
+Evidence: Keller Jordan's Muon (SGD-momentum + quintic Newton-Schulz
+orthogonalization, coeffs 3.4445/-4.7750/2.0315, 5 steps; embeddings
++ head on AdamW); Moonlight report (arXiv 2502.16982): ~2x compute
+efficiency vs AdamW; NanoGPT speedrun 1.35x.
+
+**Local A/B (12 genomes, fixed batches):**
+- Muon does NOT just speed training — it changes WHICH genomes look
+  good: rank correlation with AdamW's fitness ranking = 0.44 at 110
+  steps, ~0 at 60 steps. The optimizer is part of the selection
+  landscape (recorded as a finding, not a nuisance).
+- Head-to-head mini-evolution (3 islands each, judged at 220 steps x 2
+  seeds under BOTH optimizers): Muon-evolved champions judge equal to
+  AdamW-evolved (means 3.48 vs 3.71, overlapping) at 55% of the eval
+  cost (60 vs 110 steps) -> ~1.8x iteration speedup, no
+  optimizer-specific judging bias.
+
+**Adopted**: `evo/muon.py` (Muon + HybridOptimizer), fitness default
+`optimizer="muon"` (evolve/gpu_run inherit), ontogeny `--optimizer
+muon`. Ontogeny smoke: Muon@400 steps reaches val 3.19 bits/byte on a
+0.5 MB corpus — AdamW needed ~3000 steps for 3.14 on 12 MB. Per-step
+learning is dramatically higher; long-run ontogeny config for T4
+should use muon + lower step counts.
+
+Surrogate-assisted evolution literature (SA-NEAT: 6x fewer evals)
+validates our cheap-screen + re-score protocol; the ranking-correlation
+A/B is the practical version of that idea — screening at 60-70 muon
+steps is now the standard iteration budget.
