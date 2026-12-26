@@ -120,13 +120,15 @@
       "process_id": "r16-crown-seed-repeat-2-7d7e344a",
       "kind": "ontogeny_seed_repeat",
       "tmp_output": "/tmp/onto_seedcheck_r16_s2",
-      "status": "running"
+      "status": "completed",
+      "output": "evo_runs/onto-seedcheck/"
     },
     {
       "process_id": "r16-crown-seed-repeat-3-4dba0ab9",
       "kind": "ontogeny_seed_repeat",
       "tmp_output": "/tmp/onto_seedcheck_r16_s3",
-      "status": "running"
+      "status": "completed",
+      "output": "evo_runs/onto-seedcheck/"
     }
   ]
 }

@@ -1,0 +1,47 @@
+{
+  "note": "Effective active graphs are identical; disconnected nodes explain identical training curves.",
+  "graphs": {
+    "r16": {
+      "out_node": 3,
+      "reachable_nodes": [
+        2,
+        3
+      ],
+      "active_ops": [
+        [
+          "outer_read",
+          null
+        ],
+        [
+          "nonlin",
+          "gelu"
+        ]
+      ],
+      "disconnected_nodes": [
+        1,
+        4
+      ]
+    },
+    "isl7": {
+      "out_node": 4,
+      "reachable_nodes": [
+        2,
+        4
+      ],
+      "active_ops": [
+        [
+          "outer_read",
+          null
+        ],
+        [
+          "nonlin",
+          "gelu"
+        ]
+      ],
+      "disconnected_nodes": [
+        1,
+        3
+      ]
+    }
+  }
+}
