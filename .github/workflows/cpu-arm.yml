@@ -37,6 +37,10 @@ on:
         description: 'results directory tag'
         default: 'evo-arm'
         required: false
+      task_T:
+        description: 'fitness task sequence length (default 48)'
+        default: '48'
+        required: false
       seed_urls:
         description: 'comma-separated raw URLs of champion genomes (islands 0-6 warm-started)'
         default: ''
@@ -79,6 +83,7 @@ jobs:
             --pop ${{ inputs.pop }} \
             --steps ${{ inputs.steps }} \
             --max-minutes ${{ inputs.max_minutes }} \
+            --task-T ${{ inputs.task_T }} \
             $SEED_FLAG \
             --out evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}
       - name: Upload island archive

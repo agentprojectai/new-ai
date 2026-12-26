@@ -89,7 +89,8 @@ SCREEN_SEED = 4242   # fixed screening batches: fair comparison
 
 
 def eval_organism(genome: Genome, steps: int, seed: int = SCREEN_SEED,
-                  cull_log: list | None = None) -> Organism | None:
+                  cull_log: list | None = None,
+                  task_T: int = 48) -> Organism | None:
     cull_log = [] if cull_log is None else cull_log
     try:
         err = genome.validate()
@@ -107,7 +108,7 @@ def eval_organism(genome: Genome, steps: int, seed: int = SCREEN_SEED,
         if not ok:
             cull_log.append(f"HARDWARE CULL: {why}")
             return None
-        f = evaluate_fitness(model, seed=seed, steps=steps)
+        f = evaluate_fitness(model, seed=seed, steps=steps, T=task_T)
         return Organism(genome=genome, fitness=fitness_scalar(f),
                         fdict=f, pdict=prof)
     except Exception as e:
@@ -132,7 +133,8 @@ def _write_metrics(outdir, island, gens_done, archive, cull_log, wall_min):
 
 def run_island(island: int, gens: int, pop: int, steps: int,
                outdir: str, max_minutes: float = 55.0,
-               init_genomes: list[Genome] | None = None):
+               init_genomes: list[Genome] | None = None,
+               task_T: int = 48):
     os.makedirs(outdir, exist_ok=True)
     rng = random.Random(1000 + island)
     torch.set_num_threads(min(4, os.cpu_count() or 2))
@@ -152,7 +154,7 @@ def run_island(island: int, gens: int, pop: int, steps: int,
     print(f"[island {island}] gen0: evaluating {len(seeds)} seeds", flush=True)
     for g in seeds:
         try:
-            org = eval_organism(g, steps, SCREEN_SEED, cull_log)
+            org = eval_organism(g, steps, SCREEN_SEED, cull_log, task_T)
         except Exception as e:
             cull_log.append(f"seed crash: {type(e).__name__}")
             org = None
@@ -181,7 +183,7 @@ def run_island(island: int, gens: int, pop: int, steps: int,
                     if child is None:
                         cull_log.append("mutation produced invalid genome")
                         continue
-                org = eval_organism(child, steps, SCREEN_SEED, cull_log)
+                org = eval_organism(child, steps, SCREEN_SEED, cull_log, task_T)
                 if org:
                     archive.insert(org)
                     produced += 1
@@ -220,7 +222,8 @@ def run_island(island: int, gens: int, pop: int, steps: int,
     rescored = []
     for s in range(3):
         m2 = GraphModel(champ.genome)
-        f2 = evaluate_fitness(m2, seed=90210 + s, steps=steps * 2)
+        f2 = evaluate_fitness(m2, seed=90210 + s, steps=steps * 2,
+                                  T=task_T)
         rescored.append(fitness_scalar(f2))
     rescore_mean = sum(rescored) / len(rescored)
     print(f"[island {island}] champion re-score (3 fresh seeds x "
