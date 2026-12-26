@@ -333,3 +333,25 @@ not adopted. Full partial artifacts and `matched_comparison.json` are in
 - r16 dispatched with fresh seed base 616161 (20 islands, 20 gens,
   pop 10, 70 steps, muon, T=48). Its background watcher is
   `r16-watcher-artifact-safe-492ad443`; no foreground sleep loop is used.
+
+## GPU live-probe attempts (2026-12-26)
+
+Three seconds-long probes were dispatched through `job.json` on main;
+each was committed before the corresponding dispatch edit:
+
+- `gpu-live-probe-001` — ZeroGPU, `evo/zgpu_probe.py`, config commit
+  16:30:40Z. No `status.json`, `live.log`, or result directory through
+  16:58Z.
+- `gpu-live-probe-colab-001` — Colab fallback with the same probe,
+  config commit 16:41:19Z. No live/result files through 16:58Z.
+- `gpu-live-probe-testgpu-001` — canonical Colab `test_gpu.py` probe to
+  rule out script-path issues, config commit 16:48:59Z. No live/result
+  files through 16:58Z.
+
+**No GPU server is confirmed available yet.** Background monitors are
+still watching for late `status.json`/`live.log` publication. Do not
+stage a real burst until a probe produces a real script report or the
+live monitoring contract is observed. CPU work continued meanwhile:
+r16's robust merge crown completed a 2200-step ontogeny baseline at
+2.921 bits/byte (`evo_runs/onto-local-r6/`); two fresh-seed repeats are
+running before any burst designation.

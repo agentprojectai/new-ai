@@ -89,6 +89,43 @@
       "kind": "arm_watch",
       "run_id": "51946739601",
       "tag": "evo-arm-r16",
+      "status": "completed"
+    },
+    {
+      "process_id": "gpu-live-probe-monitor-dd66596f",
+      "kind": "gpu_monitor",
+      "run_id": "gpu-live-probe-001",
+      "status": "running"
+    },
+    {
+      "process_id": "colab-live-probe-monitor-863e94a4",
+      "kind": "gpu_monitor",
+      "run_id": "gpu-live-probe-colab-001",
+      "status": "running"
+    },
+    {
+      "process_id": "canonical-colab-probe-monitor-4c24fbc1",
+      "kind": "gpu_monitor",
+      "run_id": "gpu-live-probe-testgpu-001",
+      "status": "running"
+    },
+    {
+      "process_id": "r16-crown-ontogeny-baseline-668ddc03",
+      "kind": "ontogeny_baseline",
+      "tmp_output": "/tmp/onto_isl16r16_crown",
+      "output": "evo_runs/onto-local-r6/",
+      "status": "completed"
+    },
+    {
+      "process_id": "r16-crown-seed-repeat-2-7d7e344a",
+      "kind": "ontogeny_seed_repeat",
+      "tmp_output": "/tmp/onto_seedcheck_r16_s2",
+      "status": "running"
+    },
+    {
+      "process_id": "r16-crown-seed-repeat-3-4dba0ab9",
+      "kind": "ontogeny_seed_repeat",
+      "tmp_output": "/tmp/onto_seedcheck_r16_s3",
       "status": "running"
     }
   ]
