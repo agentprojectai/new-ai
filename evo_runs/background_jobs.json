@@ -95,19 +95,19 @@
       "process_id": "gpu-live-probe-monitor-dd66596f",
       "kind": "gpu_monitor",
       "run_id": "gpu-live-probe-001",
-      "status": "running"
+      "status": "stopped_after_no_show"
     },
     {
       "process_id": "colab-live-probe-monitor-863e94a4",
       "kind": "gpu_monitor",
       "run_id": "gpu-live-probe-colab-001",
-      "status": "running"
+      "status": "stopped_after_no_show"
     },
     {
       "process_id": "canonical-colab-probe-monitor-4c24fbc1",
       "kind": "gpu_monitor",
       "run_id": "gpu-live-probe-testgpu-001",
-      "status": "running"
+      "status": "stopped_after_no_show"
     },
     {
       "process_id": "r16-crown-ontogeny-baseline-668ddc03",

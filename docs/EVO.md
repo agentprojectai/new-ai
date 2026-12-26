@@ -348,10 +348,11 @@ each was committed before the corresponding dispatch edit:
   rule out script-path issues, config commit 16:48:59Z. No live/result
   files through 16:58Z.
 
-**No GPU server is confirmed available yet.** Background monitors are
-still watching for late `status.json`/`live.log` publication. Do not
-stage a real burst until a probe produces a real script report or the
-live monitoring contract is observed. CPU work continued meanwhile:
+**No GPU server is confirmed available yet.** The background monitors
+were stopped after the no-show probes to avoid continuous polling;
+GitHub will be checked intermittently for late publication. Do not stage
+a real burst until a probe produces a real script report or the live
+monitoring contract is observed. CPU work continued meanwhile:
 r16's robust merge crown completed a 2200-step ontogeny baseline at
 2.921 bits/byte (`evo_runs/onto-local-r6/`); two fresh-seed repeats are
 running before any burst designation.
