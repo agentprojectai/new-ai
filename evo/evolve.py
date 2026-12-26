@@ -143,8 +143,9 @@ def run_island(island: int, gens: int, pop: int, steps: int,
     t_start = time.time()
 
     # --- generation 0: seeds ---
-    seeds = init_genomes or []
-    while len(seeds) < max(2, pop // 3):
+    seeds = list(init_genomes or [])
+    seed_target = len(seeds) + max(2, pop // 3)
+    while len(seeds) < seed_target:
         g = Genome(width=rng.choice([12, 16, 24, 32, 48]),
                    vocab=V).seed(ctx_rank=rng.choice([4, 8, 16]))
         seeds.append(g)
@@ -320,13 +321,35 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=55.0)
     ap.add_argument("--merge", default=None,
                     help="glob of island archives to merge")
+    ap.add_argument("--seed-json", default="",
+                    help="comma-separated URLs of champion genome jsons "
+                         "to warm-start this island with")
     args = ap.parse_args()
     if args.merge:
         merge_islands(args.merge, args.out or "evo_runs/champion")
         return
     outdir = args.out or f"evo_runs/island_{args.island}"
+    init_genomes = []
+    if args.seed_json:
+        import subprocess as sp
+        for url in [u for u in args.seed_json.split(",") if u]:
+            try:
+                tmp = os.path.join(outdir, f"seed_{len(init_genomes)}.json")
+                os.makedirs(outdir, exist_ok=True)
+                if os.path.exists(url):          # local path (testing)
+                    tmp = url
+                else:
+                    r = sp.run(["curl", "-sfL", url, "-o", tmp])
+                    if r.returncode != 0:
+                        print(f"seed fetch failed {url}", flush=True)
+                        continue
+                init_genomes.append(Genome.from_dict(json.load(open(tmp))))
+            except Exception as e:
+                print(f"seed fetch failed {url}: {e}", flush=True)
+        print(f"[island {args.island}] warm-started with "
+              f"{len(init_genomes)} champions", flush=True)
     run_island(args.island, args.gens, args.pop, args.steps, outdir,
-               max_minutes=args.max_minutes)
+               max_minutes=args.max_minutes, init_genomes=init_genomes)
 
 
 if __name__ == "__main__":

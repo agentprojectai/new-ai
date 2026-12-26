@@ -37,6 +37,10 @@ on:
         description: 'results directory tag'
         default: 'evo-arm'
         required: false
+      seed_urls:
+        description: 'comma-separated raw URLs of champion genomes (islands 0-6 warm-started)'
+        default: ''
+        required: false
 
 permissions:
   contents: write
@@ -65,12 +69,17 @@ jobs:
             echo "island $N >= islands $MAXN — skipping"
             exit 0
           fi
+          SEED_FLAG=""
+          if [ -n "${{ inputs.seed_urls }}" ] && [ "$N" -lt 7 ]; then
+            SEED_FLAG="--seed-json ${{ inputs.seed_urls }}"
+          fi
           python3 -m evo.evolve \
             --island "$N" \
             --gens ${{ inputs.gens }} \
             --pop ${{ inputs.pop }} \
             --steps ${{ inputs.steps }} \
             --max-minutes ${{ inputs.max_minutes }} \
+            $SEED_FLAG \
             --out evo_runs/${{ inputs.run_tag }}/island_${{ matrix.island }}
       - name: Upload island archive
         if: always()
