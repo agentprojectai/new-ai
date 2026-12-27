@@ -1,7 +1,8 @@
 {
-  "run_id": "gpu-live-probe-testgpu-001",
-  "gpu": "T4",
-  "script": "test_gpu.py",
+  "run_id": "gpu-check-20261227-001",
+  "gpu": "ZeroGPU",
+  "backend": "zerogpu",
+  "script": "evo/zgpu_probe.py",
   "requirements": "",
   "output_dir": "/content/output"
 }
